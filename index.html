@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f18">
-<title>Lens Meter | 4가지 측정 방식 비교</title>
+<title>Lens Meter | 안경 등가구면도수</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -65,6 +65,10 @@
   .stage video,.stage canvas.view{position:absolute;inset:0;width:100%;height:100%;
     object-fit:contain;background:#05090f}
   .hidden{display:none!important}
+  .comparison-only, body.compare-mode .sphere-only{display:none}
+  body.compare-mode .comparison-only{display:block}
+  .sphere-result{margin:8px 0 12px;padding:12px;background:var(--panel2);border-radius:12px}
+  .sphere-result output{display:block;margin-top:4px;font-weight:750;color:var(--ink)}
   .empty{position:absolute;inset:0;display:grid;place-items:center;padding:18px;
     text-align:center;color:#bdd2ea;font-size:.82rem}
   .empty b{display:block;color:#fff;margin-bottom:5px;font-size:.95rem}
@@ -521,6 +525,8 @@
       <button id="refBtn" class="btn" type="button" disabled>기준 잡기</button>
     </div>
 
+    <div class="sphere-only sphere-result"><span>안경 등가구면도수</span><output id="liveSphere" aria-live="off">측정 대기</output></div>
+    <div class="comparison-only">
     <div class="shift-entry">
       <button id="shiftStart" class="btn" type="button" disabled>④ 렌즈 이동 측정 열기</button>
       <p class="hint">④를 쓰려면 기준 촬영 전에 책과 같은 높이에 눈금자를 두고, 눈금과 책 글자가 함께 보이게 해 주세요.</p>
@@ -567,6 +573,7 @@
       </div>
       <p class="algo-status" id="lD_status">렌즈 이동 촬영 대기</p>
     </section>
+    </div>
     <div class="meterbar"><i id="mFill"></i></div>
     <div class="meterrow"><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
 
@@ -578,6 +585,12 @@
 
   <!-- 4. 알고리즘별 결과 비교 -->
   <div class="card hidden" id="compareResults">
+    <div class="sphere-only">
+      <div class="compare-intro">안경렌즈 측정 결과</div>
+      <div class="sphere-result">우안 (OD)<output id="sphereR">측정 전</output></div>
+      <div class="sphere-result">좌안 (OS)<output id="sphereL">측정 전</output></div>
+    </div>
+    <div class="comparison-only">
     <div class="compare-intro">좌·우안 알고리즘 결과 비교</div>
     <div class="method-title">우안 (OD)</div>
     <table class="cmp-table"><thead><tr><th>계산 방식</th><th>SPH</th><th>CYL</th><th>AXIS</th><th>SE</th></tr></thead><tbody>
@@ -594,7 +607,8 @@
       <tr><td class="label-d">④ 렌즈 이동</td><td id="rL_D_s">—</td><td id="rL_D_c">—</td><td id="rL_D_a">—</td><td id="rL_D_e">—</td></tr>
     </tbody></table>
     <p class="method-note">②는 변형 행렬을 디옵터 행렬로 변환하고, ③은 점별 이동 벡터에서 직접 행렬을 회귀합니다. 두 방식은 공통 광학 모델을 사용하므로 독립적인 측정 원리나 특허 비침해가 확인된 것은 아닙니다.</p>
-    <div class="disc"><span>⚠</span><span>연구용 비교 화면입니다. 실측 보정·검증 전의 추정값이며 렌즈미터·검안을 대신하거나 처방·판매에 사용할 수 없습니다.</span></div>
+    </div>
+    <div class="disc"><span>⚠</span><span>연구용 측정 화면입니다. 실측 보정·검증 전의 추정값이며 렌즈미터·검안을 대신하거나 처방·판매에 사용할 수 없습니다.</span></div>
   </div>
 </div>
 
@@ -651,11 +665,16 @@
       <ul>
         <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 200mm이며
             고정 높이 거치대로 ±5mm 안에 맞추는 것을 권장합니다.</li>
-        <li><b>안경테를 초록 수평선에 맞추세요</b> — AXIS는 이 선을 0°로 잡습니다. 테가 기울면 그만큼 축이 틀립니다.</li>
+        <li><b>안경테를 초록 수평선에 맞추세요</b> — 촬영하는 동안 안경의 높이와 기울기를 일정하게 유지해 주세요.</li>
         <li>휴대폰을 책 표면과 <b>평행</b>하게. 많이 기울면 프레임을 자동으로 버립니다.</li>
         <li>렌즈 반사광을 피하고, 파란 원의 안쪽과 바깥쪽 모두에 작은 글자가 보여야 합니다.</li>
         <li>안경을 <b>중간(50%)</b>에 두면 거리 오차의 영향이 최소가 됩니다.</li>
       </ul>
+      <div class="sphere-only">
+        <h3>결과 읽기</h3>
+        <p>안경렌즈의 난시 크기가 0.75 D 미만이면 등가구면도수를 0.25 D 단위로 표시해요. 안정된 측정 5회에서 모두 0.75 D 이상이면 안경원 검사를 안내해요.</p>
+      </div>
+      <div class="comparison-only">
        <h3>네 가지 측정 방식</h3>
        <p>동일한 무안경 기준 영상과 렌즈 영상을 비교하며 렌즈 밖 특징점으로 카메라 움직임을 보정합니다.
        <b>① 기존 배율:</b> Affine과 주경선 배율을 이용한 도수 산출.
@@ -665,6 +684,7 @@
       <p>④의 기준 촬영에는 책과 같은 높이에 놓은 눈금자가 필요합니다. 이동할 때 안경의 높이·각도를 유지하고, 두 이동 방향 모두 기준 위치에서 출발하세요.</p>
       <p>①~③은 같은 광학 측정 정보를 사용합니다. 특허 회피 여부는 별도로 확인해야 합니다.</p>
       <p>여러 프레임을 모아 <b>중앙값 + MAD 이상치 제거</b>로 합칩니다. 흔들린 프레임 몇 장은 결과를 오염시키지 않습니다.</p>
+      </div>
       <h3>한계</h3>
       <p>박막 렌즈 근사를 씁니다. 렌즈 두께·굴절률(1.50~1.74)·비구면 설계에 따라 계통 오차가 남고,
       누진·프리즘 렌즈는 측정할 수 없습니다. 실제 검증 연구에서도 굴절률별로 식을 따로 맞춰야 했고,
@@ -2154,6 +2174,9 @@ var CAL=(function(){
 })();
 var AUTO=false;
 var lastD=200;
+var COMPARE_MODE=new URLSearchParams(location.search).get("compare")==="1";
+document.body.classList.toggle("compare-mode",COMPARE_MODE);
+if(COMPARE_MODE)document.title="Lens Meter | 4가지 측정 방식 비교";
 var TARGET_ONLY=new URLSearchParams(location.search).get("target")==="1";
 
 function totalDistance(){
@@ -2170,11 +2193,25 @@ function measurementRegion(W,H){
 
 function normAxis(d){var v=d%180; if(v<0)v+=180; return v;}
 function rxToVec(s,c,ax){var a=ax*Math.PI/180;
-  return {M:s+c/2, J0:(-c/2)*Math.cos(2*a), J45:(-c/2)*Math.sin(2*a)};}
+  return {M:s+c/2, cylinderMagnitude:Math.abs(c), J0:(-c/2)*Math.cos(2*a), J45:(-c/2)*Math.sin(2*a)};}
 function vecToRx(v){
   var mag=Math.hypot(v.J0,v.J45), c=-2*mag;
   var ax=normAxis(.5*Math.atan2(v.J45,v.J0)*180/Math.PI);
   return {sph:v.M-c/2, cyl:c, axis:ax};
+}
+/* Keep the raw cylinder magnitude for the cutoff. Only the displayed SE is quantized. */
+var CYLINDER_CUTOFF=.75;
+function sphereOutcome(samples){
+  if(samples.length!==AUTO_SAVE_SAMPLES)return null;
+  if(!samples.every(function(v){return Number.isFinite(v.cylinderMagnitude)&&Number.isFinite(v.M);}))return null;
+  var cylinders=samples.map(function(v){return v.cylinderMagnitude;});
+  if(median(cylinders)<CYLINDER_CUTOFF){
+    return {se:median(samples.map(function(v){return v.M;}))};
+  }
+  return cylinders.every(function(c){return c>=CYLINDER_CUTOFF;})?{refer:true}:null;
+}
+function sphereResultText(outcome){
+  return outcome.refer?"이 도수는 안경원에서 검사가 필요해요.":fmtP(q25(outcome.se))+" D";
 }
 function q25(x){return Math.round(x*4)/4;}
 function fmtP(x){if(!isFinite(x))return "—";var v=Math.abs(x)<.005?0:x;
@@ -3445,7 +3482,7 @@ function tick(){
     var key=valid.A?"A":valid.B?"B":valid.C?"C":null;
     if(!key){
       resetAutoSequence();renderLive(false);
-      setBanner("세 방식 모두 계산 실패 — 거리·특징점 분포를 확인하세요","bad");
+      setBanner("측정이 어려워요. 거리와 렌즈 위치를 확인해 주세요.","bad");
       return;
     }
     if(signal<MIN_LENS_POWER){
@@ -3493,6 +3530,7 @@ function setBanner(msg,cls){
 }
 
 function renderMethodCards(){
+  if(!COMPARE_MODE)return;
   ["A","B","C"].forEach(function(k){
     var list=S.methodSamples[k],agg=robustVec(list),status=$("l"+k+"_status");
     var rx=agg&&list.length>=2?vecToRx(agg.vec):null;
@@ -3514,6 +3552,7 @@ function renderMethodCards(){
   $("lD_status").textContent=shift?"기준 · 오른쪽 · 아래쪽 촬영 결과 저장됨":"렌즈 이동 촬영 대기";
 }
 function renderLive(gotOne){
+  if(!COMPARE_MODE)$("liveSphere").textContent=S.stream?"측정 중":"측정 대기";
   renderMethodCards();
   var n=S.samples.length;
   $("mLeft").textContent="대표 스캔 "+n;
@@ -3522,7 +3561,7 @@ function renderLive(gotOne){
     cancelAutoSave();
     $("mFill").style.width="0%";$("mRight").textContent="—";
     $("saveBtn").disabled=true;
-    if(gotOne)setBanner("3가지 방식 계산 중… 그대로 유지","warn");
+    if(gotOne)setBanner("측정 중… 그대로 유지해 주세요","warn");
     return;
   }
   var rx=vecToRx(agg.vec);
@@ -3546,11 +3585,23 @@ function renderLive(gotOne){
   $("mRight").textContent="±"+agg.spread.toFixed(2)+"D";
   $("saveBtn").disabled=!(n>=5&&agg.spread<.65);
   var auto=autoSaveState(),tiltMsg="";
+  if(!COMPARE_MODE){
+    var outcome=auto.ready?sphereOutcome(S.autoSamples):null;
+    $("saveBtn").disabled=!outcome;
+    if(outcome){
+      $("liveSphere").textContent=sphereResultText(outcome);
+    }else if(auto.ready){
+      cancelAutoSave();
+      $("liveSphere").textContent="추가 측정 중";
+      setBanner("렌즈를 그대로 유지해 주세요","warn");
+      return;
+    }
+  }
   if(S.last&&S.last.skew>.35)tiltMsg=" · 기울어짐(보정됨)";
   if(S.last&&S.last.motionPx>3)tiltMsg+=" · 흔들림 "+Math.round(S.last.motionPx)+"px 보정";
   var canAuto=gotOne===true&&S.stream&&S.reference&&!S.refMode&&Date.now()>=S.autoSaveCooldownUntil;
   if(auto.ready&&canAuto){
-    setBanner("안정 측정 5/5 — 3방식 결과 저장 중","ok");
+    setBanner("안정 측정 5/5 — 결과 저장 중","ok");
     if(!S.autoSavePending){
       S.autoSavePending=true;
       S.autoSaveTimer=setTimeout(function(){
@@ -3566,8 +3617,8 @@ function renderLive(gotOne){
     cancelAutoSave();
     if(n>=5&&agg.spread<.45){
       if(Date.now()<S.autoSaveCooldownUntil)setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
-      else setBanner("안정됨 — 3방식 저장 확인 "+auto.count+"/5"+tiltMsg,"ok");
-    }else if(gotOne)setBanner("3방식 자동 저장 확인 "+auto.count+"/5 — 그대로 유지"+tiltMsg,"warn");
+      else setBanner("안정됨 — 저장 확인 "+auto.count+"/5"+tiltMsg,"ok");
+    }else if(gotOne)setBanner("자동 저장 확인 "+auto.count+"/5 — 그대로 유지"+tiltMsg,"warn");
   }
 }
 
@@ -3588,26 +3639,37 @@ function saveEye(automatic){
   var frames=automatic?S.autoFrameSamples.slice(-AUTO_SAVE_SAMPLES):S.measureFrames;
   var source=automatic?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):S.samples;
   if(!source.length)return;
-  var saved=summarizeStationary(frames);
-  if(!saved.A&&!saved.B&&!saved.C){toast("세 방식의 유효한 저장 결과가 없습니다.");return;}
   var savedEye=S.eye;
-  saved.D=S.comparisonResults[savedEye].D;
-  S.comparisonResults[S.eye]=saved;
-  S.results[S.eye]=saved.A||saved.B||saved.C; /* selection/done flags only */
+  if(COMPARE_MODE){
+    var saved=summarizeStationary(frames);
+    if(!saved.A&&!saved.B&&!saved.C){toast("세 방식의 유효한 저장 결과가 없습니다.");return;}
+    saved.D=S.comparisonResults[savedEye].D;
+    S.comparisonResults[savedEye]=saved;
+    S.results[savedEye]=saved.A||saved.B||saved.C;
+  }else{
+    var outcome=autoSaveState().ready?sphereOutcome(S.autoSamples):null;
+    if(!outcome)return;
+    S.results[savedEye]=outcome;
+  }
   renderResults();renderEyeTabs();
   resetAutoSequence();
-  toast((S.eye==="R"?"우안":"좌안")+(automatic?" 자동 저장":" 저장")+" · "+
-    ["A","B","C"].filter(function(k){return saved[k];}).length+"개 방식");
+  var savedLabel=(savedEye==="R"?"우안":"좌안")+(automatic?" 자동 저장":" 저장");
+  toast(COMPARE_MODE?savedLabel:savedLabel+" · "+sphereResultText(S.results[savedEye]));
   if(automatic&&navigator.vibrate)navigator.vibrate(80);
   S.autoSaveCooldownUntil=automatic?Date.now()+AUTO_SAVE_SWITCH_DELAY:0;
   clearMeasurementSamples();renderLive();
   if(!S.results[S.eye==="R"?"L":"R"]){
     setEye(S.eye==="R"?"L":"R");
     if(automatic)setBanner((savedEye==="R"?"우안":"좌안")+" 자동 저장 완료 — 반대쪽 렌즈를 맞춰 주세요","ok");
-  }else if(automatic)setBanner("양안 자동 저장 완료 — 아래 비교표를 확인하세요","ok");
+  }else if(automatic)setBanner("양안 자동 저장 완료 — 아래 결과를 확인하세요","ok");
 }
 function renderResults(){
   ["R","L"].forEach(function(eye){
+    if(!COMPARE_MODE){
+      var outcome=S.results[eye];
+      $("sphere"+eye).textContent=outcome?sphereResultText(outcome):"측정 전";
+      return;
+    }
     ["A","B","C","D"].forEach(function(k){
       var rx=S.comparisonResults[eye][k];
       var ids=["s","c","a","e"].map(function(s){return $("r"+eye+"_"+k+"_"+s);});
