@@ -3,338 +3,148 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f18">
-<title>Lens Meter</title>
+<meta name="theme-color" content="#061b3a">
+<title>ACUVUE Lens Meter | 20cm 고정 측정</title>
 <style>
-  :root{
-    --bg:#0a0f18; --panel:#131b28; --panel2:#1b2534; --line:rgba(150,190,240,.16);
-    --ink:#eaf2ff; --muted:#8fa4bf; --accent:#3b9bff; --mint:#2fe0a8;
-    --amber:#ffb454; --red:#ff6f7d; --r:18px;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;
-    line-height:1.45;-webkit-font-smoothing:antialiased}
-  button,input,select{font:inherit}
-  button{-webkit-tap-highlight-color:transparent}
-  .wrap{width:min(560px,100%);margin:0 auto;
-    padding:max(14px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom))}
+:root{
+  --navy:#061b3a;--navy2:#0b2d5c;--blue:#0077c8;--sky:#35b7e9;--cyan:#8ee6ff;
+  --white:#fff;--ink:#11263f;--muted:#667d98;--line:#d8e5f1;--soft:#f4f9fd;
+  --mint:#16b891;--amber:#f4a340;--red:#e85e6a;--r:22px;--shadow:0 14px 38px rgba(1,48,94,.13)
+}
+*{box-sizing:border-box}html,body{margin:0;background:#eef6fb;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;-webkit-tap-highlight-color:transparent}.hidden{display:none!important}
+.wrap{width:min(640px,100%);margin:0 auto;padding:0 14px max(34px,env(safe-area-inset-bottom))}
+.hero{margin:0 -14px 10px;padding:max(12px,env(safe-area-inset-top)) 16px 13px;background:linear-gradient(145deg,#061b3a 0%,#073b75 56%,#0086c9 100%);color:#fff;border-radius:0 0 30px 30px;box-shadow:0 14px 32px rgba(1,39,79,.2);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;right:-85px;top:-100px;border:32px solid rgba(255,255,255,.08)}
+.heroTop{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}.brand{font-size:.72rem;font-weight:850;letter-spacing:.13em;color:#bfeeff}.brand sup{font-size:.55em}.hero h1{font-size:1.48rem;margin:0;letter-spacing:-.04em}.ibtn{width:38px;height:38px;border-radius:13px;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.11);color:#fff;display:grid;place-items:center;font-weight:900;cursor:pointer;backdrop-filter:blur(8px)}
+.progress{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px;position:relative;z-index:1}.stagePill{padding:7px 10px;border-radius:13px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#bcd5eb;font-size:.70rem}.stagePill b{display:block;color:#fff;font-size:.84rem;margin-top:0}.stagePill.active{background:#fff;color:#48708f}.stagePill.active b{color:#073b75}.stagePill.done:before{content:"✓ ";color:#64efc6;font-weight:900}
+.card{background:#fff;border:1px solid rgba(7,74,132,.1);border-radius:20px;box-shadow:0 10px 28px rgba(1,48,94,.10);padding:10px;margin-bottom:9px}.setup{display:flex;align-items:center;gap:12px;padding:13px 14px}.setupIcon{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#eaf7ff,#d7effc);display:grid;place-items:center;font-size:1.35rem;flex:0 0 auto}.setup b{display:block;color:#083d73}.setup span{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+.eye-guide{padding:8px 11px;margin:0 0 8px;border-radius:12px;background:#eaf6fd;border:1px solid #cce8f8;text-align:center;font-weight:800;color:#416c8c;font-size:.78rem}.eye-guide b{color:#073b75}.eye-guide.done{background:#e8fbf5;border-color:#b8eedf;color:#177e66}.miniStep{display:inline-block;margin-right:6px;padding:3px 7px;border-radius:999px;background:#fff;color:#0077c8;font-size:.68rem;border:1px solid #c9e5f6}
+.stage{position:relative;aspect-ratio:1/1.04;overflow:hidden;border-radius:17px;background:#04111f;border:1px solid rgba(0,119,200,.16)}.stage video,.stage canvas.view{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#04111f}.empty{position:absolute;inset:0;display:grid;place-items:center;padding:28px;text-align:center;color:#9fbad0;font-size:.86rem}.empty b{display:block;color:#fff;font-size:1rem;margin-bottom:5px}.guide{position:absolute;inset:0;pointer-events:none}.guide svg{width:100%;height:100%}.banner{position:absolute;left:9px;right:9px;bottom:9px;padding:10px 12px;border-radius:13px;background:rgba(3,24,48,.88);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:.79rem;font-weight:800;text-align:center;backdrop-filter:blur(8px)}.banner.warn{color:#ffe2af}.banner.bad{color:#ffc0c6}.banner.ok{color:#b9ffe8}.banner.stage2{background:rgba(0,94,157,.92);color:#fff}
+.refbox{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px;padding:8px 9px;border-radius:13px;background:#f3f9fd;border:1px solid #dbeaf4}.refbox.ready{background:#edf9f5;border-color:#c4ebdd}.refbox b{display:block;color:#0b4e83;font-size:.78rem}.refbox span{display:block;color:var(--muted);font-size:.67rem;margin-top:1px}.btn{min-height:44px;border:1px solid #d0e2ee;border-radius:14px;background:#f5f9fc;color:#16486f;font-weight:820;padding:10px 14px;cursor:pointer}.btn.pri,.btn.go{background:linear-gradient(135deg,#0077c8,#00a4d9);border-color:transparent;color:#fff;box-shadow:0 8px 18px rgba(0,119,200,.22)}.btn:disabled{opacity:.42;cursor:not-allowed}.refbox .btn{width:auto;min-height:40px;white-space:nowrap}.live{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:8px}.cell{background:linear-gradient(180deg,#fbfdff,#eef7fc);border:1px solid #dceaf3;border-radius:13px;text-align:center;padding:6px 5px}.cell span{display:block;color:#7d92a8;font-size:.67rem}.cell strong{display:block;color:#0a3f72;font-size:1.18rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.cell.axis strong{color:#0077c8}.meterbar{height:5px;background:#e5eff6;border-radius:999px;overflow:hidden;margin-top:8px}.meterbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#46cbe9,#00a37a);transition:width .25s}.meterrow{display:flex;justify-content:space-between;gap:8px;margin-top:4px;color:#7b90a6;font-size:.72rem}.gridStat{margin-top:6px;text-align:center;color:#5d7992;font-size:.7rem}.row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.sectionTitle{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:1px 1px 6px}.sectionTitle h2{margin:0;font-size:1.02rem;color:#073b75}.sectionTitle span{font-size:.72rem;color:var(--muted)}.rxtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.rxtable th,.rxtable td{padding:8px 4px;text-align:center;border-bottom:1px solid #e5eef5}.rxtable th{color:#7e92a6;font-size:.7rem}.rxtable td{font-weight:850;color:#143e61}.rxtable td.eye{font-size:.78rem;color:#607f98}.rxtable tr:last-child td{border-bottom:0}.pending{color:#a9b7c3!important;font-weight:600!important}.hint{color:#71869c;font-size:.72rem;margin:7px 0 0}.conf-ok{color:#16866c}.conf-warn{color:#aa7018}.conf-bad{color:#c84f5a}.distanceChecks{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.distanceChecks>div{padding:7px 8px;border-radius:12px;background:#f5f9fc;border:1px solid #e0ebf3}.distanceChecks span{display:block;font-size:.67rem;color:#0077c8;font-weight:850;margin-bottom:4px}.distanceChecks b{display:block;font-size:.7rem;color:#466783;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.disc{display:flex;gap:8px;padding:8px 10px;margin-top:8px;border-radius:12px;background:#fff8ed;border:1px solid #f3dfbd;color:#8a6023;font-size:.74rem}
+.ov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(2,18,38,.72);backdrop-filter:blur(8px)}.modal{width:min(560px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 26px 70px rgba(0,24,58,.28)}.mh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:#fff;border-bottom:1px solid #e5eef5}.mh h2{margin:0;color:#073b75;font-size:1.02rem}.mh .ibtn{background:#eef6fb;border-color:#d9e8f2;color:#0b568b}.mb{padding:8px 16px 18px}.tutstep{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #edf2f6}.tutnum{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0077c8,#35b7e9);color:#fff;font-size:.76rem;font-weight:900;flex:0 0 auto}.tutbody b{display:block;color:#0c4776;font-size:.88rem;margin-bottom:4px}.tutbody span,.mb p,.mb li{color:#526f88;font-size:.8rem;line-height:1.55}.tutfig{margin-top:9px;padding:10px;border-radius:14px;background:#f5fafd;border:1px solid #dfebf4}.tutfig svg{width:100%;height:auto;display:block}.tutnote{padding:10px 12px;margin-top:10px;border-radius:13px;background:#eaf7fd;color:#356985;font-size:.76rem}.tutfoot{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 16px;background:#fff;border-top:1px solid #e5eef5}.tutfoot .btn{flex:1}.mb h3{color:#0b568b;font-size:.86rem;margin:16px 0 7px}.mb ul,.mb ol{padding-left:19px;margin:0}.toast{position:fixed;left:50%;bottom:26px;z-index:90;transform:translate(-50%,14px);max-width:calc(100% - 30px);padding:10px 14px;border-radius:13px;background:#062544;color:#fff;border:1px solid rgba(255,255,255,.18);font-size:.82rem;opacity:0;pointer-events:none;transition:.2s;text-align:center}.toast.on{opacity:1;transform:translate(-50%,0)}
 
-  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-  header h1{margin:0;font-size:1.15rem;letter-spacing:-.03em}
-  header p{margin:2px 0 0;color:var(--muted);font-size:.76rem}
-  .ibtn{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;
-    border:1px solid var(--line);border-radius:11px;background:var(--panel);
-    color:var(--ink);cursor:pointer;font-size:1rem}
-
-  .card{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);
-    padding:12px;margin-bottom:10px}
-  .target-card{padding:8px 10px;margin-bottom:8px}
-  .target-card .btn{min-height:44px}
-
-  /* eye selector */
-  .eye-sel{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;
-    border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:8px}
-  .eye-btn{min-height:48px;border:0;border-radius:10px;background:transparent;
-    color:var(--muted);cursor:pointer;font-weight:800;display:grid;place-items:center;line-height:1.2}
-  .eye-btn small{display:block;font-size:.68rem;font-weight:600;opacity:.75}
-  .eye-btn.on{background:linear-gradient(135deg,#2f7fe0,#1fa6d8);color:#fff}
-  .eye-btn .done{color:var(--mint);font-size:.68rem;font-weight:700}
-
-  /* stage */
-  .stage{position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:14px;
-    background:#05090f;border:1px solid var(--line)}
-  .stage video,.stage canvas.view{position:absolute;inset:0;width:100%;height:100%;
-    object-fit:cover;background:#05090f}
-  .hidden{display:none!important}
-  .empty{position:absolute;inset:0;display:grid;place-items:center;padding:22px;
-    text-align:center;color:var(--muted);font-size:.86rem}
-  .empty b{display:block;color:var(--ink);margin-bottom:4px}
-
-  /* frame guide overlay */
-  .guide{position:absolute;inset:0;pointer-events:none}
-  .guide svg{width:100%;height:100%}
-
-  .banner{position:absolute;left:8px;right:8px;bottom:8px;padding:8px 11px;
-    border-radius:11px;background:rgba(6,12,22,.86);border:1px solid var(--line);
-    font-size:.78rem;font-weight:700;text-align:center;backdrop-filter:blur(8px)}
-  .banner.warn{color:#ffd6a2;border-color:rgba(255,180,84,.35)}
-  .banner.bad{color:#ffb0b8;border-color:rgba(255,111,125,.35)}
-  .banner.ok{color:#a9ffe4;border-color:rgba(47,224,168,.35)}
-
-  /* no-glasses optical reference */
-  .refbox{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
-    margin-top:10px;padding:9px 10px;border:1px solid rgba(255,180,84,.25);
-    border-radius:13px;background:rgba(255,180,84,.07)}
-  .refbox.ready{border-color:rgba(47,224,168,.28);background:rgba(47,224,168,.07)}
-  .refbox b{display:block;font-size:.82rem;color:#ffd6a2;margin-bottom:2px}
-  .refbox.ready b{color:#a9ffe4}
-  .refbox span{display:block;color:var(--muted);font-size:.71rem}
-  .refbox .btn{width:auto;min-height:42px;padding:8px 12px;white-space:nowrap}
-
-  /* live readout */
-  .live{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-  .cell{padding:8px 7px;border:1px solid var(--line);border-radius:12px;
-    background:var(--panel2);text-align:center}
-  .cell span{display:block;color:var(--muted);font-size:.68rem;margin-bottom:3px}
-  .cell strong{display:block;font-size:1.3rem;font-weight:850;letter-spacing:-.03em;
-    font-variant-numeric:tabular-nums}
-  .cell.axis strong{color:#7fd8ff}
-
-  .meterbar{height:6px;border-radius:99px;background:rgba(140,180,225,.14);
-    overflow:hidden;margin-top:10px}
-  .meterbar i{display:block;height:100%;width:0;border-radius:inherit;
-    background:linear-gradient(90deg,var(--amber),var(--mint));transition:width .3s}
-  .meterrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px;
-    color:var(--muted);font-size:.72rem}
-
-  .btn{min-height:50px;width:100%;display:inline-flex;align-items:center;justify-content:center;
-    gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:13px;
-    color:var(--ink);background:var(--panel2);cursor:pointer;font-weight:780}
-  .btn.pri{border-color:rgba(90,170,255,.4);background:linear-gradient(135deg,#2f7fe0,#1fa6d8);color:#fff}
-  .btn.go{border-color:rgba(47,224,168,.4);background:linear-gradient(135deg,#3fe6b4,#22cfa4);color:#052b22}
-  .btn:disabled{opacity:.4;cursor:not-allowed}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-  .row.one{grid-template-columns:1fr}
-
-  /* distance */
-  .fieldrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;
-    margin-bottom:8px}
-  .fieldrow label{color:var(--muted);font-size:.82rem}
-  .fieldrow input[type=number]{width:96px;padding:9px 10px;border:1px solid var(--line);
-    border-radius:10px;background:var(--panel2);color:var(--ink);text-align:right;
-    font-variant-numeric:tabular-nums}
-  .hint{color:var(--muted);font-size:.74rem;margin:6px 0 0}
-  .eqn{color:#7d90a8;font-size:.7rem;text-align:center;margin:8px 0 0;
-    font-variant-numeric:tabular-nums}
-
-  /* results */
-  .rxtable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-  .rxtable th,.rxtable td{padding:10px 6px;text-align:center;border-bottom:1px solid var(--line)}
-  .rxtable th{color:var(--muted);font-size:.72rem;font-weight:700}
-  .rxtable td{font-size:1.05rem;font-weight:800}
-  .rxtable td.eye{color:var(--muted);font-size:.82rem;font-weight:700}
-  .rxtable tr:last-child td{border-bottom:0}
-  .pending{color:var(--muted);font-weight:500}
-
-  .disc{display:flex;gap:9px;padding:11px 13px;border-radius:13px;
-    border:1px solid rgba(255,180,84,.22);background:rgba(255,180,84,.07);
-    color:#ffd6a2;font-size:.78rem;margin-top:10px}
-
-  /* target */
-  .tgt{position:fixed;inset:0;z-index:60;background:#fff;display:grid}
-  .tgt canvas{width:100%;height:100%;display:block}
-  .tgtbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
-    display:flex;gap:8px;padding:8px;border-radius:14px;background:rgba(10,16,26,.9)}
-  .tgtbar button{min-height:42px;padding:0 14px;border:0;border-radius:10px;
-    background:#233145;color:#fff;font-weight:750;cursor:pointer}
-
-  /* modal */
-  .ov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;
-    background:rgba(4,8,14,.72);backdrop-filter:blur(5px)}
-  .modal{width:min(520px,100%);max-height:84vh;overflow-y:auto;border-radius:var(--r);
-    border:1px solid var(--line);background:var(--panel)}
-  .modal .mh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;
-    padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .modal .mh h2{margin:0;font-size:1rem}
-  .modal .mb{padding:16px}
-  .modal .mb h3{margin:16px 0 8px;font-size:.86rem;color:#7fd8ff}
-  .modal .mb h3:first-child{margin-top:0}
-  .modal .mb p,.modal .mb li{color:#cfdcec;font-size:.84rem}
-  .modal .mb ol,.modal .mb ul{margin:0;padding-left:18px}
-  .modal .mb li{margin-bottom:6px}
-
-  .toast{position:fixed;left:50%;bottom:26px;z-index:90;transform:translate(-50%,14px);
-    max-width:calc(100% - 30px);padding:10px 14px;border-radius:12px;
-    background:rgba(8,14,24,.95);border:1px solid var(--line);
-    font-size:.84rem;opacity:0;pointer-events:none;transition:.2s;text-align:center}
-  .toast.on{opacity:1;transform:translate(-50%,0)}
-
+.savedHud{position:absolute;z-index:6;left:9px;right:9px;top:9px;display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:none}
+.hudChip{min-width:0;padding:6px 8px;border-radius:11px;background:rgba(3,31,61,.72);border:1px solid rgba(142,230,255,.20);backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.10)}
+.hudChip .hudTop{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#9bdfff;font-size:.58rem;font-weight:850;letter-spacing:.02em}
+.hudChip .hudVal{margin-top:1px;color:#fff;font-size:.68rem;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.hudChip.emptyHud{opacity:.62}
+.hudChip.finalHud{background:rgba(0,95,150,.78);border-color:rgba(101,237,205,.30)}
+@media(min-width:700px){.wrap{padding-left:0;padding-right:0}.hero{margin-left:0;margin-right:0;border-radius:0 0 30px 30px}}
+.aiDistance{padding:12px;border:1px solid #d8e5f1;border-radius:16px;margin:8px 0;background:#f6fbff}.aiDistance h3{margin:0;color:#073b75;font-size:.9rem}.aiValue{font-size:2rem;font-weight:850;color:#073b75;font-variant-numeric:tabular-nums;letter-spacing:-.04em;margin:4px 0}.aiValue small{font-size:.9rem;letter-spacing:0}.aiStatus{font-size:.82rem;font-weight:800;color:#416c8c;min-height:2.4em}.aiStatus[data-state=near]{color:#147d66}.aiStatus[data-state=error]{color:#b34e54}.aiScale{position:relative;height:9px;background:#dae9f4;border-radius:8px;margin:12px 0 5px}.aiBand{position:absolute;left:47.5%;width:5%;height:100%;background:#20ad8f;border-radius:5px}.aiDot{position:absolute;width:15px;height:15px;border:2px solid white;background:#0077c8;box-shadow:0 0 0 1px #0077c8;border-radius:50%;top:-3px;transform:translateX(-50%)}.aiTicks{display:flex;justify-content:space-between;color:#667d98;font-size:.66rem}.aiNote{font-size:.72rem;color:#667d98;line-height:1.5;margin:8px 0 0}.aiTarget{position:absolute;inset:32% 32%;border:2px solid #61d8ff;border-radius:8px;pointer-events:none;z-index:5;display:grid;place-items:center;color:white;text-shadow:0 1px 4px #000;font-size:.72rem;font-weight:800}.aiDistance progress{width:100%;accent-color:#0077c8}
+.aiPair{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.aiMini{min-width:0;background:white;border:1px solid #dceaf3;border-radius:12px;padding:9px}.aiMini b{font-size:.76rem;color:#16486f;display:block}.aiMini .aiValue{font-size:1.65rem;white-space:nowrap}.aiMini .aiValue small{font-size:.73rem}.aiMini span{font-size:.66rem;color:#667d98;display:block;line-height:1.4}.aiMarks{position:absolute;inset:0;z-index:5;pointer-events:none}.aiMark{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#0ea783;box-shadow:0 0 0 2px #075c51}.aiMark.manual{background:#f2a33d;box-shadow:0 0 0 2px #694100}.aiWide{width:100%;margin-top:7px}.aiDistance .btn{font-size:.78rem;padding:8px}.aiFrameHint{font-size:.72rem;color:#416c8c;line-height:1.5;margin:7px 0}.aiDistance .aiStatus{margin-top:8px}
+.clResults{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.clResult{background:#f1f8fd;border:1px solid #d8e8f3;border-radius:14px;padding:13px 9px;text-align:center}.clResult span,.clResult small{display:block;font-size:.72rem;color:#607f98}.clResult strong{display:block;color:#073b75;font-size:1.65rem;margin:5px 0;font-variant-numeric:tabular-nums}.clResult.refer{background:#fff7eb;border-color:#efdbc0}.clResult.refer strong{font-size:1rem;color:#98601e;margin:11px 0}.clResult small{line-height:1.5}.clNotice{font-size:.8rem;color:#476b88;margin:8px 0}.clNotice.refer{color:#98601e;font-weight:800}.rawRx{margin-top:10px;border-top:1px solid #e5eef5;padding-top:9px}.rawRx summary{cursor:pointer;font-size:.75rem;color:#607f98}.rawRx table{margin-top:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <section class="hero">
+    <div class="heroTop"><div><h1>Lens Meter</h1></div><button id="helpBtn" class="ibtn" type="button" aria-label="사용법">?</button></div>
+    <div class="progress"><div id="stagePill0" class="stagePill active">STEP 1<b id="distancePill">20cm · 무안경 기준</b></div><div id="stagePill1" class="stagePill">STEP 2<b>우안 → 좌안</b></div></div>
+  </section>
 
-  <header>
-    <div>
-      <h1>Lens Meter</h1>
-      <p>책·인쇄물의 글자 변형으로 안경 도수를 추정합니다</p>
-    </div>
-    <button id="helpBtn" class="ibtn" type="button" aria-label="사용법">?</button>
-  </header>
-
-  <!-- 측정 조건은 카메라↔책 200mm, 렌즈 위치 50%(각 100mm)로 고정 -->
-  <div class="card target-card">
-    <div class="row one" style="margin-top:0">
-      <button id="tgtBtn" class="btn" type="button">타깃 전송</button>
-    </div>
+  <div class="card setup" style="display:block">
+    <b>거리 설정 · 인쇄물 불필요</b><span>20cm를 기본으로 사용합니다. 아래 카메라 화면의 AI 거리 확인 기능은 실험용이며 자 또는 A4로 실제 거리를 확인해 주세요.</span>
+    <div class="row" role="group" aria-label="거리 설정"><button id="dist200" class="btn pri" type="button" aria-pressed="true">자 사용 · 20cm</button><button id="dist198" class="btn" type="button" aria-pressed="false">A4 접기 · 19.8cm</button></div>
+    <div id="distanceGuide" class="hint" style="line-height:1.6"></div>
+    <svg viewBox="0 0 340 78" style="width:100%;max-height:84px;display:block;margin-top:8px" role="img" aria-label="책과 휴대폰 사이에 안경을 중앙에 놓는 도식"><rect x="13" y="9" width="15" height="43" rx="2" fill="#d8e5f1" stroke="#0b568b"/><rect x="310" y="9" width="15" height="43" rx="3" fill="#0b2d5c"/><ellipse cx="169" cy="29" rx="5" ry="21" fill="#bfeeff" stroke="#0077c8" stroke-width="2"/><path d="M28 57H310 M28 53v8 M169 53v8 M310 53v8" stroke="#0077c8"/><g font-size="10" text-anchor="middle" fill="#16486f"><text x="20" y="73">책</text><text x="169" y="10">안경</text><text x="318" y="73">폰</text><text id="diagramHalfA" x="98" y="70">10cm</text><text id="diagramHalfB" x="239" y="70">10cm</text></g></svg>
   </div>
-
-  <!-- 2. 좌우 선택 -->
-  <div class="eye-sel">
-    <button id="eyeR" class="eye-btn on" type="button" data-eye="R">
-      우안 (OD)<small>Right</small><span class="done" id="doneR"></span>
-    </button>
-    <button id="eyeL" class="eye-btn" type="button" data-eye="L">
-      좌안 (OS)<small>Left</small><span class="done" id="doneL"></span>
-    </button>
-  </div>
-
-  <!-- 3. 촬영 -->
-  <div class="card">
+  <div class="card measureCard">
+    <div class="eye-guide" id="eyeGuide"></div>
     <div class="stage" id="stage">
       <video id="vid" playsinline muted class="hidden"></video>
-      <div class="guide" id="guide" aria-hidden="true">
-        <svg viewBox="0 0 300 400" preserveAspectRatio="none">
-          <circle id="gCircle" cx="150" cy="185" r="96" fill="none"
-                  stroke="#3b9bff" stroke-width="1.8" stroke-dasharray="6 7" opacity=".65"/>
-          <rect x="18" y="52" width="264" height="266" fill="none"
-                stroke="#3b9bff" stroke-width="1" opacity=".22"/>
-          <!-- 수평 기준선: AXIS는 이 선을 0°로 잡는다. 안경테를 여기에 맞춘다.
-               렌즈가 가려지지 않도록 중앙은 비우고 양끝만 표시. -->
-          <line x1="6" y1="185" x2="52" y2="185"
-                stroke="#2fe0a8" stroke-width="1.2" opacity=".75"/>
-          <line x1="248" y1="185" x2="294" y2="185"
-                stroke="#2fe0a8" stroke-width="1.2" opacity=".75"/>
-          <line x1="146" y1="185" x2="154" y2="185" stroke="#2fe0a8" stroke-width="1" opacity=".45"/>
-          <line x1="150" y1="181" x2="150" y2="189" stroke="#2fe0a8" stroke-width="1" opacity=".45"/>
-          <text x="6" y="179" fill="#2fe0a8" font-size="8" font-weight="600"
-                font-family="-apple-system,sans-serif" opacity=".6">0°</text>
-        </svg>
+      <div class="savedHud" id="savedHud">
+        <div class="hudChip emptyHud" id="hudR"><div class="hudTop"><span>OD 저장</span><span id="hudRTag">—</span></div><div class="hudVal" id="hudRVal">—</div></div>
+        <div class="hudChip emptyHud" id="hudL"><div class="hudTop"><span>OS 저장</span><span id="hudLTag">—</span></div><div class="hudVal" id="hudLVal">—</div></div>
       </div>
-      <div class="empty" id="empty">
-        <div><b>작은 글자가 많은 책을 화면 가득 비추세요</b>
-        책을 평평하게 놓고, 점선 원 안에 렌즈 중앙이 오도록 합니다.</div>
-      </div>
-      <div class="banner" id="banner">대기 중</div>
+      <div class="guide" aria-hidden="true"><svg viewBox="0 29 300 312" preserveAspectRatio="xMidYMid meet">
+        <circle cx="150" cy="185" r="96" fill="none" stroke="#61d8ff" stroke-width="2" stroke-dasharray="7 7" opacity=".88"/>
+        <line x1="56" y1="185" x2="244" y2="185" stroke="#ffffff" stroke-width="1" opacity=".42"/>
+        <line x1="150" y1="91" x2="150" y2="279" stroke="#ffffff" stroke-width="1" opacity=".28"/>
+        <g fill="#8ee6ff" opacity=".34"><circle cx="128" cy="119" r="1.7"/><circle cx="150" cy="119" r="1.7"/><circle cx="172" cy="119" r="1.7"/><circle cx="106" cy="141" r="1.7"/><circle cx="128" cy="141" r="1.7"/><circle cx="150" cy="141" r="1.7"/><circle cx="172" cy="141" r="1.7"/><circle cx="194" cy="141" r="1.7"/><circle cx="84" cy="163" r="1.7"/><circle cx="106" cy="163" r="1.7"/><circle cx="128" cy="163" r="1.7"/><circle cx="150" cy="163" r="1.7"/><circle cx="172" cy="163" r="1.7"/><circle cx="194" cy="163" r="1.7"/><circle cx="216" cy="163" r="1.7"/><circle cx="84" cy="185" r="1.7"/><circle cx="106" cy="185" r="1.7"/><circle cx="128" cy="185" r="1.7"/><circle cx="150" cy="185" r="1.7"/><circle cx="172" cy="185" r="1.7"/><circle cx="194" cy="185" r="1.7"/><circle cx="216" cy="185" r="1.7"/><circle cx="84" cy="207" r="1.7"/><circle cx="106" cy="207" r="1.7"/><circle cx="128" cy="207" r="1.7"/><circle cx="150" cy="207" r="1.7"/><circle cx="172" cy="207" r="1.7"/><circle cx="194" cy="207" r="1.7"/><circle cx="216" cy="207" r="1.7"/><circle cx="106" cy="229" r="1.7"/><circle cx="128" cy="229" r="1.7"/><circle cx="150" cy="229" r="1.7"/><circle cx="172" cy="229" r="1.7"/><circle cx="194" cy="229" r="1.7"/><circle cx="128" cy="251" r="1.7"/><circle cx="150" cy="251" r="1.7"/><circle cx="172" cy="251" r="1.7"/></g>
+        <text x="150" y="78" text-anchor="middle" fill="#dff8ff" font-size="9" font-weight="700" font-family="-apple-system,sans-serif">렌즈면을 책과 평행하게</text>
+      </svg></div>
+      <div class="empty" id="empty"><div><b>글자가 많은 책을 세워 주세요</b>카메라와 책 사이를 설정한 거리에 맞춰 주세요.<br>책 자체가 촬영 대상입니다.</div></div>
+      <div class="aiTarget hidden" id="aiTarget">책 표면 · 안경 없이</div><div class="aiMarks hidden" id="aiMarks" aria-hidden="true"></div>
+      <div class="banner" id="banner">카메라 준비 중…</div>
     </div>
 
-    <div class="refbox" id="refBox">
-      <div>
-        <b id="refTitle">무안경 기준이 필요합니다</b>
-        <span id="refState">카메라를 켠 뒤 안경 없이 기준을 잡아 주세요.</span>
-      </div>
-      <button id="refBtn" class="btn" type="button" disabled>기준 잡기</button>
-    </div>
+    <section id="aiPanel" class="aiDistance" aria-label="AI 거리 추정">
+      <h3>AI 거리 확인 <span style="font-size:.65rem;color:#667d98">실험 기능 · 추정값</span></h3>
+      <div class="aiPair"><div class="aiMini"><b>카메라 ↔ 책</b><div id="aiValue" class="aiValue">— <small>cm</small></div><span id="aiBookLabel">목표 20cm</span></div><div class="aiMini"><b>카메라 ↔ 안경테</b><div id="aiFrameValue" class="aiValue">— <small>cm</small></div><span id="aiFrameLabel">목표 10cm · 테 후보</span></div></div>
+      <div id="aiStatus" class="aiStatus" role="status">안경 없이 책을 중앙에 비춘 뒤 AI 거리 확인을 시작하세요.</div>
+      <div class="aiScale" aria-hidden="true"><i class="aiBand"></i><i id="aiDot" class="aiDot hidden"></i></div><div class="aiTicks"><span>10cm</span><span>책 목표 20cm</span><span>30cm</span></div>
+      <progress id="aiLoading" class="hidden" aria-label="AI 모델 준비 중"></progress>
+      <div class="row"><button id="aiStart" type="button" class="btn pri" disabled>AI 거리 확인 시작</button><button id="aiStop" type="button" class="btn" disabled>AI 중지</button></div>
+      <button id="aiNext" class="btn pri aiWide" type="button" disabled>책 추정 저장 → 안경 위치 확인</button>
+      <p id="aiFrameHint" class="aiFrameHint">책 거리 추정 저장 후 안경을 넣으세요.</p>
+      <button id="aiClearPoints" class="btn aiWide hidden" type="button">지점 초기화 · 자동 후보 다시 탐색</button>
+      <p class="aiNote">초록 점은 자동 테 후보, 주황 점은 직접 지정한 위치입니다. 자동 탐색은 무안경 영상과 AI 깊이의 차이를 사용하는 실험적 방법이며 안경테를 확정 식별하지 않습니다. 책 값은 저장된 추정값입니다. 휴대폰과 책을 움직이면 다시 시작하세요. 10cm·20cm 근거리 정확도 미검증. 자 또는 A4로 실제 거리를 확인하고 AI를 중지한 다음 안경을 치워 기준을 잡으세요. 도수 계산에는 AI 거리를 사용하지 않습니다. 최초 실행 시 모델·런타임 다운로드에 인터넷과 100MB 이상의 데이터가 필요할 수 있습니다.</p>
+    </section>
+    <div class="refbox" id="refBox"><div><b id="refTitle">무안경 기준</b><span id="refState">카메라를 켠 뒤 기준을 잡아 주세요.</span></div><button id="refBtn" class="btn pri" type="button" disabled>기준 잡기</button></div>
 
-    <div class="live">
-      <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
-      <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
-      <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
-    </div>
-    <div class="meterbar"><i id="mFill"></i></div>
-    <div class="meterrow"><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
-
-    <div class="row">
-      <button id="resetBtn" class="btn" type="button">스캔 초기화</button>
-      <button id="saveBtn" class="btn go" type="button" disabled>이 눈 저장 (수동)</button>
-    </div>
+    <div class="hint">구면 렌즈 적합 여부 분석 중</div><div class="live"><div class="cell"><span>측정 상태</span><strong id="liveStatus">—</strong></div><div class="cell"><span>난시 선별</span><strong id="liveScreen">—</strong></div></div>
+    <div class="meterbar"><i id="mFill"></i></div><div class="meterrow"><span id="mLeft">유효 프레임 0</span><span id="mRight">—</span></div>
+    <div class="row"><button id="resetBtn" class="btn" type="button">처음부터</button><button id="saveBtn" class="btn go" type="button" disabled>현재 렌즈 저장</button></div>
   </div>
 
-  <!-- 4. 결과 -->
-  <div class="card">
-    <table class="rxtable">
-      <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>SE</th></tr></thead>
-      <tbody>
-        <tr><td class="eye">우 OD</td>
-          <td id="rR_s" class="pending">—</td><td id="rR_c" class="pending">—</td>
-          <td id="rR_a" class="pending">—</td><td id="rR_e" class="pending">—</td></tr>
-        <tr><td class="eye">좌 OS</td>
-          <td id="rL_s" class="pending">—</td><td id="rL_c" class="pending">—</td>
-          <td id="rL_a" class="pending">—</td><td id="rL_e" class="pending">—</td></tr>
-      </tbody>
-    </table>
-    <div class="disc"><span>⚠</span><span>대략적 추정값입니다. 렌즈미터·검안을 대신할 수 없고 처방·판매에 사용할 수 없습니다.</span></div>
+  <div class="card"><div class="sectionTitle"><h2>콘택트렌즈 예상 도수</h2><span>참고용 · 0.25D 단위</span></div>
+    <div class="clResults" aria-live="polite">
+      <div id="clR" class="clResult"><span>OD 우안</span><strong id="clRVal">—</strong><small id="clRNote">측정 전</small></div>
+      <div id="clL" class="clResult"><span>OS 좌안</span><strong id="clLVal">—</strong><small id="clLNote">측정 전</small></div>
+    </div><p class="clNotice" id="clNotice">양안 측정 후 결과를 확인하세요.</p>
+
+    <div id="distanceChecks" class="distanceChecks"></div><p class="hint" id="confInfo"></p>
+    <div class="disc"><span>ⓘ</span><span>연구용 선별 결과입니다. 난시가 충분히 낮고 측정이 안정적일 때만 구면 콘택트렌즈 예상 도수를 표시합니다. 난시 의심 또는 경계·불확실한 결과는 안경원 방문을 안내합니다. 실제 착용 도수와 제품 선택은 안경원 검안 및 피팅으로 확인해 주세요.</span></div>
   </div>
 </div>
 
-<!-- 타깃 -->
-<div id="tgtView" class="tgt hidden">
-  <canvas id="tgtCv"></canvas>
-  <div class="tgtbar">
-    <button id="tgtFs" type="button">전체화면</button>
-    <button id="tgtClose" type="button">닫기</button>
-  </div>
-</div>
+<div id="tut" class="ov hidden"><div class="modal"><div class="mh"><h2>Lens Meter 고정 거리 사용법</h2><button id="tutX" class="ibtn" type="button">✕</button></div><div class="mb">
+  <div class="tutstep"><div class="tutnum">1</div><div class="tutbody"><b>책을 세우고 휴대폰을 고정</b><span>작은 글자가 많은 책을 수직으로 세우고 카메라가 책과 평행하도록 고정합니다. 후면 카메라 렌즈에서 책 표면까지 자로 20cm를 맞추세요.</span></div></div>
+  <div class="tutstep"><div class="tutnum">2</div><div class="tutbody"><b>자가 없다면 A4 접기</b><span>A4의 긴 변(29.7cm)을 정확히 3등분하면 한 칸은 9.9cm, 두 칸은 19.8cm입니다. 두 칸을 거리 기준으로 쓰고 중앙 접힌 선에 안경을 놓으세요. 이 경우 A4 접기 모드를 선택합니다. 종이를 카메라로 인식하지 않습니다.</span></div></div>
+  <div class="tutstep"><div class="tutnum">3</div><div class="tutbody"><b>안경 없이 기준 잡기</b><span>책의 작은 글자가 화면에 충분히 보이도록 하고 안경 없이 기준 잡기를 누르세요. 책과 휴대폰은 이후 움직이지 않습니다.</span></div></div>
+  <div class="tutstep"><div class="tutnum">4</div><div class="tutbody"><b>우안 → 좌안, 안경만 고정</b><span>안경을 중간(20cm 모드에서는 10cm)에 두고 렌즈면이 책과 평행하도록 유지합니다. 안정적인 프레임 6개를 수집하면 자동 저장합니다. 앞뒤 이동은 필요 없습니다.</span></div></div>
+  <div class="tutstep"><div class="tutnum">5</div><div class="tutbody"><b>7×7 국소 분석과 프레임 품질</b><span>기존 국소 분석과 배경 보정, 프레임 품질별 가중평균을 유지합니다. 단일 거리에서는 두 거리 일치도 대신 프레임 안정도를 표시합니다.</span></div></div>
+</div><div class="tutfoot"><button id="tutSkip" class="btn" type="button">건너뛰기</button><button id="tutGo" class="btn go" type="button">측정 시작</button></div></div></div>
 
-<!-- 도움말 -->
-<div id="help" class="ov hidden">
-  <div class="modal">
-    <div class="mh"><h2>사용법</h2><button id="helpClose" class="ibtn" type="button">✕</button></div>
-    <div class="mb">
-      <h3>준비</h3>
-      <ol>
-        <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
-        <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
-        <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘기준 잡기’를 누릅니다.</li>
-        <li>기준이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
-      </ol>
-      <h3>측정</h3>
-      <ol>
-        <li>우안/좌안을 선택합니다.</li>
-        <li>점선 원 안에 렌즈 중앙이 오도록 맞춥니다.</li>
-        <li>초록 안내가 뜨도록 그대로 유지하면 안정된 측정 5회 후 <b>자동 저장</b>됩니다.</li>
-        <li>반대쪽 눈으로 반복합니다.</li>
-      </ol>
-      <h3>정확도를 올리려면</h3>
-      <ul>
-        <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 200mm이며
-            고정 높이 거치대로 ±5mm 안에 맞추는 것을 권장합니다.</li>
-        <li><b>안경테를 초록 수평선에 맞추세요</b> — AXIS는 이 선을 0°로 잡습니다. 테가 기울면 그만큼 축이 틀립니다.</li>
-        <li>휴대폰을 책 표면과 <b>평행</b>하게. 많이 기울면 프레임을 자동으로 버립니다.</li>
-        <li>렌즈 반사광을 피하고, 파란 원의 안쪽과 바깥쪽 모두에 작은 글자가 보여야 합니다.</li>
-        <li>안경을 <b>중간(50%)</b>에 두면 거리 오차의 영향이 최소가 됩니다.</li>
-      </ul>
-      <h3>원리</h3>
-      <p>무안경 기준 사진의 글자·모서리를 현재 영상에서 다시 찾아 <b>렌즈 밖의 카메라 움직임</b>과
-      <b>렌즈 안의 방향별 변형</b>을 각각 계산합니다. 바깥쪽 변형을 제거한 배율 행렬 A의
-      고유값에서 두 주경선 배율 m₁·m₂를 분리하고,
-      <b>F = (1 − 1/m)/e</b>, <b>e = ab/(a+b)</b> 로 각 경선의 도수를 계산합니다.
-      책의 비주기적인 글자·문단 배열을 사용하므로 규칙적인 격자의 주기 오인식이 없습니다.</p>
-      <p>여러 프레임을 모아 <b>중앙값 + MAD 이상치 제거</b>로 합칩니다. 흔들린 프레임 몇 장은 결과를 오염시키지 않습니다.</p>
-      <h3>한계</h3>
-      <p>박막 렌즈 근사를 씁니다. 렌즈 두께·굴절률(1.50~1.74)·비구면 설계에 따라 계통 오차가 남고,
-      누진·프리즘 렌즈는 측정할 수 없습니다. 실제 검증 연구에서도 굴절률별로 식을 따로 맞춰야 했고,
-      자동렌즈미터 대비 구면 약 0.25D, 원주 약 0.3D 수준의 차이가 보고되었습니다.
-      이 앱은 그 수준에 못 미칠 가능성이 큽니다. 무안경 상태와 구분하기 어려운 약 0.25D 이하의 매우 약한 렌즈는
-      ‘렌즈 미감지’로 표시될 수 있습니다.</p>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast" role="status" aria-live="polite"></div>
-<canvas id="work" class="hidden"></canvas>
-
+<div id="help" class="ov hidden"><div class="modal"><div class="mh"><h2>측정 원리와 주의점</h2><button id="helpClose" class="ibtn" type="button">✕</button></div><div class="mb"><button id="tutOpen" class="btn" type="button" style="width:100%;margin-top:8px">처음 사용법 다시 보기</button>
+<h3>AI 거리 확인 (실험용)</h3><p>안경 없이 책 거리를 추정해 저장한 뒤 휴대폰과 책을 고정하고 안경을 넣습니다. AI 깊이와 무안경 영상의 차이로 불투명한 테 후보를 탐색합니다. 자동 탐색 실패 시 화면에서 테의 떨어진 2~3곳을 직접 터치할 수 있습니다. 투명테·얇은 테·반사·초점 변화 때문에 추정에 실패할 수 있습니다. 실제 거리는 자로 확인해야 하며 AI 값은 도수 공식에 적용하지 않습니다.</p><h3>왜 20cm와 중앙 10cm인가요?</h3><p>박막렌즈 근사에서 유효거리 e=a×b/(a+b)를 사용합니다. 총 거리가 고정된 경우 중앙에서 e가 최대이며 작은 중앙 위치 오차에 덜 민감합니다. 전체 거리 자체는 반드시 실제로 맞춰야 합니다. A4 모드는 총 거리 19.8cm, 중앙 9.9cm를 사용합니다.</p>
+<h3>콘택트렌즈 도수 환산</h3><p>축은 산출하지 않습니다. 두 주경선 굴절력의 평균과 절대 차이만 사용합니다. 난시 0.75D 이상이 의심되거나 경계 구간(0.65~0.75D), 국소·전체 분석 불일치 또는 불안정한 결과는 안경원 검사를 안내합니다. 여섯 표본 모두 충분히 낮을 때만 평균 굴절력을 정점거리 12mm 가정으로 환산하여 0.25D 단위로 표시합니다. 0.10D 여유값은 실험용 설정이며 임상 검증된 기준은 아닙니다.</p><h3>7×7 분석은 촬영 횟수가 아닙니다</h3><p>사용자가 더 많이 찍는 것이 아니라 한 프레임 안의 렌즈 영역을 최대 49개 위치에서 겹치게 분석합니다. 글자 특징이나 반사 상태가 나쁜 영역은 자동 제외됩니다.</p>
+<h3>안경을 왜 세워서 드나요?</h3><p>안경다리를 접어 바닥에 놓으면 프레임 고유의 경사각이 렌즈 기울기로 들어갈 수 있습니다. 뒤집기 평균만으로 이 효과가 항상 사라지는 것은 아니므로, 처음부터 렌즈면을 책과 평행하게 세우는 것이 더 안전합니다.</p>
+<h3>측정 팁</h3><ul><li>작고 불규칙한 글자가 많은 무광 페이지가 좋습니다.</li><li>책·휴대폰은 무안경 기준을 잡은 뒤 움직이지 마세요.</li><li>안경테의 반사광이 강하면 각도를 아주 조금 조정하되 렌즈면의 평행은 유지하세요.</li><li>누진·강한 비구면·프리즘 렌즈는 위치에 따라 결과가 크게 달라질 수 있어 참고값으로만 보세요.</li></ul>
+</div></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><canvas id="work" class="hidden"></canvas>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
 
 /* ---------- 상태 ---------- */
+var DISTANCES=[{mm:200,lensMM:100,label:"20 cm",short:"고정 거리",accent:"1"},{mm:198,lensMM:99,label:"19.8 cm",short:"A4 접기",accent:"1"}];
+var distanceMode=0;
 var S={
-  stream:null, timer:null, eye:"R",
-  samples:[],            // {M,J0,J45,score}
-  results:{R:null,L:null},
-  reference:null,        // 무안경 랜덤 점 기준 영상과 추적점
-  motion:null,           // 직전 프레임의 짐벌 보정 affine
-  focusTrack:null,
-  focusModes:[],
-  focusBusy:false,
-  lastFocusRetry:0,
-  refSamples:[],
-  refMode:false,
-  autoSamples:[],
-  autoSaveTimer:null,
-  autoSavePending:false,
-  autoSaveCooldownUntil:0
+  stream:null,timer:null,stage:0,side:"R",
+  samples:[],results:{R:null,L:null},
+  distanceData:[{R:null,L:null}],
+  qualityData:[{R:null,L:null}],
+  references:[null],reference:null,
+  motion:null,prevBgH:null,lensCenter:null,focusTrack:null,focusModes:[],focusBusy:false,lastFocusRetry:0,
+  refSamples:[],refMode:false,autoSamples:[],autoSaveTimer:null,
+  autoSavePending:false,autoSaveCooldownUntil:0,last:null,bad:0,noLens:0,
+  N:64
 };
-var MIN_LENS_POWER=.30;  // 이보다 작은 변화는 무안경/촬영 잡음으로 취급
-var REF_SAMPLE_TARGET=5; // 빠른 기준 보정에 필요한 최소 표본
-var AUTO_SAVE_SAMPLES=5; // 기울기와 측정값이 연속으로 안정되어야 하는 횟수
-var AUTO_SAVE_MAX_SKEW=.35;
-var AUTO_SAVE_MAX_SPREAD=.45;
-var AUTO_SAVE_MAX_STEP=.45;
-var AUTO_SAVE_SWITCH_DELAY=3000; // 반대쪽 렌즈로 옮길 시간
+var MIN_LENS_POWER=.25;
+var REF_SAMPLE_TARGET=7;
+var AUTO_SAVE_SAMPLES=6;
+var AUTO_SAVE_MAX_SKEW=.45;
+var AUTO_SAVE_MAX_SPREAD=.62;
+var AUTO_SAVE_MAX_STEP=.70;
+var AUTO_SAVE_MAX_MOTION=22;
+var AUTO_SAVE_SWITCH_DELAY=2200;
+var GRID_N=7;
+var ANALYSIS_W=640;
+var lastD=DISTANCES[0].mm;
 
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on");},2200);}
@@ -350,55 +160,75 @@ function resetAutoSequence(){
 }
 
 function vecStep(a,b){
-  return Math.abs(a.M-b.M)+Math.abs(a.J0-b.J0)+Math.abs(a.J45-b.J45);
+  return Math.abs(a.M-b.M)+.5*Math.abs(a.C-b.C);
 }
 
 /* 최근 표본부터 거꾸로 확인해 기울기와 값이 연속으로 안정된 횟수를 센다. */
 function autoSaveState(){
   var count=S.autoSamples.length;
   var recent=count>=AUTO_SAVE_SAMPLES?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):[];
-  var agg=recent.length?robustVec(recent):null;
+  var agg=recent.length?robustTemporalVec(recent):null;
   return {count:count,agg:agg,
     ready:count>=AUTO_SAVE_SAMPLES&&agg&&agg.spread<AUTO_SAVE_MAX_SPREAD&&
       recent.every(function(v){return isFinite(v._skew)&&v._skew<=AUTO_SAVE_MAX_SKEW;})};
 }
 
 function addAutoSample(vec,skew){
-  if(!isFinite(skew)||skew>AUTO_SAVE_MAX_SKEW){resetAutoSequence();return;}
+  /* 손-held 측정에서는 나쁜 한 프레임 때문에 이전의 좋은 프레임을 지우지 않는다.
+     흔들림/기울기가 큰 현재 프레임만 건너뛰고 최근 유효 프레임을 누적한다. */
+  if(!isFinite(skew)||skew>AUTO_SAVE_MAX_SKEW) return false;
   var prev=S.autoSamples.length?S.autoSamples[S.autoSamples.length-1]:null;
-  if(prev&&vecStep(prev,vec)>AUTO_SAVE_MAX_STEP) S.autoSamples=[];
+  if(prev&&vecStep(prev,vec)>AUTO_SAVE_MAX_STEP){resetAutoSequence();S.samples=[];}
   vec._skew=skew;
   S.autoSamples.push(vec);
   if(S.autoSamples.length>AUTO_SAVE_SAMPLES) S.autoSamples.shift();
+  return true;
 }
 
-/* ---------- 광학 ---------- */
-/* 자동 거리 보정값: 기준 촬영 당시의 실제 카메라↔타깃 거리(mm) */
-var CAL=(function(){
-  try{ var v=JSON.parse(localStorage.getItem("lmDotCalV2")||"null");
-       return (v&&v.D)?v:{D:null}; }catch(e){ return {D:null}; }
-})();
-var AUTO=false;
-var lastD=200;
-var TARGET_ONLY=new URLSearchParams(location.search).get("target")==="1";
-
-function totalDistance(){
-  return 200;
-}
+/* ---------- 광학 / A4 거리 지그 ---------- */
+function currentDistance(){return DISTANCES[distanceMode];}
+function totalDistance(){return currentDistance().mm;}
 function geom(){
-  return {a:100,b:100,e:50,eM:.05};
+  var D=currentDistance().mm, a=D/2, b=D/2, e=a*b/(a+b);
+  return {a:a,b:b,e:e,eM:e/1000};
 }
-function syncGeom(){}
+function syncGeom(){ lastD=currentDistance().mm; renderStageUI(); }
+function renderDistUI(){ renderStageUI(); }
 
-function normAxis(d){var v=d%180; if(v<0)v+=180; return v;}
-function rxToVec(s,c,ax){var a=ax*Math.PI/180;
-  return {M:s+c/2, J0:(-c/2)*Math.cos(2*a), J45:(-c/2)*Math.sin(2*a)};}
-function vecToRx(v){
-  var mag=Math.hypot(v.J0,v.J45), c=-2*mag;
-  var ax=normAxis(.5*Math.atan2(v.J45,v.J0)*180/Math.PI);
-  return {sph:v.M-c/2, cyl:c, axis:ax};
-}
+/* Axis-free optical summary: M = mean power, C = nonnegative meridional difference. */
+function scalarSignal(v){return Math.abs(v.M)+v.C/2;}
+
 function q25(x){return Math.round(x*4)/4;}
+/* Conservative sphere-only screening. Thresholds are experimental, not clinical validation. */
+var CL_CYL_LIMIT=.75, CL_CYL_MARGIN=.10, CL_VERTEX_M=.012;
+function screenResult(samples,agg){
+  if(!agg||samples.length<AUTO_SAVE_SAMPLES)return {kind:"refer",reason:"측정 근거 부족"};
+  if(samples.some(function(v){return !Number.isFinite(v.C)||!Number.isFinite(v._globalC)||v.C>=CL_CYL_LIMIT-1e-10||v._globalC>=CL_CYL_LIMIT-1e-10;}))return {kind:"refer",reason:"난시 의심"};
+  if(samples.some(function(v){return v.C>=CL_CYL_LIMIT-CL_CYL_MARGIN-1e-10||v._globalC>=CL_CYL_LIMIT-CL_CYL_MARGIN-1e-10;}))return {kind:"refer",reason:"난시 경계 · 정밀 검사 필요"};
+  if(samples.some(function(v){return (v._localCount||0)<6||!Number.isFinite(v._localSpread)||v._localSpread>.30||!Number.isFinite(v._globalM)||Math.abs(v._globalM-v.M)>.35||Math.abs(v._globalC-v.C)>.25;})||agg.spread>.30||agg.n<5||Math.max.apply(null,samples.map(function(v){return v.M;}))-Math.min.apply(null,samples.map(function(v){return v.M;}))>.50)return {kind:"refer",reason:"측정 불확실 · 정밀 검사 필요"};
+  return {kind:"power"};
+}
+function contactOutcome(rx){
+  if(!rx)return {kind:"pending"};
+  if(!rx.screen||rx.screen.kind!=="power")return {kind:"refer",reason:rx.screen?rx.screen.reason:"측정 근거 부족"};
+  var se=rx.M,den=1-CL_VERTEX_M*se;
+  if(!Number.isFinite(se)||den<=0)return {kind:"invalid"};
+  var raw=se/den;
+  if(!Number.isFinite(raw))return {kind:"invalid"};
+  return {kind:"power",raw:raw,power:q25(raw)};
+}
+function renderContactResults(){
+  var outcomes=["R","L"].map(function(e){
+    var r=contactOutcome(S.results[e]),card=$("cl"+e),val=$("cl"+e+"Val"),note=$("cl"+e+"Note");
+    card.classList.toggle("refer",r.kind==="refer"||r.kind==="invalid");
+    val.textContent=r.kind==="power"?fmtP(r.power)+" D":r.kind==="refer"||r.kind==="invalid"?"안경원 방문":"—";
+    note.textContent=r.kind==="power"?"구면 렌즈 예상 도수":r.kind==="refer"?(r.reason||"정밀 검사 필요"):r.kind==="invalid"?"환산 불가 · 정밀 검사 필요":"측정 전";
+    return r;
+  });
+  var notice=$("clNotice"),refer=outcomes.some(function(r){return r.kind==="refer"||r.kind==="invalid";});
+  notice.classList.toggle("refer",refer);
+  notice.textContent=refer?"정확한 콘택트렌즈 도수 확인을 위해 가까운 안경원에 방문해 주세요.":outcomes.every(function(r){return r.kind==="power";})?"예상 환산 도수입니다. 실제 착용 전 안경원에서 검안과 피팅을 받아 주세요.":"양안 측정 후 결과를 확인하세요.";
+}
 function fmtP(x){if(!isFinite(x))return "—";var v=Math.abs(x)<.005?0:x;
   return (v>=0?"+":"")+v.toFixed(2);}
 
@@ -600,30 +430,28 @@ function principal(A){
   var tr=c00+c11;
   var disc=Math.sqrt(Math.max(0,(c00-c11)*(c00-c11)+4*c01*c01));
   var l1=Math.max(1e-9,(tr+disc)/2), l2=Math.max(1e-9,(tr-disc)/2);
-  var ang=.5*Math.atan2(2*c01,c00-c11);
-  return {m1:Math.sqrt(l1), m2:Math.sqrt(l2), angle:ang};
+  return {m1:Math.sqrt(l1), m2:Math.sqrt(l2)};
 }
 
 /* 배율 행렬을 실제 도수 벡터로 변환한다.
    무안경 기준 행렬을 제거한 뒤에만 호출해야 카메라 왜곡이 도수로 섞이지 않는다. */
 function matrixToMeasurement(A){
-  var pr=principal(A);
-  if(pr.m1<.35||pr.m1>2.6||pr.m2<.35||pr.m2>2.6)
+  var prRaw=principal(A);
+  if(prRaw.m1<.35||prRaw.m1>2.6||prRaw.m2<.35||prRaw.m2>2.6)
     return {ok:false,why:"range"};
 
   var g=geom();
   if(g.eM<.03) return {ok:false,why:"tooClose"};
+
+  var pr=prRaw;
   var F1=(1-1/pr.m1)/g.eM;
   var F2=(1-1/pr.m2)/g.eM;
 
-  /* AXIS 기준 = 화면(이미지)의 수평. 안경테를 초록선에 맞춘다. */
-  var axisDeg=normAxis(pr.angle*180/Math.PI);
-  var sph=Math.max(F1,F2), cyl=Math.min(F1,F2)-sph;
-  if(F1<F2) axisDeg=normAxis(axisDeg+90);
-
-  return {ok:true,vec:rxToVec(sph,cyl,axisDeg),
+  return {ok:true,vec:{M:(F1+F2)/2,C:Math.abs(F1-F2)},
           signal:Math.max(Math.abs(F1),Math.abs(F2))};
+
 }
+
 
 /* ---------- 한 프레임 분석 ---------- */
 function analyzeFrame(imgData,W,H){
@@ -682,10 +510,6 @@ function analyzeFrame(imgData,W,H){
      밖 격자의 겉보기 주기(px)와 초점거리 f, 실제 격자 크기 P로
      a+b = f*P/pitch_px. 배율만으로는 절대 거리가 안 나오므로 f가 필요하다. */
   var outPitchPx=1/bestOut.scale;
-  if(AUTO && CAL.f && CAL.P){
-    var D=CAL.f*CAL.P/outPitchPx;
-    if(D>120 && D<2000) lastD=D; else return {ok:false,why:"badDist"};
-  }
 
   /* 여기서는 원시 배율만 반환한다. 무안경 기준값은 tick()에서 제거한다. */
   return {ok:true, A:A,
@@ -733,27 +557,49 @@ function edgeSharpness(g,W,H,inside){
 }
 function selectDotFeatures(g,W,H,inside){
   var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*.24;
-  var list=[],step=8,margin=18;
+  var list=[],step=inside?5:7,margin=22;
   for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
     var rr=Math.hypot(x-cx,y-cy)/R;
-    /* 책 모드: 안쪽은 렌즈 중심부, 바깥쪽은 원 밖의 화면 전체에서 찾는다.
-       책이 화면 한쪽에 치우쳐도 글자가 있는 부분을 사용할 수 있다. */
-    var allowed=inside?(rr<.78):(rr>1.08);
+    var allowed=inside?(rr<.84):(rr>1.08);
     if(!allowed) continue;
     var sc=cornerScore(g,W,H,x,y);
-    if(sc>420) list.push({x:x,y:y,score:sc});
+    if(sc>360) list.push({x:x,y:y,score:sc});
   }
   list.sort(function(a,b){return b.score-a.score;});
-  var out=[],limit=inside?52:84,buckets={};
+  var out=[],limit=inside?210:150,buckets={};
   for(var k=0;k<list.length&&out.length<limit;k++){
-    var p=list[k],bx=Math.min(4,Math.floor(p.x/W*5)),by=Math.min(5,Math.floor(p.y/H*6));
-    var key=bx+":"+by,cap=inside?8:6;
+    var p=list[k], gx=Math.min(6,Math.floor(p.x/W*7)), gy=Math.min(6,Math.floor(p.y/H*7));
+    var key=gx+":"+gy,cap=inside?7:5;
     if((buckets[key]||0)>=cap)continue;
-    var near=out.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<9;});
+    var near=out.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<(inside?7:9);});
     if(!near){out.push(p);buckets[key]=(buckets[key]||0)+1;}
   }
   return out;
 }
+
+/* 카메라가 기준 위치에서 조금 이동해도 현재 가이드 원에 해당하는 배경 특징을 다시
+   선택할 수 있도록, 기준 화면에서 원 주변까지 넓게 특징점을 보관한다. */
+function selectLensTrackingFeatures(g,W,H){
+  var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*.24;
+  var list=[],step=5,margin=22;
+  for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
+    var rr=Math.hypot(x-cx,y-cy)/R;
+    if(rr>1.18)continue;
+    var sc=cornerScore(g,W,H,x,y);
+    if(sc>340)list.push({x:x,y:y,score:sc});
+  }
+  list.sort(function(a,b){return b.score-a.score;});
+  var out=[],buckets={},limit=320;
+  for(var k=0;k<list.length&&out.length<limit;k++){
+    var p=list[k],gx=Math.min(7,Math.floor(p.x/W*8)),gy=Math.min(7,Math.floor(p.y/H*8));
+    var key=gx+":"+gy;
+    if((buckets[key]||0)>=7)continue;
+    if(out.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<7;}))continue;
+    out.push(p);buckets[key]=(buckets[key]||0)+1;
+  }
+  return out;
+}
+
 function zncc(a,b,W,H,ax,ay,bx,by,rad){
   if(ax-rad<0||ay-rad<0||ax+rad>=W||ay+rad>=H||
      bx-rad<0||by-rad<0||bx+rad>=W||by+rad>=H) return -2;
@@ -767,8 +613,10 @@ function zncc(a,b,W,H,ax,ay,bx,by,rad){
   return (sab-sa*sb/n)/Math.sqrt(vaa*vbb);
 }
 function predictPoint(p,f){
-  return f?{x:f.A[0]*p.x+f.A[1]*p.y+f.t[0],
-            y:f.A[2]*p.x+f.A[3]*p.y+f.t[1]}:{x:p.x,y:p.y};
+  if(!f)return {x:p.x,y:p.y};
+  if(f.H){var q=applyH(f.H,p.x,p.y);if(q)return q;}
+  return {x:f.A[0]*p.x+f.A[1]*p.y+f.t[0],
+          y:f.A[2]*p.x+f.A[3]*p.y+f.t[1]};
 }
 function matchDot(ref,cur,W,H,p,rh,ch,rq,cq,inside,pred){
   /* 1/4 영상에서 최대 약 100px의 큰 흔들림을 먼저 찾고,
@@ -882,50 +730,188 @@ function fitAffineRobust(ps){
   fit.n=best.length;fit.rms=Math.sqrt(sum/best.length);return fit;
 }
 
-/* 같은 이름으로 기존 FFT 분석기를 대체한다. */
+
+/* ---------- 렌즈 밖 원근 보정 (homography) ---------- */
+function solveN(M,b,n){
+  var a=new Array(n),r,c,k;
+  for(r=0;r<n;r++){a[r]=new Array(n+1);for(c=0;c<n;c++)a[r][c]=M[r*n+c];a[r][n]=b[r];}
+  for(c=0;c<n;c++){
+    var q=c;for(r=c+1;r<n;r++)if(Math.abs(a[r][c])>Math.abs(a[q][c]))q=r;
+    if(Math.abs(a[q][c])<1e-10)return null;
+    var t=a[c];a[c]=a[q];a[q]=t;
+    var d=a[c][c];for(k=c;k<=n;k++)a[c][k]/=d;
+    for(r=0;r<n;r++)if(r!==c){var f=a[r][c];for(k=c;k<=n;k++)a[r][k]-=f*a[c][k];}
+  }
+  var x=new Array(n);for(r=0;r<n;r++)x[r]=a[r][n];return x;
+}
+function mul3(a,b){
+  var o=new Array(9);
+  for(var r=0;r<3;r++)for(var c=0;c<3;c++)
+    o[r*3+c]=a[r*3]*b[c]+a[r*3+1]*b[3+c]+a[r*3+2]*b[6+c];
+  return o;
+}
+function inv3(m){
+  var a=m[0],b=m[1],c=m[2],d=m[3],e=m[4],f=m[5],g=m[6],h=m[7],i=m[8];
+  var A=e*i-f*h,B=-(d*i-f*g),C=d*h-e*g,D=-(b*i-c*h),E=a*i-c*g,F=-(a*h-b*g),G=b*f-c*e,H=-(a*f-c*d),I=a*e-b*d;
+  var det=a*A+b*B+c*C;if(Math.abs(det)<1e-12)return null;
+  return [A/det,D/det,G/det,B/det,E/det,H/det,C/det,F/det,I/det];
+}
+function applyH(H,x,y){
+  var z=H[6]*x+H[7]*y+H[8];if(Math.abs(z)<1e-9)return null;
+  return {x:(H[0]*x+H[1]*y+H[2])/z,y:(H[3]*x+H[4]*y+H[5])/z};
+}
+function fitHomographyRaw(ps){
+  if(ps.length<4)return null;
+  var sx=0,sy=0,du=0,dv=0,n=ps.length;
+  ps.forEach(function(p){sx+=p.x;sy+=p.y;du+=p.u;dv+=p.v;});sx/=n;sy/=n;du/=n;dv/=n;
+  var sr=0,dr=0;ps.forEach(function(p){sr+=(p.x-sx)*(p.x-sx)+(p.y-sy)*(p.y-sy);dr+=(p.u-du)*(p.u-du)+(p.v-dv)*(p.v-dv);});
+  sr=Math.sqrt(sr/n)||1;dr=Math.sqrt(dr/n)||1;
+  var ss=Math.SQRT2/sr,sd=Math.SQRT2/dr;
+  var M=new Array(64).fill(0),bb=new Array(8).fill(0);
+  function addRow(row,val){for(var r=0;r<8;r++){bb[r]+=row[r]*val;for(var c=0;c<8;c++)M[r*8+c]+=row[r]*row[c];}}
+  for(var j=0;j<n;j++){
+    var p=ps[j],x=(p.x-sx)*ss,y=(p.y-sy)*ss,u=(p.u-du)*sd,v=(p.v-dv)*sd;
+    addRow([x,y,1,0,0,0,-u*x,-u*y],u);
+    addRow([0,0,0,x,y,1,-v*x,-v*y],v);
+  }
+  var q=solveN(M,bb,8);if(!q)return null;
+  var Hn=[q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],1];
+  var Ts=[ss,0,-ss*sx,0,ss,-ss*sy,0,0,1];
+  var Td=[sd,0,-sd*du,0,sd,-sd*dv,0,0,1],iTd=inv3(Td);if(!iTd)return null;
+  var H=mul3(mul3(iTd,Hn),Ts),z=H[8];if(Math.abs(z)<1e-12)return null;
+  for(j=0;j<9;j++)H[j]/=z;return H;
+}
+function homographyErr(H,p){var q=applyH(H,p.x,p.y);return q?Math.hypot(q.x-p.u,q.y-p.v):1e9;}
+function uniqueHInliers(H,ps,lim){
+  var byId={};for(var i=0;i<ps.length;i++){var p=ps[i],e=homographyErr(H,p),id=p.id==null?"p"+i:"f"+p.id;if(e<=lim&&(!byId[id]||e<byId[id].e))byId[id]={p:p,e:e};}
+  return Object.keys(byId).map(function(k){return byId[k].p;});
+}
+function fitHomographyRobust(ps){
+  if(ps.length<9)return null;
+  var best=[];
+  for(var it=0;it<260;it++){
+    var sample=[],used={},guard=0;
+    while(sample.length<4&&guard++<40){var k=Math.floor(Math.random()*ps.length),id=ps[k].id==null?k:ps[k].id;if(!used[id]){used[id]=1;sample.push(ps[k]);}}
+    if(sample.length<4)continue;
+    var H=fitHomographyRaw(sample);if(!H)continue;
+    var ins=uniqueHInliers(H,ps,3.4);if(ins.length>best.length)best=ins;
+  }
+  if(best.length<9)return null;
+  var H=fitHomographyRaw(best);if(!H)return null;
+  for(var it2=0;it2<2;it2++){
+    var es=best.map(function(p){return homographyErr(H,p);}),med=median(es),lim=Math.max(1.4,med*2.8);
+    best=uniqueHInliers(H,ps,lim);if(best.length<9)return null;H=fitHomographyRaw(best);if(!H)return null;
+  }
+  var sum=0;best.forEach(function(p){var e=homographyErr(H,p);sum+=e*e;});
+  return {H:H,n:best.length,rms:Math.sqrt(sum/best.length)};
+}
+function affineToH(f){return [f.A[0],f.A[1],f.t[0],f.A[2],f.A[3],f.t[1],0,0,1];}
+function homographyJacobian(H,x,y){
+  var X=H[0]*x+H[1]*y+H[2],Y=H[3]*x+H[4]*y+H[5],Z=H[6]*x+H[7]*y+H[8];
+  if(Math.abs(Z)<1e-9)return null;var z2=Z*Z;
+  return [(H[0]*Z-X*H[6])/z2,(H[1]*Z-X*H[7])/z2,(H[3]*Z-Y*H[6])/z2,(H[4]*Z-Y*H[7])/z2];
+}
+function relativeMotionPx(curH,prevH,W,Hh){
+  if(!prevH)return 0;var ip=inv3(prevH);if(!ip)return 0;var R=mul3(curH,ip);
+  var pts=[[W*.5,Hh*.5],[W*.27,Hh*.28],[W*.73,Hh*.28],[W*.27,Hh*.72],[W*.73,Hh*.72]],ds=[];
+  for(var i=0;i<pts.length;i++){var q=applyH(R,pts[i][0],pts[i][1]);if(q)ds.push(Math.hypot(q.x-pts[i][0],q.y-pts[i][1]));}
+  return ds.length?median(ds):0;
+}
+function stabilizePairs(ps,invH){
+  var out=[];for(var i=0;i<ps.length;i++){var p=ps[i],q=applyH(invH,p.u,p.v);if(q)out.push({x:p.x,y:p.y,u:q.x,v:q.y,corr:p.corr,id:p.id,coarse:p.coarse});}return out;
+}
+function estimateLensCenter(f,fallbackX,fallbackY,R){
+  if(!f)return {x:fallbackX,y:fallbackY,ok:false};
+  var m=[1-f.A[0],-f.A[1],-f.A[2],1-f.A[3]],iv=inv2(m);if(!iv)return {x:fallbackX,y:fallbackY,ok:false};
+  var x=iv[0]*f.t[0]+iv[1]*f.t[1],y=iv[2]*f.t[0]+iv[3]*f.t[1];
+  if(!isFinite(x)||!isFinite(y)||Math.hypot(x-fallbackX,y-fallbackY)>R*.65)return {x:fallbackX,y:fallbackY,ok:false};
+  return {x:x,y:y,ok:true};
+}
+
+/* ---------- 7×7 겹침 국소 변형장 ---------- */
+function fitAffineWeighted(ps,cx,cy,radius){
+  if(ps.length<6)return null;
+  var M=[0,0,0,0,0,0,0,0,0],bu=[0,0,0],bv=[0,0,0],used=0;
+  var r2=radius*radius;
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i],dx=p.x-cx,dy=p.y-cy,d2=dx*dx+dy*dy;
+    if(d2>r2)continue;
+    var w=Math.exp(-d2/(r2*.72));
+    var x=p.x,y=p.y;
+    M[0]+=w*x*x; M[1]+=w*x*y; M[2]+=w*x;
+    M[3]+=w*x*y; M[4]+=w*y*y; M[5]+=w*y;
+    M[6]+=w*x;   M[7]+=w*y;   M[8]+=w;
+    bu[0]+=w*x*p.u;bu[1]+=w*y*p.u;bu[2]+=w*p.u;
+    bv[0]+=w*x*p.v;bv[1]+=w*y*p.v;bv[2]+=w*p.v;used++;
+  }
+  if(used<6)return null;
+  var au=solve3(M,bu),av=solve3(M,bv);if(!au||!av)return null;
+  return {A:[au[0],au[1],av[0],av[1]],t:[au[2],av[2]],n:used};
+}
+function localLensField(inPairs,inside,W,H,guideRef){
+  var cx0=guideRef&&isFinite(guideRef.x)?guideRef.x:W*.5,cy0=guideRef&&isFinite(guideRef.y)?guideRef.y:H*.5*(370/400),R=Math.min(W,H)*.24;
+  var est=estimateLensCenter(inside,cx0,cy0,R);
+  if(est.ok){
+    if(S.lensCenter){est.x=S.lensCenter.x*.65+est.x*.35;est.y=S.lensCenter.y*.65+est.y*.35;}
+    S.lensCenter={x:est.x,y:est.y};
+  }else if(S.lensCenter&&Math.hypot(S.lensCenter.x-cx0,S.lensCenter.y-cy0)<R*.65){est={x:S.lensCenter.x,y:S.lensCenter.y,ok:false};}
+  var clean=uniqueAffineInliers(inside,inPairs,Math.max(2.2,(inside.rms||1)*2.6));
+  var vecs=[],nodes=[],radius=R*.55;
+  for(var gy=0;gy<GRID_N;gy++)for(var gx=0;gx<GRID_N;gx++){
+    var nx=(gx-(GRID_N-1)/2)/((GRID_N-1)/2),ny=(gy-(GRID_N-1)/2)/((GRID_N-1)/2);
+    if(nx*nx+ny*ny>.88)continue;
+    var px=est.x+nx*R*.72,py=est.y+ny*R*.72;
+    var f=fitAffineWeighted(clean,px,py,radius);if(!f||f.n<7)continue;
+    var m=matrixToMeasurement(f.A);if(!m.ok||m.signal<MIN_LENS_POWER*.5||m.signal>18)continue;
+    m.vec._nodeX=gx;m.vec._nodeY=gy;m.vec._support=f.n;vecs.push(m.vec);nodes.push({x:gx,y:gy,n:f.n});
+  }
+  if(vecs.length<6)return null;var agg=robustVec(vecs);if(!agg)return null;
+  return {vec:agg.vec,spread:agg.spread,count:agg.n,nodes:nodes,center:{x:est.x,y:est.y,tracked:est.ok}};
+}
+
+/* 기준 영상의 특징점을 현재 프레임에서 추적한다.
+   렌즈 밖 평면은 homography로 현재 카메라의 평행이동·회전·원근 변화를 기준 화면에
+   되돌린 뒤 렌즈 안에 남은 변형만 도수로 계산한다. 흔들림 차단은 기준 화면과의
+   누적 이동이 아니라 직전 유효 프레임과의 순간 이동량을 사용한다. */
 analyzeFrame=function(imgData,W,H){
-  if(!S.reference||S.reference.W!==W||S.reference.H!==H)
-    return {ok:false,why:"needReference"};
+  if(!S.reference||S.reference.W!==W||S.reference.H!==H)return {ok:false,why:"needReference"};
   var cur=rgbaToGray(imgData,W,H),ref=S.reference.gray;
-  /* 직전 움직임으로 먼저 예측하고 실패하면 ±100px 광역 탐색으로 자동 복구한다. */
   var outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,S.motion);
-  var C=fitAffineRobust(outPairs);
-  if(!C&&S.motion){outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,null);C=fitAffineRobust(outPairs);}
-  if(!C||C.n<9){
-    S.motion=null;
-    var outSharp=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
-    return {ok:false,why:"noDotsOut",message:outSharp<.42?
-      "렌즈 밖 선명도 "+Math.round(outSharp*100)+"% — 자동초점 재요청 중":
-      "기준 바깥 특징 "+S.reference.outPts.length+"개 중 "+outPairs.length+
-      "개 재인식 — 카메라를 잠시 멈춰 주세요"};
+  var Caff=fitAffineRobust(outPairs);
+  if(!Caff&&S.motion){outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,null);Caff=fitAffineRobust(outPairs);}
+  if(!Caff||Caff.n<10){
+    S.motion=null;S.prevBgH=null;
+    var outSharp0=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
+    return {ok:false,why:"noDotsOut",message:outSharp0<.42?"렌즈 밖 글자가 흐립니다 — 초점을 맞춰 주세요":"배경 특징을 다시 찾는 중입니다 — 잠시만 안정시켜 주세요"};
   }
-  S.motion=C;
-  var inPairs=trackDots(ref,cur,W,H,S.reference.inPts,true,C);
-  var inside=fitAffineRobust(inPairs);
-  var matchedIds={};inPairs.forEach(function(p){matchedIds[p.id]=1;});
-  var matchedIn=Object.keys(matchedIds).length;
-  if(!inside||inside.n<8){
-    var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
-    return {ok:false,why:"noDotsIn",message:inSharp<.42?
-      "렌즈 안 선명도 "+Math.round(inSharp*100)+"% — 자동초점 재요청 중":
-      "렌즈 안 특징 "+S.reference.inPts.length+"개 중 "+matchedIn+
-      "개 재인식 — 렌즈 중앙을 맞춰 주세요"};
+  var Hp=fitHomographyRobust(outPairs),Hbg=Hp?Hp.H:affineToH(Caff),bgRms=Hp?Hp.rms:Caff.rms,bgCount=Hp?Hp.n:Caff.n;
+  var invH=inv3(Hbg);if(!invH)return {ok:false,why:"illCond"};
+  var frameMotion=relativeMotionPx(Hbg,S.prevBgH,W,H);
+  S.motion={H:Hbg,A:Caff.A,t:Caff.t};
+
+  /* 화면 중앙의 가이드 원이 현재 어떤 기준영상 위치에 해당하는지 역투영한다.
+     기준 시점에서 조금 이동했더라도 같은 화면상의 렌즈 영역을 다시 골라 추적한다. */
+  var screenCx=W*.5,screenCy=H*.5*(370/400),guideRef=applyH(invH,screenCx,screenCy)||{x:screenCx,y:screenCy},R=Math.min(W,H)*.24;
+  var pool=S.reference.lensPts||S.reference.inPts;
+  var lensPts=pool.filter(function(p){return Math.hypot(p.x-guideRef.x,p.y-guideRef.y)<R*.88;});
+  if(lensPts.length<28)lensPts=S.reference.inPts;
+  var inPairsRaw=trackDots(ref,cur,W,H,lensPts,true,S.motion),inPairs=stabilizePairs(inPairsRaw,invH);
+  var inside=fitAffineRobust(inPairs),matchedIds={};inPairs.forEach(function(p){matchedIds[p.id]=1;});var matchedIn=Object.keys(matchedIds).length;
+  if(!inside||inside.n<9){
+    var inSharp0=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
+    return {ok:false,why:"noDotsIn",message:inSharp0<.42?"렌즈 안 글자가 흐립니다 — 반사광을 피하고 초점을 맞춰 주세요":"렌즈 안 특징 "+matchedIn+"개 — 렌즈 중앙을 원에 맞춰 주세요"};
   }
-  var invC=inv2(C.A);if(!invC)return {ok:false,why:"illCond"};
-  var L=mul2(invC,inside.A);
-  var c1=Math.hypot(C.A[0],C.A[2]),c2=Math.hypot(C.A[1],C.A[3]);
-  var dot=Math.abs((C.A[0]*C.A[1]+C.A[2]*C.A[3])/(c1*c2));
-  var scale=Math.sqrt(Math.abs(C.A[0]*C.A[3]-C.A[1]*C.A[2]));
-  var skew=Math.max(dot,Math.min(1,C.rms/7));
-  if(dot>.55)return {ok:false,why:"tilt",message:"기울기 "+Math.round(dot*100)+
-    "% — 작은 흔들림은 보정했지만 휴대폰을 조금 더 수평으로 해주세요"};
-  if(scale<.78||scale>1.28)return {ok:false,why:"moved"};
-  if(AUTO&&CAL.D){lastD=CAL.D/scale;if(lastD<120||lastD>2000)return {ok:false,why:"badDist"};}
-  var ccx=W*.5,ccy=H*.5,mx=C.A[0]*ccx+C.A[1]*ccy+C.t[0]-ccx,
-      my=C.A[2]*ccx+C.A[3]*ccy+C.t[1]-ccy;
-  return {ok:true,A:L,score:Math.min(C.n,inside.n),skew:skew,
-          outPitchPx:scale,outScale:scale,outCount:C.n,inCount:inside.n,
-          motionPx:Math.hypot(mx,my)};
+  var L=inside.A,J=homographyJacobian(Hbg,screenCx,screenCy);if(!J)return {ok:false,why:"illCond"};
+  var c1=Math.hypot(J[0],J[2]),c2=Math.hypot(J[1],J[3]),dot=Math.abs((J[0]*J[1]+J[2]*J[3])/(c1*c2));
+  var scale=Math.sqrt(Math.abs(J[0]*J[3]-J[1]*J[2])),skew=Math.max(dot,Math.min(1,(bgRms||0)/8));
+  if(dot>.48)return {ok:false,why:"tilt",message:"휴대폰이 배경과 기울어졌습니다 — 수직·평행을 다시 맞춰 주세요"};
+  if(scale<.88||scale>1.12)return {ok:false,why:"moved",message:"기준 촬영 후 휴대폰 거리가 크게 바뀌었습니다 — 같은 거리에서 기준을 다시 잡아 주세요"};
+  var refCenter=applyH(Hbg,screenCx,screenCy),referenceOffset=refCenter?Math.hypot(refCenter.x-screenCx,refCenter.y-screenCy):0;
+  var field=localLensField(inPairs,inside,W,H,guideRef);
+  var sharpIn=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1),sharpOut=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
+  return {ok:true,A:L,local:field,score:Math.min(bgCount,inside.n),skew:skew,outPitchPx:scale,outScale:scale,
+          outCount:bgCount,inCount:inside.n,motionPx:frameMotion,referenceOffsetPx:referenceOffset,bgRms:bgRms,bgH:Hbg,
+          bgModel:Hp?"homography":"affine",sharpIn:sharpIn,sharpOut:sharpOut};
 };
 
 /* ---------- 강건 집계 (중앙값 + MAD) ---------- */
@@ -933,76 +919,93 @@ function median(a){if(!a.length)return NaN;
   var s=a.slice().sort(function(p,q){return p-q;}),m=s.length>>1;
   return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 function robustVec(list){
-  if(!list.length) return null;
-  var keys=["M","J0","J45"], med={}, k;
-  for(k=0;k<3;k++) med[keys[k]]=median(list.map(function(v){return v[keys[k]];}));
-  /* MAD 기반 이상치 제거 */
-  var devs=list.map(function(v){
-    return Math.abs(v.M-med.M)+Math.abs(v.J0-med.J0)+Math.abs(v.J45-med.J45);});
-  var mad=median(devs)||1e-6;
+  list=list.filter(function(v){return Number.isFinite(v.M)&&Number.isFinite(v.C);});
+  if(!list.length)return null;
+  var med={M:median(list.map(function(v){return v.M;})),C:median(list.map(function(v){return v.C;}))};
+  var devs=list.map(function(v){return vecStep(v,med);});
+  var mad=median(devs)||0;
   var kept=list.filter(function(v,i){return devs[i]<=Math.max(.2,mad*3);});
-  if(kept.length<3) kept=list;
-  var out={M:0,J0:0,J45:0};
-  for(k=0;k<3;k++) out[keys[k]]=median(kept.map(function(v){return v[keys[k]];}));
-  return {vec:out,n:kept.length,spread:mad};
+  if(kept.length<3)kept=list;
+  return {vec:{M:median(kept.map(function(v){return v.M;})),C:median(kept.map(function(v){return v.C;}))},n:kept.length,spread:mad};
+}
+function robustTemporalVec(list){
+  list=list.filter(function(v){return Number.isFinite(v.M)&&Number.isFinite(v.C);});
+  if(!list.length)return null;
+  var med={M:median(list.map(function(v){return v.M;})),C:median(list.map(function(v){return v.C;}))};
+  var devs=list.map(function(v){return vecStep(v,med);});
+  var mad=median(devs)||0,kept=list.filter(function(v,i){return devs[i]<=Math.max(.2,mad*3);});
+  if(kept.length<3)kept=list;
+  var out={M:0,C:0},ws=0,qsum=0;
+  kept.forEach(function(v){var q=isFinite(v._quality)?Math.max(.18,Math.min(1,v._quality)):1,w=q*q;ws+=w;qsum+=q;out.M+=v.M*w;out.C+=v.C*w;});
+  if(ws<=0)return robustVec(list);out.M/=ws;out.C/=ws;
+  return {vec:out,n:kept.length,spread:mad,quality:qsum/kept.length};
+}
+function clamp01(x){return Math.max(0,Math.min(1,x));}
+function frameQuality(r){
+  var q=1;
+  q*=.45+.55*clamp01(((r.outCount||0)-8)/22);
+  q*=.45+.55*clamp01(((r.inCount||0)-8)/20);
+  q*=.45+.55*clamp01(1-(r.bgRms||0)/5.5);
+  q*=.50+.50*clamp01(((r.sharpOut||0)-.42)/.58);
+  q*=.50+.50*clamp01(((r.sharpIn||0)-.42)/.58);
+  if(r.local){q*=.45+.55*clamp01((r.local.count-5)/16);q*=.45+.55*clamp01(1-r.local.spread/.9);}else q*=.48;
+  q*=.65+.35*clamp01(1-(r.motionPx||0)/AUTO_SAVE_MAX_MOTION);
+  return Math.max(.15,Math.min(1,q));
 }
 
 /* ---------- 무안경 기준 보정 ---------- */
 function setReferenceUI(){
-  var box=$("refBox"), btn=$("refBtn");
+  var box=$("refBox"),btn=$("refBtn"),d=currentDistance();
   box.classList.toggle("ready",!!S.reference);
   if(!S.stream){
-    $("refTitle").textContent="무안경 기준이 필요합니다";
+    $("refTitle").textContent=d.short+" "+d.label+" 기준";
     $("refState").textContent="카메라를 켠 뒤 안경 없이 기준을 잡아 주세요.";
-    btn.textContent="기준 잡기"; btn.disabled=true;
+    btn.textContent="기준 잡기";btn.disabled=true;
   }else if(S.refMode){
-    $("refTitle").textContent="무안경 기준 측정 중";
-    $("refState").textContent="안경을 치우고 휴대폰을 움직이지 마세요.";
-    btn.textContent=Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+" / "+REF_SAMPLE_TARGET; btn.disabled=true;
+    $("refTitle").textContent=d.label+" 무안경 기준 측정 중";
+    $("refState").textContent="안경을 치우고 휴대폰·책을 움직이지 마세요.";
+    btn.textContent=Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+" / "+REF_SAMPLE_TARGET;btn.disabled=true;
   }else if(S.reference){
-    $("refTitle").textContent="무안경 기준 완료";
-    $("refState").textContent="기기와 책을 움직이지 말고 안경만 원 안에 넣으세요.";
-    btn.textContent="다시 잡기"; btn.disabled=false;
+    $("refTitle").textContent=d.label+" 기준 완료";
+    $("refState").textContent="휴대폰과 책은 고정하고, 안경렌즈만 가운데 표시선에 세워 주세요.";
+    btn.textContent="기준 다시 잡기";btn.disabled=false;
   }else{
-    $("refTitle").textContent="무안경 기준이 필요합니다";
-    $("refState").textContent="안경을 모두 치운 상태에서 눌러 주세요.";
-    btn.textContent="기준 잡기"; btn.disabled=false;
+    $("refTitle").textContent=d.short+" "+d.label+" 기준";
+    $("refState").textContent="선택한 거리에 책과 카메라를 맞춘 뒤, 안경을 치우고 눌러 주세요.";
+    btn.textContent=d.label+" 기준 잡기";btn.disabled=false;
   }
+  if(AI){$("aiStart").disabled=AI.active||AI.busy||!S.stream||S.refMode||(!!S.reference&&!AI.bookFrame);$("aiStart").textContent=S.reference?"안경 위치 다시 확인":"AI 거리 확인 시작";if(AI.active||AI.busy)btn.disabled=true;}
 }
-
 function startReference(){
+  if(AI.active||AI.busy){toast("AI를 중지하고 분석이 끝난 뒤 기준을 잡아 주세요.");return;}
   if(!S.stream){toast("먼저 카메라를 켜 주세요.");return;}
   resetAutoSequence();
-  S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=true; S.samples=[]; S.bad=0;
-  renderLive(false); setReferenceUI();
-  setBanner("안경을 치우고 그대로 유지해 주세요","warn");
+  if(S.results.R||S.results.L){S.results={R:null,L:null};S.distanceData=[{R:null,L:null}];S.qualityData=[{R:null,L:null}];S.side="R";renderResults();renderEyeGuide();}
+  S.reference=null;S.references[S.stage]=null;S.motion=null;S.prevBgH=null;S.lensCenter=null;S.refSamples=[];S.refMode=true;
+  S.samples=[];S.bad=0;lastD=currentDistance().mm;
+  renderLive(false);renderStageUI();
+  setBanner("안경을 치우고 책의 글자를 그대로 유지해 주세요","warn");
 }
-
 function finishReference(){
-  var list=S.refSamples;
-  S.refMode=false; S.refSamples=[];
+  var list=S.refSamples;S.refMode=false;S.refSamples=[];
   if(!list.length){S.reference=null;setReferenceUI();return;}
   var W=list[0].W,H=list[0].H,n=W*H,avg=new Uint8Array(n);
   for(var i=0;i<n;i++){
-    var sum=0;for(var j=0;j<list.length;j++)sum+=list[j].gray[i];
-    avg[i]=Math.round(sum/list.length);
+    var sum=0;for(var j=0;j<list.length;j++)sum+=list[j].gray[i];avg[i]=Math.round(sum/list.length);
   }
   var inPts=selectDotFeatures(avg,W,H,true),outPts=selectDotFeatures(avg,W,H,false);
-  if(inPts.length<14||outPts.length<18){
-    S.reference=null; setReferenceUI();
-    setBanner("글자·모서리가 부족합니다 — 책을 화면 가득 비춰 주세요","bad");
-    toast("작은 글자가 원 안과 바깥에 모두 보이게 한 뒤 다시 잡아 주세요.");
-    return;
+  if(inPts.length<28||outPts.length<28){
+    S.reference=null;setReferenceUI();
+    setBanner("작은 글자·모서리가 부족합니다 — 글씨가 많은 책을 화면 가득 보여 주세요","bad");
+    toast("렌즈 원 안과 바깥에 작은 글자가 충분히 보이도록 다시 맞춰 주세요.");return;
   }
-  S.reference={gray:avg,W:W,H:H,inPts:inPts,outPts:outPts,
-               sharpIn:edgeSharpness(avg,W,H,true),
-               sharpOut:edgeSharpness(avg,W,H,false),
-               invA:[1,0,0,1],outPitchPx:1};
-  S.motion=null;
-  lastD=200;
-  S.samples=[]; S.noLens=0; setReferenceUI(); renderLive(false);
-  setBanner("기준 완료 — 안경렌즈를 원 안에 넣으세요","ok");
-  toast("무안경 책 배경 기준이 저장되었습니다.");
+  var lensPts=selectLensTrackingFeatures(avg,W,H);
+  S.reference={gray:avg,W:W,H:H,inPts:inPts,lensPts:lensPts,outPts:outPts,
+    sharpIn:edgeSharpness(avg,W,H,true),sharpOut:edgeSharpness(avg,W,H,false),outPitchPx:1};
+  S.references[S.stage]=S.reference;S.motion=null;S.prevBgH=null;S.lensCenter=null;lastD=currentDistance().mm;
+  S.samples=[];S.noLens=0;setReferenceUI();renderLive(false);renderStageUI();
+  setBanner("기준 완료 — "+(S.side==="R"?"오른쪽(OD)":"왼쪽(OS)")+" 렌즈를 원 안에 맞춰 주세요","ok");
+  toast(currentDistance().label+" 기준 완료. 안경은 중앙 "+(currentDistance().lensMM/10)+"cm에 세워 주세요.");
 }
 
 /* ---------- 카메라 자동초점 ---------- */
@@ -1045,132 +1048,102 @@ async function requestAutoFocus(silent){
 
 /* ---------- 카메라 ---------- */
 async function startCam(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    toast("이 브라우저는 카메라를 지원하지 않습니다."); return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("이 브라우저는 카메라를 지원하지 않습니다.");return;}
   stopCam();
   try{
-    S.stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440},
-             frameRate:{ideal:30}},audio:false});
-    $("vid").srcObject=S.stream;
-    await $("vid").play();
-    var afOn=await setupAutoFocus();
-    $("vid").classList.remove("hidden");
-    $("empty").classList.add("hidden");
-    resetAutoSequence();
-    S.samples=[]; S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=false;
-    S.last=null; S.bad=0; setReferenceUI(); renderLive();
-    setBanner("먼저 안경 없이 ‘기준 잡기’를 눌러 주세요","warn");
-    clearInterval(S.timer);
-    S.timer=setInterval(tick,320);
+    S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},
+      width:{ideal:1920},height:{ideal:1440},frameRate:{ideal:30}},audio:false});
+    $("vid").srcObject=S.stream;await $("vid").play();await setupAutoFocus();
+    $("vid").classList.remove("hidden");$("empty").classList.add("hidden");
+    resetAutoSequence();S.samples=[];S.reference=null;S.references=[null];S.motion=null;S.prevBgH=null;S.lensCenter=null;
+    S.refSamples=[];S.refMode=false;S.last=null;S.bad=0;S.stage=0;S.side="R";
+    S.distanceData=[{R:null,L:null}];S.qualityData=[{R:null,L:null}];
+    S.results={R:null,L:null};lastD=currentDistance().mm;
+    setReferenceUI();renderLive();renderResults();renderEyeGuide();renderStageUI();
+    setBanner(currentDistance().label+" 세팅 후, 안경 없이 ‘기준 잡기’를 눌러 주세요","warn");
+    clearInterval(S.timer);S.timer=setInterval(tick,380);
   }catch(e){
     setBanner("화면을 눌러 카메라를 다시 켜 주세요","warn");
-    toast("카메라 권한을 허용한 뒤 촬영 화면을 눌러 주세요. (HTTPS 필요)");
+    toast("카메라 권한을 허용한 뒤 촬영 화면을 눌러 주세요. HTTPS 환경이 필요합니다.");
   }
 }
 function stopCam(){
-  resetAutoSequence();
-  clearInterval(S.timer); S.timer=null;
-  if(S.stream){S.stream.getTracks().forEach(function(t){t.stop();}); S.stream=null;}
-  $("vid").srcObject=null; $("vid").classList.add("hidden");
-  $("empty").classList.remove("hidden");
-  S.focusTrack=null;S.focusModes=[];S.focusBusy=false;
-  S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=false; S.last=null;
+  stopAI(true);
+  resetAutoSequence();clearInterval(S.timer);S.timer=null;
+  if(S.stream){S.stream.getTracks().forEach(function(t){t.stop();});S.stream=null;}
+  if($("vid")){ $("vid").srcObject=null;$("vid").classList.add("hidden"); }
+  if($("empty"))$("empty").classList.remove("hidden");
+  S.focusTrack=null;S.focusModes=[];S.focusBusy=false;S.reference=null;S.motion=null;S.prevBgH=null;S.lensCenter=null;
+  S.refSamples=[];S.refMode=false;S.last=null;
   setReferenceUI();
 }
 
-var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
-  noGridIn:"렌즈 안 무늬를 찾지 못했습니다",
-  noGridOut:"렌즈 바깥 무늬가 필요합니다",
-  noDotsIn:"렌즈 안쪽 글자를 기준 사진과 연결하지 못했습니다",
-  noDotsOut:"기준 촬영 이후 화면이 크게 움직였습니다 — 잠시 멈춰 주세요",
-  needReference:"무안경 기준을 먼저 잡아 주세요",
-  moved:"촬영 위치가 크게 바뀌었습니다 — 기준을 다시 잡으세요",
-  tilt:"기울었습니다 — 화면과 평행하게",
-  range:"배율이 범위를 벗어났습니다 — 거리 확인",
-  illCond:"점 변형 방향이 불안정합니다",
-  tooClose:"거리가 너무 짧습니다",
-  tooCoarse:"글자가 너무 큽니다 — 작은 글자가 많은 페이지를 사용하세요",
-  badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
+var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게 해 주세요",
+  noGridIn:"렌즈 안 글자를 찾지 못했습니다",noGridOut:"렌즈 바깥 글자가 필요합니다",
+  noDotsIn:"렌즈 안 글자를 기준 영상과 연결하지 못했습니다",noDotsOut:"배경 특징을 다시 찾는 중입니다",
+  needReference:"현재 거리의 무안경 기준을 먼저 잡아 주세요",moved:"휴대폰 위치가 바뀌었습니다 — 기준을 다시 잡아 주세요",
+  tilt:"휴대폰과 책이 평행하지 않습니다",range:"배율이 측정 범위를 벗어났습니다",illCond:"변형 방향이 불안정합니다",
+  tooClose:"거리가 너무 짧습니다",tooCoarse:"작은 글자가 더 많은 페이지를 사용해 주세요"};
 
 function tick(){
-  var v=$("vid"); if(!v.videoWidth) return;
-  var W=384, H=Math.round(W*v.videoHeight/v.videoWidth);
-  var cv=$("work"); cv.width=W; cv.height=H;
-  var ctx=cv.getContext("2d",{willReadFrequently:true});
-  ctx.drawImage(v,0,0,W,H);
+  var v=$("vid");if(!v.videoWidth||AI.active||AI.busy)return;
+  var W=ANALYSIS_W,H=Math.round(W*v.videoHeight/v.videoWidth);
+  var cv=$("work");cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(v,0,0,W,H);
   var d=ctx.getImageData(0,0,W,H).data;
 
-  /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
   if(S.refMode){
-    resetAutoSequence();
-    var gray=rgbaToGray(d,W,H);
+    resetAutoSequence();var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
-    if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");
-      return;
-    }
-    S.refSamples.push({gray:gray,W:W,H:H});
-    setReferenceUI();renderLive(false);
+    if(inTest.length<28||outTest.length<28){setBanner("작은 글자가 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");return;}
+    S.refSamples.push({gray:gray,W:W,H:H});setReferenceUI();renderLive(false);
     setBanner("무안경 기준 측정 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
-    if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
-    return;
+    if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();return;
   }
 
+  if(!S.reference){resetAutoSequence();S.samples=[];renderLive(false);return;}
+  if(S.results.R&&S.results.L)return;
   var r=analyzeFrame(d,W,H);
   if(r.ok){
-    S.bad=0; S.last=r;
-    if(AUTO) syncGeom();
-
-    if(!S.reference){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("안경을 치우고 ‘기준 잡기’를 먼저 눌러 주세요","warn");
-      return;
-    }
-
-    /* 기준 이후 줌/거리가 바뀌면 카메라 왜곡 보정도 더 이상 유효하지 않다. */
-    var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
-    if(pitchShift>.20){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("촬영 위치가 바뀌었습니다 — 무안경 기준을 다시 잡으세요","bad");
-      return;
-    }
-
-    /* 랜덤 점 분석기에서 렌즈 밖 카메라 움직임은 이미 제거되었다. */
-    var measured=matrixToMeasurement(r.A);
-    if(!measured.ok){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner(WHY[measured.why]||"측정 범위를 벗어났습니다","bad");
-      return;
-    }
-
-    /* 기준과 차이가 거의 없으면 안경이 없는 것으로 판정한다. */
-    if(measured.signal<MIN_LENS_POWER){
-      S.noLens=(S.noLens||0)+1; resetAutoSequence(); S.samples=[];
+    S.bad=0;S.last=r;
+    /* 흔들림 차단 기준은 기존 22px을 유지한다. 단, 이제 기준 촬영 위치와의 누적
+       이동이 아니라 직전 유효 배경 프레임 대비 순간 이동량으로 판단한다. */
+    if(r.motionPx>AUTO_SAVE_MAX_MOTION){
+      resetAutoSequence();S.samples=[];
       renderLive(false);
-      setBanner("안경이 감지되지 않습니다 — 렌즈를 원 안에 넣으세요","warn");
+      setBanner("순간 움직임이 큽니다 — 잠시만 안정시켜 주세요","warn");
       return;
     }
-
+    var global=matrixToMeasurement(r.A),measured=global;
+    if(r.local&&r.local.count>=6){
+      measured={ok:true,vec:r.local.vec,signal:scalarSignal(r.local.vec),local:true};
+    }
+    if(!measured.ok){resetAutoSequence();S.samples=[];renderLive(false);setBanner(WHY[measured.why]||"측정 범위를 벗어났습니다","bad");return;}
+    if(measured.signal<MIN_LENS_POWER){S.noLens=(S.noLens||0)+1;resetAutoSequence();S.samples=[];renderLive(false);
+      setBanner("렌즈 변화가 작아 확인이 어렵습니다 — 안경 위치 확인 또는 안경원 검사","warn");return;}
     S.noLens=0;
-    if(Date.now()<S.autoSaveCooldownUntil){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
-      return;
+    if(Date.now()<S.autoSaveCooldownUntil){resetAutoSequence();S.samples=[];renderLive(false);setBanner("다음 렌즈를 원 안에 맞춰 주세요","ok");return;}
+    measured.vec._globalC=global.ok?global.vec.C:NaN;measured.vec._globalM=global.ok?global.vec.M:NaN;
+    measured.vec._skew=r.skew;measured.vec._localCount=r.local?r.local.count:0;
+    measured.vec._localSpread=r.local?r.local.spread:9;measured.vec._motion=r.motionPx;
+    measured.vec._quality=frameQuality(r);measured.vec._bgRms=r.bgRms||0;measured.vec._bgModel=r.bgModel||"affine";
+    /* 전체 통계에는 유효 프레임을 계속 쌓되, 자동 저장용 최근 표본은
+       이전 값과 너무 다른 순간 프레임을 조용히 제외한다. */
+    var accepted=addAutoSample(measured.vec,r.skew);
+    if(accepted){
+      if(r.bgH)S.prevBgH=r.bgH.slice();
+      S.samples.push(measured.vec);if(S.samples.length>80)S.samples.shift();
     }
-    measured.vec._skew=r.skew;
-    S.samples.push(measured.vec);
-    if(S.samples.length>60) S.samples.shift();
-    addAutoSample(measured.vec,r.skew);
   }else{
-    resetAutoSequence();
-    /* 랜덤 점을 계속 못 잡으면 예전 표본이 남지 않도록 비운다. */
+    /* 한두 프레임의 추적 실패는 손떨림에서 흔하므로 기존 좋은 표본을 유지한다.
+       연속 실패가 길어질 때만 자동초점/재정렬을 유도한다. */
+    cancelAutoSave();
     S.bad=(S.bad||0)+1;
-    if((r.why==="noDotsIn"||r.why==="noDotsOut")&&S.bad>=2)requestAutoFocus(true);
-    if(S.bad>30 && S.samples.length){ S.samples=[]; }
-    setBanner(r.message||WHY[r.why]||"정렬 중…", "bad");
+    if((r.why==="noDotsIn"||r.why==="noDotsOut")&&S.bad>=4)requestAutoFocus(true);
+    if(S.bad>=3){resetAutoSequence();S.samples=[];}
+    setBanner(r.message||WHY[r.why]||"정렬 중…","warn");
   }
-  renderLive(r.ok);
+  renderLive(r.ok && accepted===true);
 }
 
 function setBanner(msg,cls){
@@ -1179,55 +1152,55 @@ function setBanner(msg,cls){
 
 function renderLive(gotOne){
   var n=S.samples.length;
-  $("mLeft").textContent="유효 스캔 "+n;
-  var agg=robustVec(S.samples);
+  $("mLeft").textContent="유효 프레임 "+n; if($("gridStat")){var lc=S.last&&S.last.local?S.last.local.count:0;$("gridStat").textContent="7×7 국소 분석 "+lc+"개 영역";}
+  var agg=robustTemporalVec(S.samples);
   if(!agg||n<2){
     cancelAutoSave();
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
+    $("liveStatus").textContent="—";$("liveScreen").textContent="—";
     $("mFill").style.width="0%"; $("mRight").textContent="—";
     $("saveBtn").disabled=true;
     if(gotOne) setBanner("측정 중… 그대로 유지","warn");
     return;
   }
-  var rx=vecToRx(agg.vec);
+  var rx=agg.vec;
   /* 여러 프레임 평균이 다시 0D 부근이면 숫자를 표시하지 않는다. */
-  if(S.reference && Math.max(Math.abs(rx.sph),Math.abs(rx.sph+rx.cyl))<MIN_LENS_POWER){
+  if(S.reference && scalarSignal(rx)<MIN_LENS_POWER){
     cancelAutoSave();
     S.samples=[];
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
+    $("liveStatus").textContent="—";$("liveScreen").textContent="—";
     $("mFill").style.width="0%"; $("mRight").textContent="—";
     $("saveBtn").disabled=true;
-    setBanner("안경이 감지되지 않습니다 — 렌즈를 원 안에 넣으세요","warn");
+    setBanner("렌즈 변화가 작아 확인이 어렵습니다 — 안경 위치 확인 또는 안경원 검사","warn");
     return;
   }
   /* 산포가 크면 숫자를 보여주지 않는다. 흔들리는 값을 자신 있게 띄우는 게 가장 나쁘다. */
   if(agg.spread>1.1){
     cancelAutoSave();
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
+    $("liveStatus").textContent="—";$("liveScreen").textContent="—";
     $("mFill").style.width="0%";
     $("mRight").textContent="±"+agg.spread.toFixed(2)+"D 불안정";
     $("saveBtn").disabled=true;
-    setBanner("값이 흔들립니다 — 거리·정렬을 다시 맞추세요","bad");
+    setBanner("값이 흔들립니다 — 안경렌즈를 책과 평행하게 세우고 그대로 유지해 주세요","bad");
     return;
   }
-  $("lSph").textContent=fmtP(q25(rx.sph));
-  $("lCyl").textContent=fmtP(q25(rx.cyl));
-  $("lAxis").textContent=Math.abs(rx.cyl)>=.25?Math.round(rx.axis)+"°":"—";
+  $("liveStatus").textContent="분석 중";
+  $("liveScreen").textContent="판정 중";
 
   /* 안정도 = 최근 표본 산포 */
   var conf=Math.max(0,Math.min(1,1-agg.spread/1.1));
   var pct=Math.round(conf*Math.min(1,n/18)*100);
   $("mFill").style.width=pct+"%";
   $("mRight").textContent="±"+agg.spread.toFixed(2)+"D";
-  $("saveBtn").disabled=!(n>=5&&agg.spread<.65);
   var auto=autoSaveState();
+  $("saveBtn").disabled=!(gotOne===true&&auto.ready);
+  if(auto.ready){$("liveStatus").textContent="분석 완료";$("liveScreen").textContent=screenResult(S.autoSamples.slice(-AUTO_SAVE_SAMPLES),auto.agg).kind==="power"?"구면 후보":"정밀 검사";}
   var tiltMsg="";
-  if(S.last&&S.last.skew>.35) tiltMsg=" · 기울어짐(보정됨)";
-  if(S.last&&S.last.motionPx>3) tiltMsg+=" · 흔들림 "+Math.round(S.last.motionPx)+"px 보정";
+  if(S.last&&S.last.local&&S.last.local.spread>.45) tiltMsg=" · 국소 차이 큼";
+  if(S.last&&S.last.motionPx>5) tiltMsg+=" · 흔들림 보정 중";
   var canAuto=gotOne===true&&S.stream&&S.reference&&!S.refMode&&
     Date.now()>=S.autoSaveCooldownUntil;
   if(auto.ready&&canAuto){
-    setBanner("안정 측정 5/5 — 자동 저장 중","ok");
+    setBanner("안정 측정 "+AUTO_SAVE_SAMPLES+"/"+AUTO_SAVE_SAMPLES+" — 자동 저장 중","ok");
     if(!S.autoSavePending){
       S.autoSavePending=true;
       S.autoSaveTimer=setTimeout(function(){
@@ -1244,174 +1217,266 @@ function renderLive(gotOne){
     cancelAutoSave();
     if(n>=5&&agg.spread<.45){
       if(Date.now()<S.autoSaveCooldownUntil)
-        setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
-      else setBanner("안정됨 — 자동 저장 확인 중 "+auto.count+"/5"+tiltMsg,"ok");
+        setBanner("다음 렌즈를 원 안에 맞춰 주세요","ok");
+      else setBanner("좋은 프레임 수집 중 "+auto.count+"/"+AUTO_SAVE_SAMPLES+tiltMsg,"ok");
     }else if(gotOne){
-      setBanner("자동 저장 확인 중 "+auto.count+"/5 — 그대로 유지"+tiltMsg,"warn");
+      setBanner("좋은 프레임 수집 중 "+auto.count+"/"+AUTO_SAVE_SAMPLES+" — 약간의 흔들림은 자동 보정됩니다"+tiltMsg,"warn");
     }
   }
 }
 
-/* ---------- 저장/결과 ---------- */
+/* ---------- 두 거리 저장 / 융합 결과 ---------- */
+function qualityFromAgg(agg,source){
+  var local=source.map(function(v){return v._localCount||0;}),ls=source.map(function(v){return isFinite(v._localSpread)?v._localSpread:9;});
+  var qs=source.map(function(v){return isFinite(v._quality)?v._quality:.5;}),br=source.map(function(v){return isFinite(v._bgRms)?v._bgRms:9;});
+  return {spread:agg.spread,n:agg.n,localCount:median(local)||0,localSpread:median(ls)||9,quality:median(qs)||.5,bgRms:median(br)||9};
+}
+function confidenceOf(q){
+  if(!q)return null;
+  if(q.spread<.30)return {level:"높음",cls:"ok",note:"유효 프레임 간 산포가 작습니다"};
+  if(q.spread<.55)return {level:"보통",cls:"warn",note:"프레임 간 변동이 일부 있습니다"};
+  return {level:"낮음",cls:"bad",note:"프레임 간 변동이 큽니다 — 거리와 평행 상태를 확인하세요"};
+}
 function saveEye(automatic){
   automatic=automatic===true;
-  var source=automatic?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):S.samples;
-  var agg=robustVec(source); if(!agg) return;
-  resetAutoSequence();
-  var savedEye=S.eye;
-  S.results[S.eye]=vecToRx(agg.vec);
-  renderResults(); renderEyeTabs();
-  toast((S.eye==="R"?"우안":"좌안")+(automatic?" 자동 저장됨 (":" 저장됨 (")+agg.n+"표본)");
-  if(automatic&&navigator.vibrate) navigator.vibrate(80);
-  S.autoSaveCooldownUntil=automatic?Date.now()+AUTO_SAVE_SWITCH_DELAY:0;
-  S.samples=[]; renderLive();
-  /* 자동으로 반대쪽으로 */
-  if(!S.results[S.eye==="R"?"L":"R"]){
-    setEye(S.eye==="R"?"L":"R");
-    if(automatic) setBanner((savedEye==="R"?"우안":"좌안")+" 자동 저장 완료 — 반대쪽 렌즈를 맞춰 주세요","ok");
-  }else if(automatic){
-    setBanner("양안 자동 저장 완료","ok");
+  if(!S.stream||!S.reference||S.refMode||S.results[S.side]||AI.active||AI.busy)return;
+  if(!autoSaveState().ready)return;
+  if(!automatic&&$("saveBtn").disabled)return;
+  var source=S.autoSamples.slice(-AUTO_SAVE_SAMPLES);
+  var agg=robustTemporalVec(source);if(!agg)return;
+  var eye=S.side;S.distanceData[0][eye]=agg.vec;S.qualityData[0][eye]=qualityFromAgg(agg,source);
+  S.results[eye]={M:agg.vec.M,C:agg.vec.C,screen:screenResult(source,agg),_quality:S.qualityData[0][eye]};
+  resetAutoSequence();renderResults();
+  if(automatic&&navigator.vibrate)navigator.vibrate(65);
+  S.autoSaveCooldownUntil=Date.now()+AUTO_SAVE_SWITCH_DELAY;
+  S.samples=[];S.lensCenter=null;S.last=null;renderLive(false);
+  toast(currentDistance().label+" · "+(eye==="R"?"오른쪽":"왼쪽")+" 렌즈 저장 ("+agg.n+"프레임)");
+  if(eye==="R"){
+    S.side="L";renderStageUI();setBanner("이제 왼쪽(OS) 렌즈를 원 안에 맞춰 주세요","ok");
+  }else{
+    renderStageUI();setBanner("양안 측정 완료 — 저장 결과를 확인하세요","ok");
   }
 }
-function renderResults(){
+function renderSavedHud(){
+  function bestFor(e){
+    return S.results[e]?{rx:S.results[e],tag:"저장",final:true}:null;
+  }
   ["R","L"].forEach(function(e){
-    var rx=S.results[e];
-    var cells=[$("r"+e+"_s"),$("r"+e+"_c"),$("r"+e+"_a"),$("r"+e+"_e")];
-    if(!rx){cells.forEach(function(c){c.textContent="—";c.className="pending";});return;}
-    var ax=Math.abs(rx.cyl)>=.25;
-    cells[0].textContent=fmtP(q25(rx.sph));
-    cells[1].textContent=fmtP(q25(rx.cyl));
-    cells[2].textContent=ax?Math.round(rx.axis)+"°":"—";
-    cells[3].textContent=fmtP(q25(rx.sph+rx.cyl/2));
-    cells.forEach(function(c){c.className="";});
+    var info=bestFor(e),chip=$("hud"+e),val=$("hud"+e+"Val"),tag=$("hud"+e+"Tag");
+    if(!chip||!val||!tag)return;
+    chip.classList.toggle("emptyHud",!info);chip.classList.toggle("finalHud",!!(info&&info.final));
+    if(!info){val.textContent="—";tag.textContent="—";return;}
+    var r=info.rx;
+    var cl=contactOutcome(r);val.textContent=cl.kind==="power"?"CL "+fmtP(cl.power)+"D":cl.kind==="refer"||cl.kind==="invalid"?"안경원 방문":"—";
+    tag.textContent=info.tag;
   });
 }
-function renderEyeTabs(){
-  $("doneR").textContent=S.results.R?"✓ 저장됨":"";
-  $("doneL").textContent=S.results.L?"✓ 저장됨":"";
+
+function renderResults(){
+  renderContactResults();renderConfidence();renderDistanceChecks();renderSavedHud();
 }
-function setEye(e){
-  resetAutoSequence();
-  S.eye=e; S.samples=[];
-  $("eyeR").classList.toggle("on",e==="R");
-  $("eyeL").classList.toggle("on",e==="L");
-  /* 가이드 원을 좌/우로 살짝 이동 */
-  $("gCircle").setAttribute("cx", e==="R"?"150":"150");
-  renderLive();
+function renderConfidence(){
+  var el=$("confInfo");if(!el)return;var parts=[],worst=null,order={"높음":0,"보통":1,"낮음":2};
+  ["R","L"].forEach(function(e){var rx=S.results[e],c=rx&&confidenceOf(rx._quality);if(c){parts.push((e==="R"?"우":"좌")+" 안정도 "+c.level);if(!worst||order[c.level]>order[worst.level])worst=c;}});
+  if(!parts.length){el.textContent="측정 후 프레임 안정도를 표시합니다. 실제 정확도와는 다릅니다.";el.className="hint";return;}
+  el.textContent=parts.join(" · ")+" — "+worst.note+" (정확도 보장 아님)";el.className="hint conf-"+worst.cls;
+}
+function renderDistanceChecks(){
+  var el=$("distanceChecks");if(!el)return;
+  el.innerHTML=["R","L"].map(function(e){var q=S.qualityData[0][e];return '<div><span>'+(e==="R"?"OD 우안":"OS 좌안")+'</span><b>'+(q?"유효 "+q.n+"개 · 산포 "+q.spread.toFixed(2)+"D":"측정 전")+'</b></div>';}).join("");
+}
+function renderEyeGuide(){
+  var el=$("eyeGuide");if(!el)return;
+  var done=S.results.R&&S.results.L;
+  if(done){el.classList.add("done");el.innerHTML="측정 완료 <b>✓ 양안 저장 완료</b>";return;}
+  el.classList.remove("done");var d=currentDistance();
+  el.innerHTML='<span class="miniStep">'+(S.side==="R"?"1/2":"2/2")+' · '+d.label+'</span> 지금 측정: <b>'+(S.side==="R"?"오른쪽 눈 (OD)":"왼쪽 눈 (OS)")+'</b>';
+}
+function renderStageUI(){
+  var d=currentDistance();lastD=d.mm;
+  $("distancePill").textContent=d.label+" · 무안경 기준";
+  $("stagePill0").classList.toggle("active",!S.reference);$("stagePill0").classList.toggle("done",!!S.reference);
+  $("stagePill1").classList.toggle("active",!!S.reference);$("stagePill1").classList.toggle("done",!!(S.results.R&&S.results.L));
+  [200,198].forEach(function(mm,i){var b=$("dist"+mm);b.classList.toggle("pri",distanceMode===i);b.setAttribute("aria-pressed",String(distanceMode===i));});
+  $("distanceGuide").textContent=distanceMode===0?"카메라–책 20cm · 안경은 중앙 10cm에 고정하세요.":"A4 긴 변을 3등분해서 두 칸(19.8cm)만 사용하세요. 안경은 중앙 접힌 선(9.9cm)에 고정하세요. 접는 오차에 주의하세요.";
+  $("diagramHalfA").textContent=$("diagramHalfB").textContent=(d.lensMM/10)+"cm";
+  $("aiFrameLabel").textContent="목표 "+(d.lensMM/10)+"cm · 테 후보";if(!AI.book)$("aiBookLabel").textContent="목표 "+d.label;
+  renderEyeGuide();setReferenceUI();renderSavedHud();
+}
+function resetAll(){
+  stopAI(true);
+  resetAutoSequence();S.samples=[];S.results={R:null,L:null};S.distanceData=[{R:null,L:null}];
+  S.qualityData=[{R:null,L:null}];S.references=[null];S.reference=null;S.motion=null;S.prevBgH=null;S.lensCenter=null;
+  S.stage=0;S.side="R";S.autoSaveCooldownUntil=0;S.refMode=false;S.refSamples=[];S.last=null;S.bad=0;lastD=currentDistance().mm;
+  renderResults();renderStageUI();renderLive(false);setBanner(currentDistance().label+" 세팅 후, 안경 없이 기준을 잡아 주세요","warn");
+  toast("측정값을 초기화했습니다.");
 }
 
-/* ---------- 타깃 ---------- */
-function drawTarget(){
-  var cv=$("tgtCv"), r=cv.getBoundingClientRect();
-  var dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
-  var c=cv.getContext("2d");
-  c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
-  var seed=20260907;
-  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  var pad=Math.min(cv.width,cv.height)*.055;
-  c.fillStyle="#090909";
-  /* 크기와 간격이 비주기적인 점: 각 점 주변 배열 전체가 고유한 주소가 된다. */
-  var count=Math.max(650,Math.min(2200,Math.round(r.width*r.height/700)));
-  for(var i=0;i<count;i++){
-    var x=pad+rnd()*(cv.width-pad*2),y=pad+rnd()*(cv.height-pad*2);
-    var rr=(2.2+rnd()*3.8)*dpr;
-    c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fill();
-  }
-  /* 서로 다른 네 귀퉁이 마커로 상하·좌우와 화면 기울기를 구분한다. */
-  var m=Math.min(cv.width,cv.height)*.038,l=m*.95;
-  c.strokeStyle="#090909";c.lineWidth=Math.max(5,dpr*4);c.lineCap="square";
-  function corner(x,y,sx,sy){c.beginPath();c.moveTo(x+sx*l,y);c.lineTo(x,y);c.lineTo(x,y+sy*l);c.stroke();}
-  corner(m,m,1,1);corner(cv.width-m,m,-1,1);corner(m,cv.height-m,1,-1);corner(cv.width-m,cv.height-m,-1,-1);
-  c.beginPath();c.arc(m*1.45,m*1.45,m*.22,0,Math.PI*2);c.fill();
-  c.fillRect(cv.width-m*1.72,m*1.18,m*.44,m*.44);
-  c.beginPath();c.moveTo(m*1.15,cv.height-m*1.25);c.lineTo(m*1.75,cv.height-m*1.25);c.lineTo(m*1.45,cv.height-m*1.78);c.closePath();c.fill();
-  c.beginPath();c.arc(cv.width-m*1.45,cv.height-m*1.45,m*.30,0,Math.PI*2);c.stroke();
+/* Experimental depth guidance, independent of lens-power geometry. */
+var AI={active:false,busy:false,session:null,loading:null,generation:0,timer:null,history:[],canvas:document.createElement('canvas'),mode:'book',book:null,bookFrame:null,last:null,points:[],pointVersion:0,bookStable:false};
+var AI_CDN="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+var AI_MODEL="https://huggingface.co/k-okada/depth-anything-v2-metric-small-onnx/resolve/main/depth_anything_v2_metric_hypersim_vits_518.onnx";
+function aiStatus(msg,state){$("aiStatus").textContent=msg;$("aiStatus").dataset.state=state||"";}
+function aiControls(){
+  var canStart=!!S.stream&&!S.refMode&&!AI.active&&!AI.busy&&(!S.reference||!!AI.bookFrame);
+  $("aiStart").disabled=!canStart;$("aiStart").textContent=S.reference?'안경 위치 다시 확인':'AI 거리 확인 시작';
+  $("aiStop").disabled=!AI.active;
+  $("aiTarget").classList.toggle('hidden',!AI.active||AI.mode!=='book');
+  $("aiMarks").classList.toggle('hidden',!AI.active||AI.mode!=='frame');
+  $("aiLoading").classList.toggle('hidden',!(AI.active&&!AI.session));
+  $("aiNext").disabled=!AI.active||AI.mode!=='book'||!AI.bookStable;
+  $("aiNext").classList.toggle('hidden',AI.mode!=='book');
+  $("aiClearPoints").classList.toggle('hidden',!AI.active||AI.mode!=='frame');
+  $("aiFrameHint").textContent=AI.mode==='frame'?'자동 테 후보 탐색 · 필요하면 화면에서 불투명한 테 2~3곳을 터치하세요.':'책 거리 추정 저장 후 안경을 넣으세요.';
+  if(AI.active||AI.busy)$("refBtn").disabled=true;else setReferenceUI();
 }
-function openTarget(){$("tgtView").classList.remove("hidden");requestAnimationFrame(drawTarget);}
-function closeTarget(){
-  $("tgtView").classList.add("hidden");
-  if(TARGET_ONLY){
-    TARGET_ONLY=false;
-    try{history.replaceState(null,"",location.pathname);}catch(e){}
-    document.querySelector(".wrap").classList.remove("hidden");
-    startCam();
-  }
+function aiValue(id,v){$(id).innerHTML=Number.isFinite(v)?v.toFixed(1)+' <small>cm</small>':'— <small>cm</small>';}
+function aiDrawMarks(points,manual){
+  var el=$("aiMarks");el.replaceChildren();
+  points.forEach(function(p){var dot=document.createElement('i');dot.className='aiMark'+(manual?' manual':'');dot.style.left=(p.x*100)+'%';dot.style.top=(p.y*100)+'%';el.appendChild(dot);});
 }
-function targetURL(){
-  var u=new URL(location.href);
-  u.search="";u.hash="";u.searchParams.set("target","1");
-  return u.toString();
+function aiResetFrame(){AI.history=[];AI.points=[];AI.pointVersion++;aiValue('aiFrameValue',NaN);aiDrawMarks([],false);}
+function stopAI(clear){
+  AI.generation++;AI.active=false;clearTimeout(AI.timer);AI.timer=null;AI.history=[];AI.last=null;AI.bookStable=false;AI.points=[];AI.pointVersion++;
+  if(clear===true){AI.book=null;AI.bookFrame=null;AI.mode='book';aiValue('aiValue',NaN);aiValue('aiFrameValue',NaN);$("aiBookLabel").textContent='목표 '+currentDistance().label;}
+  else if(!AI.book){aiValue('aiValue',NaN);}
+  $("aiDot").classList.add('hidden');aiDrawMarks([],false);
+  aiStatus(AI.busy?'진행 중인 AI 분석 종료 대기…':'AI 중지 · 표시값은 마지막 추정값입니다. 실제 거리를 확인하세요.');aiControls();
 }
-async function shareTarget(){
-  var url=targetURL();
-  if(navigator.share){
-    try{
-      await navigator.share({
-        title:"Lens Meter 측정 타깃",
-        text:"이 링크를 다른 기기에서 열어 Lens Meter 측정 타깃을 표시하세요.",
-        url:url
-      });
-      return;
-    }catch(e){if(e&&e.name==="AbortError")return;}
+function loadORT(){
+  if(window.ort)return Promise.resolve(window.ort);
+  return new Promise(function(resolve,reject){var tag=document.createElement('script');tag.src=AI_CDN+'ort.min.js';tag.onload=function(){window.ort?resolve(window.ort):reject(new Error('ONNX runtime unavailable'));};tag.onerror=function(){tag.remove();reject(new Error('runtime download failed'));};document.head.appendChild(tag);});
+}
+async function aiSession(){
+  if(AI.session)return AI.session;
+  if(!AI.loading)AI.loading=(async function(){var ort=await loadORT();ort.env.wasm.wasmPaths=AI_CDN;ort.env.wasm.numThreads=1;var model=await ort.InferenceSession.create(AI_MODEL,{executionProviders:['wasm'],graphOptimizationLevel:'all'});if(!model.inputNames.includes('image')||!model.outputNames.includes('depth')){await model.release();throw new Error('Unexpected model signature');}AI.session=model;return model;})().finally(function(){AI.loading=null;});
+  return AI.loading;
+}
+function aiInput(video){
+  var N=518,cv=AI.canvas;cv.width=N;cv.height=N;
+  var ctx=cv.getContext('2d',{willReadFrequently:true}),stage=$("stage");
+  // Match the displayed object-fit:cover video crop so touch and model coordinates agree.
+  var sw=video.videoWidth,sh=video.videoHeight,ratio=stage.clientWidth/stage.clientHeight;
+  if(sw/sh>ratio)sw=sh*ratio;else sh=sw/ratio;
+  ctx.drawImage(video,(video.videoWidth-sw)/2,(video.videoHeight-sh)/2,sw,sh,0,0,N,N);
+  var pixels=ctx.getImageData(0,0,N,N).data,t=new Float32Array(3*N*N),gray=new Uint8Array(N*N),mean=[.485,.456,.406],std=[.229,.224,.225],area=N*N;
+  for(var i=0;i<area;i++){gray[i]=(pixels[i*4]*77+pixels[i*4+1]*150+pixels[i*4+2]*29)>>8;for(var c=0;c<3;c++)t[c*area+i]=(pixels[i*4+c]/255-mean[c])/std[c];}
+  return {tensor:new window.ort.Tensor('float32',t,[1,3,N,N]),gray:gray};
+}
+function aiMap(t){
+  if(!t||!t.data||t.dims.length<2)throw new Error('No metric depth output');
+  var w=t.dims[t.dims.length-1],h=t.dims[t.dims.length-2];if(w!==518||h!==518||t.data.length!==w*h)throw new Error('Invalid depth dimensions');
+  return {w:w,h:h,data:t.data};
+}
+function aiStats(a){if(!a.length)return null;a.sort(function(x,y){return x-y;});return {cm:median(a),iqr:a[Math.floor(a.length*.75)]-a[Math.floor(a.length*.25)]};}
+function aiCenterDepth(m){var a=[],total=0;for(var y=Math.floor(m.h*.35);y<m.h*.65;y+=4)for(var x=Math.floor(m.w*.35);x<m.w*.65;x+=4){total++;var z=m.data[y*m.w+x];if(Number.isFinite(z)&&z>0&&z<=20)a.push(z*100);}return a.length>=total*.8?aiStats(a):null;}
+function aiStable(d,limit){AI.history.push(d);if(AI.history.length>3)AI.history.shift();return AI.history.length===3&&Math.max.apply(null,AI.history)-Math.min.apply(null,AI.history)<=limit;}
+function aiBookDisplay(r,gray){
+  AI.bookStable=false;AI.last=null;
+  if(!r||r.cm<5||r.cm>100||r.iqr>Math.max(2,r.cm*.12)){AI.history=[];aiValue('aiValue',NaN);$("aiDot").classList.add('hidden');aiStatus('책 거리 추정 불안정 · 안경을 치우고 평평한 책을 비춰 주세요.','error');return;}
+  var stable=aiStable(r.cm,1.5),d=median(AI.history),target=currentDistance().mm/10;
+  aiValue('aiValue',d);$("aiDot").classList.remove('hidden');$("aiDot").style.left=Math.max(0,Math.min(100,(d-10)*5))+'%';
+  if(!stable){aiStatus('책 거리 추정값 안정화 중 · 휴대폰을 고정하세요.');return;}
+  AI.bookStable=true;AI.last={cm:d,gray:gray};
+  aiStatus(Math.abs(d-target)<=.5?'책이 목표 거리 부근으로 추정돼요. 실제 거리 확인 후 안경 확인을 선택하세요.':d>target?'AI 추정상 휴대폰을 책에 조금 더 가까이':'AI 추정상 휴대폰을 책에서 조금 더 멀리',Math.abs(d-target)<=.5?'near':'');
+}
+// Look for newly introduced dark foreground rim candidates. Not a semantic glasses detector.
+// No use of the 10 cm target in candidate selection, so readings are not forced toward 10 cm.
+function aiFrameCandidates(m,gray,base,book,points){
+  if(!base||base.length!==gray.length||!Number.isFinite(book))return null;
+  var w=m.w,h=m.h,manual=points.length>0,groups=new Map();
+  function consider(x,y,key){
+    var i=y*w+x,z=m.data[i]*100;if(!Number.isFinite(z)||z<3||z>book-Math.max(2,book*.12))return;
+    var dark=base[i]-gray[i];
+    if(dark<(manual?9:23))return;
+    var edge=Math.max(Math.abs(gray[i]-gray[i-3]),Math.abs(gray[i]-gray[i+3]),Math.abs(gray[i]-gray[i-3*w]),Math.abs(gray[i]-gray[i+3*w]));
+    if(!manual&&edge<15)return;
+    var group=groups.get(key)||[];group.push({z:z,x:x/w,y:y/h});groups.set(key,group);
   }
+  if(manual){if(points.length<2)return null;points.forEach(function(p,k){var cx=Math.round(p.x*w),cy=Math.round(p.y*h);for(var dy=-9;dy<=9;dy+=2)for(var dx=-9;dx<=9;dx+=2){var x=cx+dx,y=cy+dy;if(x>4&&x<w-5&&y>4&&y<h-5&&dx*dx+dy*dy<=81)consider(x,y,k);}});}
+  else {for(var y=15;y<h-15;y+=3)for(var x=15;x<w-15;x+=3)consider(x,y,Math.floor(x/65)+':'+Math.floor(y/65));}
+  var regions=[];groups.forEach(function(g){if(g.length<(manual?5:7))return;var st=aiStats(g.map(function(p){return p.z;}));if(st.iqr>Math.max(2,st.cm*.18))return;var nearest=g.reduce(function(a,b){return Math.abs(a.z-st.cm)<Math.abs(b.z-st.cm)?a:b;});regions.push({cm:st.cm,x:nearest.x,y:nearest.y});});
+  if(regions.length<(manual?points.length:3))return null;
+  var mid=median(regions.map(function(r){return r.cm;})),agree=regions.filter(function(r){return Math.abs(r.cm-mid)<=Math.max(1.5,mid*.16);});
+  if(agree.length<(manual?points.length:3)||agree.length/regions.length<.7)return null;
+  var spread=Math.max.apply(null,agree.map(function(r){return r.cm;}))-Math.min.apply(null,agree.map(function(r){return r.cm;}));
+  if(spread>Math.max(2,mid*.20))return null;
+  var width=Math.max.apply(null,agree.map(function(r){return r.x;}))-Math.min.apply(null,agree.map(function(r){return r.x;}));
+  var height=Math.max.apply(null,agree.map(function(r){return r.y;}))-Math.min.apply(null,agree.map(function(r){return r.y;}));
+  if(Math.max(width,height)<(manual?.06:.18))return null;
+  return {cm:median(agree.map(function(r){return r.cm;})),spread:spread,marks:agree.slice(0,16),manual:manual};
+}
+function aiFrameDisplay(r){
+  if(!r){AI.history=[];aiValue('aiFrameValue',NaN);aiDrawMarks(AI.points,true);aiStatus(AI.points.length===1?'안경테의 떨어진 다른 지점도 터치하세요.':'테 거리 분리 실패 · 불투명한 테 2~3곳을 터치하거나 실제 거리를 확인하세요.','error');return;}
+  var stable=aiStable(r.cm,1.2),d=median(AI.history),target=currentDistance().lensMM/10;
+  aiValue('aiFrameValue',d);aiDrawMarks(r.manual?AI.points:r.marks,r.manual);
+  if(!stable){aiStatus('안경테 후보의 거리 추정값 안정화 중 · 안경을 고정하세요.');return;}
+  var method=r.manual?'지정 지점':'자동 후보';
+  if(Math.abs(d-target)<=1)aiStatus(method+'가 목표 위치 부근으로 추정돼요. 실제 거리 확인 후 AI 중지를 누르세요.','near');
+  else aiStatus(method+(d>target?' 기준 · 안경을 휴대폰 쪽으로 조금 이동':' 기준 · 안경을 책 쪽으로 조금 이동'));
+}
+async function aiLoop(gen){
+  if(!AI.active||gen!==AI.generation)return;
+  AI.busy=true;aiControls();var input=null,outputs=null;
   try{
-    await navigator.clipboard.writeText(url);
-    toast("타깃 링크를 복사했습니다. 원하는 앱에 붙여 넣으세요.");
-  }catch(e){window.prompt("아래 타깃 링크를 복사해 전송하세요.",url);}
+    var session=await aiSession();if(!AI.active||gen!==AI.generation||!S.stream)return;
+    var v=$("vid"),mode=AI.mode,ver=AI.pointVersion,points=AI.points.slice();
+    if(v.videoWidth){input=aiInput(v);outputs=await session.run({image:input.tensor});if(AI.active&&gen===AI.generation&&mode===AI.mode&&ver===AI.pointVersion){var m=aiMap(outputs.depth);if(mode==='book')aiBookDisplay(aiCenterDepth(m),input.gray);else aiFrameDisplay(aiFrameCandidates(m,input.gray,AI.bookFrame,AI.book,points));}}
+  }catch(e){if(gen===AI.generation){AI.active=false;AI.history=[];AI.bookStable=false;aiValue(AI.mode==='book'?'aiValue':'aiFrameValue',NaN);aiStatus('AI 실행 실패 · 인터넷/브라우저 메모리를 확인하거나 수동 거리 설정을 사용하세요.','error');console.warn('Metric depth:',e);}}
+  finally{if(input&&input.tensor.dispose)input.tensor.dispose();if(outputs)Object.values(outputs).forEach(function(t){if(t.dispose)t.dispose();});AI.busy=false;aiControls();if(AI.active&&gen===AI.generation)AI.timer=setTimeout(function(){aiLoop(gen);},1000);else if(gen!==AI.generation)aiStatus('AI 중지 · 실제 거리를 확인하세요.');}
 }
-
-/* ---------- 데모 ---------- */
-function demo(){
-  stopCam();
-  S.samples=[];
-  var truth={sph:-2.00,cyl:-1.25,axis:30};
-  for(var i=0;i<26;i++){
-    var v=rxToVec(truth.sph,truth.cyl,truth.axis);
-    v.M+=(Math.random()-.5)*.16;
-    v.J0+=(Math.random()-.5)*.10;
-    v.J45+=(Math.random()-.5)*.10;
-    S.samples.push(v);
-  }
-  renderLive(true);
-  setBanner("데모 — 정답 -2.00 / -1.25 × 30°","ok");
-  toast("데모 데이터입니다 (실제 측정 아님)");
+function startAI(){
+  if(!S.stream||S.refMode||AI.active||AI.busy||(S.reference&&!AI.bookFrame))return;
+  resetAutoSequence();S.samples=[];S.motion=null;S.last=null;renderLive(false);$("saveBtn").disabled=true;
+  AI.active=true;AI.generation++;AI.bookStable=false;AI.last=null;aiResetFrame();
+  if(S.reference){AI.mode='frame';aiStatus('안경테 거리 다시 확인 중 · 책과 휴대폰은 고정하세요.');}
+  else{AI.mode='book';AI.book=null;AI.bookFrame=null;aiValue('aiValue',NaN);$("aiBookLabel").textContent='목표 '+currentDistance().label;aiStatus(AI.session?'책 표면 거리 분석 중…':'AI 모델 다운로드 및 준비 중…');}
+  aiControls();aiLoop(AI.generation);
 }
-
+function aiNext(){
+  if(!AI.active||AI.mode!=='book'||!AI.bookStable||!AI.last)return;
+  AI.book=AI.last.cm;AI.bookFrame=AI.last.gray;AI.mode='frame';AI.bookStable=false;AI.last=null;aiResetFrame();aiValue('aiValue',AI.book);$("aiBookLabel").textContent='저장된 책 추정값 · 고정 필요';
+  aiStatus('책과 휴대폰을 움직이지 말고 안경을 중앙에 넣어 주세요. 테 후보를 탐색합니다.');aiControls();
+}
+function aiTap(e){
+  if(!AI.active||AI.mode!=='frame'||!S.stream)return;
+  var r=$("stage").getBoundingClientRect(),x=(e.clientX-r.left-$("stage").clientLeft)/$("stage").clientWidth,y=(e.clientY-r.top-$("stage").clientTop)/$("stage").clientHeight;
+  if(x<.02||x>.98||y<.02||y>.98)return;
+  if(AI.points.length>=3)AI.points=[];
+  if(AI.points.some(function(p){return Math.hypot(p.x-x,p.y-y)<.06;}))return;
+  AI.points.push({x:x,y:y});AI.pointVersion++;AI.history=[];aiValue('aiFrameValue',NaN);aiDrawMarks(AI.points,true);aiStatus(AI.points.length<2?'테의 다른 지점도 터치하세요.':'지정한 테 위치 분석 중 · 안경을 움직이면 다시 지정하세요.');
+}
 /* ---------- 이벤트 ---------- */
-$("eyeR").addEventListener("click",function(){setEye("R");});
-$("eyeL").addEventListener("click",function(){setEye("L");});
+function chooseDistance(mode){
+  if(distanceMode===mode)return;
+  if((S.reference||S.refMode||S.results.R||S.results.L)&&!window.confirm("거리를 변경하면 기준과 저장 결과가 초기화됩니다. 변경할까요?"))return;
+  distanceMode=mode;resetAll();
+}
+$("aiStart").addEventListener("click",startAI);
+$("aiStop").addEventListener("click",function(){stopAI(false);});
+$("aiNext").addEventListener("click",aiNext);
+$("aiClearPoints").addEventListener("click",function(){if(AI.active&&AI.mode==='frame'){aiResetFrame();aiStatus('자동 테 후보를 다시 탐색합니다.');}});
+$("stage").addEventListener("click",aiTap);
+$("dist200").addEventListener("click",function(){chooseDistance(0);});
+$("dist198").addEventListener("click",function(){chooseDistance(1);});
 $("refBtn").addEventListener("click",startReference);
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
-$("resetBtn").addEventListener("click",function(){
-  resetAutoSequence();
-  S.samples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
-  renderResults();renderEyeTabs();renderLive();
-  setBanner(S.reference?"저장 결과가 삭제되었습니다 — 다시 측정해 주세요":"초기화했습니다","warn");
-  toast("스캔과 우·좌안 저장 결과를 모두 삭제했습니다.");
-});
+$("resetBtn").addEventListener("click",resetAll);
 $("stage").addEventListener("click",function(){if(!S.stream)startCam();});
-$("tgtBtn").addEventListener("click",shareTarget);
-$("tgtClose").addEventListener("click",closeTarget);
-$("tgtFs").addEventListener("click",async function(){
-  try{ if(!document.fullscreenElement) await $("tgtView").requestFullscreen();
-       else await document.exitFullscreen();
-       setTimeout(drawTarget,120);
-  }catch(e){toast("전체화면을 사용할 수 없습니다.");}
-});
 $("helpBtn").addEventListener("click",function(){$("help").classList.remove("hidden");});
 $("helpClose").addEventListener("click",function(){$("help").classList.add("hidden");});
 $("help").addEventListener("click",function(e){if(e.target===$("help"))$("help").classList.add("hidden");});
-window.addEventListener("resize",function(){
-  if(!$("tgtView").classList.contains("hidden")) drawTarget();});
+(function(){
+  function closeTut(){$("tut").classList.add("hidden");try{localStorage.setItem("lmFixed20TutV1","1");}catch(e){}}
+  $("tutX").addEventListener("click",closeTut);$("tutSkip").addEventListener("click",closeTut);$("tutGo").addEventListener("click",closeTut);
+  $("tut").addEventListener("click",function(e){if(e.target===$("tut"))closeTut();});
+  $("tutOpen").addEventListener("click",function(){$("help").classList.add("hidden");$("tut").classList.remove("hidden");});
+  var seen=false;try{seen=localStorage.getItem("lmFixed20TutV1")==="1";}catch(e){}
+  if(!seen)$("tut").classList.remove("hidden");
+})();
+window.addEventListener("resize",function(){if(AI.active||AI.bookFrame)stopAI(true);renderStageUI();});
 
-syncGeom(); renderResults(); renderEyeTabs(); setReferenceUI(); renderLive();
-if(TARGET_ONLY){
-  document.querySelector(".wrap").classList.add("hidden");
-  openTarget();
-}else{
-  setTimeout(startCam,250);
-}
+renderResults();renderStageUI();setReferenceUI();renderLive(false);setTimeout(startCam,250);
 })();
 </script>
 </body>
