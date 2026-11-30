@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f18">
-<title>Lens Meter</title>
+<title>Lens Meter | H4 Voice 30cm</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -327,7 +327,7 @@
       <path d="M102.746 26.1629L112.675 0.998173H115.556L103.414 30.7343H100.535L88.246 0.998173H92.576L102.746 26.1629Z"></path>
       <path d="M24.2296 30.6054H28.6588L15.1913 0.786302H10.6038V1.01363C11.9764 1.91434 12.0798 3.15333 11.2502 5.2381L0 30.6054H3.1083L6.86193 21.6738H20.4242L24.2296 30.6054ZM7.82513 19.3735L13.5838 5.66474L19.4341 19.3735H7.82513Z"></path>
       <path d="M140.627 19.8313V1.00488L143.344 1.00271V19.7494C143.344 26.1869 139.113 31.3002 131.709 31.3002C124.304 31.3002 119.757 26.8075 119.757 20.2774V1.00918H123.675V20.0791C123.675 24.4048 125.061 29.0506 131.695 29.0506C137.934 29.0506 140.627 25.3325 140.627 19.8313Z"></path>
-    </svg><span>Lens Meter</span></h1>
+    </svg><span>Lens Meter · H4 30cm</span></h1>
     </div>
     <div class="head-actions">
       <button id="tgtBtn" class="share-mini" type="button" aria-label="ACUVUE 타겟 전송">
@@ -338,6 +338,13 @@
     </div>
   </header>
 
+  <section class="card" style="background:#fff;border:1px solid #b3cce6">
+    <div style="font-weight:800;color:#0755b3;margin-bottom:5px">🔊 한국어 음성 가이드</div>
+    <button id="voiceStart" class="btn pri" type="button" style="min-height:60px;font-size:1.1rem" aria-label="음성 안내로 새 측정 시작">음성 안내로 측정 시작</button>
+    <div class="row"><button id="voiceToggle" class="btn" type="button" aria-pressed="false">음성 켜기</button><button id="voiceRepeat" class="btn" type="button">안내 다시 듣기</button></div>
+    <p id="voiceState" class="hint" role="status" style="color:#476480">안경을 쓴 상태에서 시작 버튼을 누르세요. 안내 후 10초 뒤 무안경 기준 촬영을 시작합니다. 휴대폰과 책 사이 30cm는 미리 맞춰 주세요.</p>
+  </section>
+  <section class="card" style="background:#fff"><label for="fitMode" style="font-size:.8rem;font-weight:800;color:#0755b3">측정 방식 (비교 테스트)</label><select id="fitMode" style="width:100%;padding:10px;border:1px solid #b3cce6;border-radius:8px;margin-top:5px"><option value="affine" selected>원본 Affine (기본)</option><option value="auto">Affine + Homography 자동 비교</option></select><p id="scanDiag" class="hint" role="status" style="color:#476480">측정 상태: 대기</p><p class="hint" style="color:#476480">측정 방식 변경 시 기준 및 저장값을 초기화합니다. 하단 테스트값은 잠정값도 표시합니다.</p></section>
   <!-- 2. 좌우 선택 -->
   <div class="eye-sel">
     <button id="eyeR" class="eye-btn on" type="button" data-eye="R">
@@ -358,16 +365,14 @@
                   stroke="#25aee4" stroke-width="1.8" stroke-dasharray="6 7" opacity=".65"/>
           <rect x="18" y="52" width="264" height="266" fill="none"
                 stroke="#25aee4" stroke-width="1" opacity=".22"/>
-          <!-- 수평 기준선: AXIS는 이 선을 0°로 잡는다. 안경테를 여기에 맞춘다.
-               렌즈가 가려지지 않도록 중앙은 비우고 양끝만 표시. -->
+          <!-- 평행 정렬 참고선; 축 각도는 계산하지 않음 -->
           <line x1="6" y1="185" x2="52" y2="185"
                 stroke="#00c2d1" stroke-width="1.2" opacity=".75"/>
           <line x1="248" y1="185" x2="294" y2="185"
                 stroke="#00c2d1" stroke-width="1.2" opacity=".75"/>
           <line x1="146" y1="185" x2="154" y2="185" stroke="#00c2d1" stroke-width="1" opacity=".45"/>
           <line x1="150" y1="181" x2="150" y2="189" stroke="#00c2d1" stroke-width="1" opacity=".45"/>
-          <text x="6" y="179" fill="#00c2d1" font-size="8" font-weight="600"
-                font-family="-apple-system,sans-serif" opacity=".6">0°</text>
+          
         </svg>
       </div>
       <div class="empty" id="empty">
@@ -385,12 +390,7 @@
       <button id="refBtn" class="btn" type="button" disabled>기준 잡기</button>
     </div>
 
-    <div class="live">
-      <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
-      <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
-      <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
-    </div>
-    <div class="meterbar"><i id="mFill"></i></div>
+    <div class="live" style="grid-template-columns:1fr 1fr"><div class="cell"><span>구면 렌즈 선별</span><strong id="lStatus" style="font-size:.95rem">—</strong></div><div class="cell"><span>콘택트렌즈 예상 도수</span><strong id="lPower">—</strong></div></div><p id="methodInfo" class="hint" style="color:#486682">배경 보정: 대기</p><div class="meterbar"><i id="mFill"></i></div>
     <div class="meterrow"><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
 
     <div class="row">
@@ -401,19 +401,23 @@
 
   <!-- 4. 결과 -->
   <div class="card">
-    <table class="rxtable">
-      <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>SE</th></tr></thead>
-      <tbody>
-        <tr><td class="eye">우 OD</td>
-          <td id="rR_s" class="pending">—</td><td id="rR_c" class="pending">—</td>
-          <td id="rR_a" class="pending">—</td><td id="rR_e" class="pending">—</td></tr>
-        <tr><td class="eye">좌 OS</td>
-          <td id="rL_s" class="pending">—</td><td id="rL_c" class="pending">—</td>
-          <td id="rL_a" class="pending">—</td><td id="rL_e" class="pending">—</td></tr>
-      </tbody>
-    </table>
-    <div class="disc"><span>⚠</span><span>대략적 추정값입니다. 렌즈미터·검안을 대신할 수 없고 처방·판매에 사용할 수 없습니다.</span></div>
+    <table class="rxtable"><thead><tr><th></th><th>선별 결과</th><th>예상 CL 도수</th></tr></thead><tbody><tr><td class="eye">우 OD</td><td id="rR_status" class="pending">—</td><td id="rR_power" class="pending">—</td></tr><tr><td class="eye">좌 OS</td><td id="rL_status" class="pending">—</td><td id="rL_power" class="pending">—</td></tr></tbody></table>
+    <div class="disc"><span>⚠</span><span>연구용 선별 결과입니다. 콘택트렌즈면 환산 후 난시 의심(0.75D 이상), 경계(0.65D 이상), 측정 불확실 시 안경원 방문을 안내합니다. 예상 도수는 정점거리 12mm 가정의 참고값이며 검안·피팅 또는 처방·판매에 사용할 수 없습니다.</span></div>
   </div>
+  <section class="card" id="testPanel" style="background:#fff;border:1px dashed #7894b7;margin-top:12px">
+    <h2 style="font-size:.95rem;color:#0755b3;margin:0 0 6px">개발자 테스트용 측정값</h2>
+    <p style="font-size:.74rem;color:#536e8c;margin:0 0 8px">안경원 방문 판정과 별개로 측정값을 표시합니다. 축은 표시하지 않습니다. 환산값은 두 주경선 정점거리 12mm 보정 후의 이론적 등가구면으로, 실제 착용 권장 도수가 아닙니다.</p>
+    <table class="rxtable" style="table-layout:fixed"><thead><tr><th style="width:20%">구분</th><th>안경 SPH</th><th>안경 CYL</th><th>CL 환산 SE</th></tr></thead><tbody>
+      <tr><td class="eye">우 OD</td><td id="testR_s">—</td><td id="testR_c">—</td><td id="testR_e">—</td></tr>
+      <tr><td class="eye">좌 OS</td><td id="testL_s">—</td><td id="testL_c">—</td><td id="testL_e">—</td></tr>
+      <tr><td colspan="4" style="font-size:.72rem;color:#56718e;text-align:left" id="testSavedInfo">저장 전</td></tr>
+    </tbody></table>
+    <div style="border-top:1px solid #d9e5f1;padding-top:8px;margin-top:8px">
+      <p id="testLiveInfo" style="font-size:.74rem;color:#56718e;margin:0 0 4px">현재 측정 · 잠정값</p>
+      <table class="rxtable" style="table-layout:fixed"><thead><tr><th>안경 SPH</th><th>안경 CYL</th><th>CL 환산 SE</th></tr></thead><tbody><tr><td id="testNow_s">—</td><td id="testNow_c">—</td><td id="testNow_e">—</td></tr></tbody></table>
+    </div>
+    <p class="hint" style="color:#56718e">안경 SPH/CYL 및 CL 환산 SE는 반올림 전 값을 소수 둘째 자리까지 표시합니다. 저장값의 0.25D 반올림 결과도 아래 상태에 표시됩니다. 측정 범위 밖이면 CL 환산값을 표시하지 않습니다.</p>
+  </section>
 </div>
 
 <!-- 타깃 -->
@@ -433,25 +437,25 @@
       <h3>준비</h3>
       <ol>
         <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
-        <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
+        <li>휴대폰 카메라와 책 표면을 <b>300mm</b> 간격으로 고정합니다.</li>
         <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘기준 잡기’를 누릅니다.</li>
-        <li>기준이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
+        <li>기준이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 150mm</b> 위치에 수평으로 둡니다.</li>
       </ol>
       <h3>측정</h3>
       <ol>
         <li>우안/좌안을 선택합니다.</li>
         <li>점선 원 안에 렌즈 중앙이 오도록 맞춥니다.</li>
-        <li>초록 안내가 뜨도록 그대로 유지하면 안정된 측정 5회 후 <b>자동 저장</b>됩니다.</li>
+        <li>초록 안내가 뜨도록 그대로 유지하면 일관된 유효 측정 5개 이상 확보 후 <b>자동 저장</b>됩니다.</li>
         <li>반대쪽 눈으로 반복합니다.</li>
       </ol>
       <h3>정확도를 올리려면</h3>
       <ul>
-        <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 200mm이며
+        <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 300mm이며
             고정 높이 거치대로 ±5mm 안에 맞추는 것을 권장합니다.</li>
-        <li><b>안경테를 초록 수평선에 맞추세요</b> — AXIS는 이 선을 0°로 잡습니다. 테가 기울면 그만큼 축이 틀립니다.</li>
+        <li>축 각도는 사용하지 않습니다. 안경의 렌즈면과 책, 휴대폰은 최대한 평행하게 유지하세요.</li>
         <li>휴대폰을 책 표면과 <b>평행</b>하게. 많이 기울면 프레임을 자동으로 버립니다.</li>
         <li>렌즈 반사광을 피하고, 파란 원의 안쪽과 바깥쪽 모두에 작은 글자가 보여야 합니다.</li>
-        <li>안경을 <b>중간(50%)</b>에 두면 거리 오차의 영향이 최소가 됩니다.</li>
+        <li>안경을 <b>중간(50%, 15cm)</b>에 두면 거리 오차의 영향이 최소가 됩니다.</li>
       </ul>
       <h3>원리</h3>
       <p>무안경 기준 사진의 글자·모서리를 현재 영상에서 다시 찾아 <b>렌즈 밖의 카메라 움직임</b>과
@@ -460,7 +464,7 @@
       <b>F = (1 − 1/m)/e</b>, <b>e = ab/(a+b)</b> 로 각 경선의 도수를 계산합니다.
       책의 비주기적인 글자·문단 배열을 사용하므로 규칙적인 격자의 주기 오인식이 없습니다.</p>
       <p>여러 프레임을 모아 <b>중앙값 + MAD 이상치 제거</b>로 합칩니다. 흔들린 프레임 몇 장은 결과를 오염시키지 않습니다.</p>
-      <h3>한계</h3>
+      <h3>H4 표본 누적 및 정점거리 환산</h3><p>일시적 인식·초점 실패는 그 프레임만 제외하고 유효 표본을 유지합니다. 최대 60개 표본에서 구면과 난시 크기의 일치도를 검사합니다. 30초 이상 유효 표본이 없거나 안경 미감지 6회, 기준 위치 변경, 눈 변경 시 다시 시작합니다. 이상치 제거 후 각 유효 표본의 두 주경선 굴절력을 정점거리 12mm로 각각 환산합니다. 환산한 주경선 차이로 난시를 판정하고, 통과한 경우에만 두 주경선의 평균(등가구면)을 구합니다. 남은 믿을 만한 표본의 환산 난시가 0.65D 이상이면 안경원으로 안내합니다. 중간 반올림 없이 최종 예상 도수만 0.25D 단위로 반올림합니다.</p><h3>H4 원근 보정 (선택 가능)</h3><p>렌즈 밖의 특징점으로만 Homography를 추정합니다. 별도 검증 특징점에서 기존 Affine보다 오차가 충분히 줄고, 특징점이 화면에 넓게 분포할 때만 사용합니다. 그 외에는 원본 Affine으로 유지합니다. 렌즈의 자체 기울기와 실제 거리 오차를 해결하지는 않습니다. 두 주경선의 차이와 평균 굴절력만 사용하며 축 각도는 표시하지 않습니다.</p><h3>한계</h3>
       <p>박막 렌즈 근사를 씁니다. 렌즈 두께·굴절률(1.50~1.74)·비구면 설계에 따라 계통 오차가 남고,
       누진·프리즘 렌즈는 측정할 수 없습니다. 실제 검증 연구에서도 굴절률별로 식을 따로 맞춰야 했고,
       자동렌즈미터 대비 구면 약 0.25D, 원주 약 0.3D 수준의 차이가 보고되었습니다.
@@ -498,11 +502,13 @@ var S={
 };
 var MIN_LENS_POWER=.30;  // 이보다 작은 변화는 무안경/촬영 잡음으로 취급
 var REF_SAMPLE_TARGET=5; // 빠른 기준 보정에 필요한 최소 표본
-var AUTO_SAVE_SAMPLES=5; // 기울기와 측정값이 연속으로 안정되어야 하는 횟수
+var AUTO_SAVE_SAMPLES=5; // 일관된 유효 표본의 최소 개수
+var POOL_MAX=60, MAX_GAP_MS=30000;
+var FIT_MODE='affine';
 var AUTO_SAVE_MAX_SKEW=.35;
 var AUTO_SAVE_MAX_SPREAD=.45;
-var AUTO_SAVE_MAX_STEP=.45;
-var AUTO_SAVE_SWITCH_DELAY=3000; // 반대쪽 렌즈로 옮길 시간
+var AUTO_SAVE_MAX_STEP=.45; // legacy, not used for consecutive reset
+var AUTO_SAVE_SWITCH_DELAY=7000; // 반대쪽 렌즈로 옮길 시간
 
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on");},2200);}
@@ -514,7 +520,7 @@ function cancelAutoSave(){
 
 function resetAutoSequence(){
   cancelAutoSave();
-  S.autoSamples=[];
+  S.autoSamples=[]; S.lastGoodAt=0; S.lastFrameAccepted=false; S.noLens=0; S.movedCount=0;
 }
 
 function vecStep(a,b){
@@ -522,23 +528,37 @@ function vecStep(a,b){
 }
 
 /* 최근 표본부터 거꾸로 확인해 기울기와 값이 연속으로 안정된 횟수를 센다. */
-function autoSaveState(){
-  var count=S.autoSamples.length;
-  var recent=count>=AUTO_SAVE_SAMPLES?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):[];
-  var agg=recent.length?robustVec(recent):null;
-  return {count:count,agg:agg,
-    ready:count>=AUTO_SAVE_SAMPLES&&agg&&agg.spread<AUTO_SAVE_MAX_SPREAD&&
-      recent.every(function(v){return isFinite(v._skew)&&v._skew<=AUTO_SAVE_MAX_SKEW;})};
+function cylSize(v){return 2*Math.hypot(v.J0,v.J45);}
+function consensus(pool){
+ var p=pool.filter(function(v){return Number.isFinite(v.M)&&Number.isFinite(cylSize(v))&&Number.isFinite(v._skew)&&v._skew<=.55;});
+ if(!p.length)return {count:0,kept:[],discarded:0,ready:false,spread:0};
+ // Use robust medians; don't discard a previously accepted measurement on an isolated failure.
+ var mm=median(p.map(function(v){return v.M;})),mc=median(p.map(cylSize));
+ var mdM=median(p.map(function(v){return Math.abs(v.M-mm);}));
+ var mdC=median(p.map(function(v){return Math.abs(cylSize(v)-mc);}));
+ var limM=Math.min(1.0,Math.max(.45,3*mdM)),limC=Math.min(.85,Math.max(.4,3*mdC));
+ var kept=p.filter(function(v){return Math.abs(v.M-mm)<=limM&&Math.abs(cylSize(v)-mc)<=limC;});
+ if(!kept.length)return {count:0,kept:[],discarded:p.length,ready:false,spread:0};
+ var m=median(kept.map(function(v){return v.M;})),c=median(kept.map(cylSize));
+ var ds=kept.map(function(v){return Math.abs(v.M-m)+.5*Math.abs(cylSize(v)-c);});
+ var spread=median(ds),lastKept=kept.indexOf(p[p.length-1])>=0;
+ // Diagnostic pool includes the original analyzer's valid frames; automatic
+ // screening still requires >=5 low-skew samples and a robust, coherent majority.
+ var good=kept.filter(function(v){return v._skew<=AUTO_SAVE_MAX_SKEW;});
+ var gm=good.length?median(good.map(function(v){return v.M;})):NaN,gc=good.length?median(good.map(cylSize)):NaN;
+ var gspread=good.length?median(good.map(function(v){return Math.abs(v.M-gm)+.5*Math.abs(cylSize(v)-gc);})):Infinity;
+ var ready=good.length>=AUTO_SAVE_SAMPLES&&kept.length/p.length>=.65&&gspread<.35&&lastKept&&p[p.length-1]._skew<=AUTO_SAVE_MAX_SKEW;
+ return {count:kept.length,kept:kept,saveSet:good,discarded:p.length-kept.length,ready:ready,spread:spread,mean:m,cyl:c,lastKept:lastKept,goodCount:good.length};
 }
-
+function autoSaveState(){var a=consensus(S.autoSamples);a.ready=a.ready&&S.lastFrameAccepted===true&&Date.now()-(S.lastGoodAt||0)<=MAX_GAP_MS;return a;}
 function addAutoSample(vec,skew){
-  if(!isFinite(skew)||skew>AUTO_SAVE_MAX_SKEW){resetAutoSequence();return;}
-  var prev=S.autoSamples.length?S.autoSamples[S.autoSamples.length-1]:null;
-  if(prev&&vecStep(prev,vec)>AUTO_SAVE_MAX_STEP) S.autoSamples=[];
-  vec._skew=skew;
-  S.autoSamples.push(vec);
-  if(S.autoSamples.length>AUTO_SAVE_SAMPLES) S.autoSamples.shift();
+  if(!Number.isFinite(skew)||skew>.55||!Number.isFinite(vec.M)||!Number.isFinite(cylSize(vec)))return false;
+  if(S.lastGoodAt&&Date.now()-S.lastGoodAt>MAX_GAP_MS){resetAutoSequence();S.samples=[];}
+  vec._skew=skew;S.autoSamples.push(vec);if(S.autoSamples.length>POOL_MAX)S.autoSamples.shift();
+  S.samples=S.autoSamples.slice();S.lastGoodAt=Date.now();S.lastFrameAccepted=true;
+  return true;
 }
+function pauseSample(clear){cancelAutoSave();S.lastFrameAccepted=false;if(clear||(S.lastGoodAt&&Date.now()-S.lastGoodAt>MAX_GAP_MS)){resetAutoSequence();S.samples=[];}}
 
 /* ---------- 광학 ---------- */
 /* 자동 거리 보정값: 기준 촬영 당시의 실제 카메라↔타깃 거리(mm) */
@@ -547,25 +567,21 @@ var CAL=(function(){
        return (v&&v.D)?v:{D:null}; }catch(e){ return {D:null}; }
 })();
 var AUTO=false;
-var lastD=200;
+var lastD=300;
 var TARGET_ONLY=new URLSearchParams(location.search).get("target")==="1";
 
 function totalDistance(){
-  return 200;
+  return 300;
 }
 function geom(){
-  return {a:100,b:100,e:50,eM:.05};
+  return {a:150,b:150,e:75,eM:.075};
 }
 function syncGeom(){}
 
 function normAxis(d){var v=d%180; if(v<0)v+=180; return v;}
 function rxToVec(s,c,ax){var a=ax*Math.PI/180;
   return {M:s+c/2, J0:(-c/2)*Math.cos(2*a), J45:(-c/2)*Math.sin(2*a)};}
-function vecToRx(v){
-  var mag=Math.hypot(v.J0,v.J45), c=-2*mag;
-  var ax=normAxis(.5*Math.atan2(v.J45,v.J0)*180/Math.PI);
-  return {sph:v.M-c/2, cyl:c, axis:ax};
-}
+function vecToRx(v){var mag=Math.hypot(v.J0,v.J45);return {sph:v.M+mag,cyl:-2*mag};}
 function q25(x){return Math.round(x*4)/4;}
 function fmtP(x){if(!isFinite(x))return "—";var v=Math.abs(x)<.005?0:x;
   return (v>=0?"+":"")+v.toFixed(2);}
@@ -768,8 +784,7 @@ function principal(A){
   var tr=c00+c11;
   var disc=Math.sqrt(Math.max(0,(c00-c11)*(c00-c11)+4*c01*c01));
   var l1=Math.max(1e-9,(tr+disc)/2), l2=Math.max(1e-9,(tr-disc)/2);
-  var ang=.5*Math.atan2(2*c01,c00-c11);
-  return {m1:Math.sqrt(l1), m2:Math.sqrt(l2), angle:ang};
+  return {m1:Math.sqrt(l1),m2:Math.sqrt(l2),cos2:disc>1e-12?(c00-c11)/disc:0,sin2:disc>1e-12?2*c01/disc:0};
 }
 
 /* 배율 행렬을 실제 도수 벡터로 변환한다.
@@ -784,13 +799,9 @@ function matrixToMeasurement(A){
   var F1=(1-1/pr.m1)/g.eM;
   var F2=(1-1/pr.m2)/g.eM;
 
-  /* AXIS 기준 = 화면(이미지)의 수평. 안경테를 초록선에 맞춘다. */
-  var axisDeg=normAxis(pr.angle*180/Math.PI);
-  var sph=Math.max(F1,F2), cyl=Math.min(F1,F2)-sph;
-  if(F1<F2) axisDeg=normAxis(axisDeg+90);
-
-  return {ok:true,vec:rxToVec(sph,cyl,axisDeg),
-          signal:Math.max(Math.abs(F1),Math.abs(F2))};
+  /* 방향성 성분은 안정화용으로만 사용. 축 각도를 산출하지 않는다. */
+  var half=(F1-F2)/2;
+  return {ok:true,vec:{M:(F1+F2)/2,J0:half*pr.cos2,J45:half*pr.sin2},signal:Math.max(Math.abs(F1),Math.abs(F2))};
 }
 
 /* ---------- 한 프레임 분석 ---------- */
@@ -1050,6 +1061,65 @@ function fitAffineRobust(ps){
   fit.n=best.length;fit.rms=Math.sqrt(sum/best.length);return fit;
 }
 
+
+/* H1: normalized projective fit; only outside correspondences are used. */
+function solveN(A,b){
+ var n=b.length,m=A.map(function(r,i){return r.slice().concat(b[i]);});
+ for(var c=0;c<n;c++){var p=c;for(var i=c+1;i<n;i++)if(Math.abs(m[i][c])>Math.abs(m[p][c]))p=i;
+ if(Math.abs(m[p][c])<1e-10)return null;var tmp=m[p];m[p]=m[c];m[c]=tmp;var d=m[c][c];for(var j=c;j<=n;j++)m[c][j]/=d;
+ for(i=0;i<n;i++)if(i!==c){var f=m[i][c];for(j=c;j<=n;j++)m[i][j]-=f*m[c][j];}}
+ var out=m.map(function(r){return r[n];});return out.every(Number.isFinite)?out:null;
+}
+function projectH(h,x,y){var z=h[6]*x+h[7]*y+h[8];if(!Number.isFinite(z)||Math.abs(z)<1e-8)return null;return {x:(h[0]*x+h[1]*y+h[2])/z,y:(h[3]*x+h[4]*y+h[5])/z};}
+function inverseH(h){var a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],j=h[7],k=h[8];var v=[e*k-f*j,c*j-b*k,b*f-c*e,f*g-d*k,a*k-c*g,c*d-a*f,d*j-e*g,b*g-a*j,a*e-b*d];var det=a*v[0]+b*v[3]+c*v[6];return Math.abs(det)>1e-9?v.map(function(x){return x/det;}):null;}
+function fitH(ps,W,H){
+ if(ps.length<4)return null;var z=Math.max(W,H),cx=W/2,cy=H/2,M=[],b=[];
+ for(var i=0;i<8;i++){M.push(new Array(8).fill(0));b.push(0);}
+ function add(row,v){for(var i=0;i<8;i++){b[i]+=row[i]*v;for(var j=0;j<8;j++)M[i][j]+=row[i]*row[j];}}
+ ps.forEach(function(p){var x=(p.x-cx)/z,y=(p.y-cy)/z,u=(p.u-cx)/z,v=(p.v-cy)/z;add([x,y,1,0,0,0,-u*x,-u*y],u);add([0,0,0,x,y,1,-v*x,-v*y],v);});
+ var h=solveN(M,b);if(!h)return null;h.push(1);var inv=inverseH(h);return inv?{h:h,inv:inv,z:z,cx:cx,cy:cy}:null;
+}
+function hPoint(f,x,y,reverse){var p=projectH(reverse?f.inv:f.h,(x-f.cx)/f.z,(y-f.cy)/f.z);return p?{x:p.x*f.z+f.cx,y:p.y*f.z+f.cy}:null;}
+function hErr(f,p){var q=hPoint(f,p.x,p.y,false);return q?Math.hypot(q.x-p.u,q.y-p.v):Infinity;}
+function coverageH(ps,W,H){
+ if(ps.length<14)return false;var q=[0,0,0,0],minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ ps.forEach(function(p){q[(p.x>=W/2?1:0)+(p.y>=H/2?2:0)]++;minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);});
+ return q.every(function(n){return n>=2;})&&maxX-minX>W*.55&&maxY-minY>H*.55;
+}
+function safeH(f,W,H){
+ if(!f)return false;var h=f.h,span=Math.abs(h[6])*W/f.z/2+Math.abs(h[7])*H/f.z/2;
+ if(span>.18)return false; // strong perspective is not safe for the fixed optical geometry
+ for(var y of [H*.2,H*.5,H*.8])for(var x of [W*.2,W*.5,W*.8]){
+ var p=hPoint(f,x,y,false),a=hPoint(f,x+1,y,false),b=hPoint(f,x,y+1,false);if(!p||!a||!b)return false;
+ var det=(a.x-p.x)*(b.y-p.y)-(a.y-p.y)*(b.x-p.x);if(det<.55||det>1.65)return false;}
+ return true;
+}
+function ransacH(ps,W,H){
+ if(ps.length<16)return null;var best=[],bestError=Infinity;
+ for(var it=0;it<300;it++){var ids=[],guard=0;while(ids.length<4&&guard++<40){var i=Math.floor(Math.random()*ps.length);if(ids.indexOf(i)<0)ids.push(i);}if(ids.length<4)continue;
+ var f=fitH(ids.map(function(i){return ps[i];}),W,H);if(!safeH(f,W,H))continue;
+ var ins=ps.filter(function(p){return hErr(f,p)<2.5;}),error=ins.reduce(function(a,p){return a+hErr(f,p);},0);
+ if(ins.length>best.length||(ins.length===best.length&&error<bestError)){best=ins;bestError=error;}}
+ if(!coverageH(best,W,H))return null;var f=fitH(best,W,H);if(!safeH(f,W,H))return null;
+ best=ps.filter(function(p){return hErr(f,p)<2.5;});return coverageH(best,W,H)?{f:f,ins:best}:null;
+}
+function selectH(ps,C,W,H){
+ if(ps.length<24)return null;
+ var train=[],hold=[];ps.forEach(function(p,i){((i%4===1)?hold:train).push(p);});
+ if(hold.length<6||!coverageH(train,W,H))return null;
+ var fit=ransacH(train,W,H);if(!fit)return null;
+ // Use identical held-out points, clipped errors and common-inlier median.
+ var ae=hold.map(function(p){return affineErr(C,p);}),he=hold.map(function(p){return hErr(fit.f,p);});
+ var ma=ae.reduce(function(a,e){return a+Math.min(5,e);},0)/ae.length,mh=he.reduce(function(a,e){return a+Math.min(5,e);},0)/he.length;
+ var common=hold.filter(function(p,i){return ae[i]<5&&he[i]<5;});
+ if(common.length<5||he.filter(function(e){return e<2.5;}).length<Math.max(5,Math.ceil(hold.length*.65))||ma-mh<.18||mh>ma*.78)return null;
+ var all=ps.filter(function(p){return hErr(fit.f,p)<2.5;});if(!coverageH(all,W,H))return null;
+ var f=fitH(all,W,H);if(!safeH(f,W,H))return null;
+ var finalErr=hold.reduce(function(a,p){return a+Math.min(5,hErr(f,p));},0)/hold.length;if(finalErr>ma*.85)return null;
+ f.n=all.length;f.validation=mh;f.affineValidation=ma;return f;
+}
+function rectifyPairs(ps,f){var a=[];ps.forEach(function(p){var q=hPoint(f,p.u,p.v,true);if(q)a.push({x:p.x,y:p.y,u:q.x,v:q.y,id:p.id,corr:p.corr});});return a;}
+
 /* 같은 이름으로 기존 FFT 분석기를 대체한다. */
 analyzeFrame=function(imgData,W,H){
   if(!S.reference||S.reference.W!==W||S.reference.H!==H)
@@ -1069,7 +1139,9 @@ analyzeFrame=function(imgData,W,H){
   }
   S.motion=C;
   var inPairs=trackDots(ref,cur,W,H,S.reference.inPts,true,C);
-  var inside=fitAffineRobust(inPairs);
+  var Hbg=FIT_MODE==='auto'?selectH(outPairs,C,W,H):null;
+  var inside=fitAffineRobust(Hbg?rectifyPairs(inPairs,Hbg):inPairs);
+  if(Hbg&&(!inside||inside.n<8)){Hbg=null;inside=fitAffineRobust(inPairs);}
   var matchedIds={};inPairs.forEach(function(p){matchedIds[p.id]=1;});
   var matchedIn=Object.keys(matchedIds).length;
   if(!inside||inside.n<8){
@@ -1080,7 +1152,7 @@ analyzeFrame=function(imgData,W,H){
       "개 재인식 — 렌즈 중앙을 맞춰 주세요"};
   }
   var invC=inv2(C.A);if(!invC)return {ok:false,why:"illCond"};
-  var L=mul2(invC,inside.A);
+  var L=Hbg?inside.A:mul2(invC,inside.A);
   var c1=Math.hypot(C.A[0],C.A[2]),c2=Math.hypot(C.A[1],C.A[3]);
   var dot=Math.abs((C.A[0]*C.A[1]+C.A[2]*C.A[3])/(c1*c2));
   var scale=Math.sqrt(Math.abs(C.A[0]*C.A[3]-C.A[1]*C.A[2]));
@@ -1093,7 +1165,7 @@ analyzeFrame=function(imgData,W,H){
       my=C.A[2]*ccx+C.A[3]*ccy+C.t[1]-ccy;
   return {ok:true,A:L,score:Math.min(C.n,inside.n),skew:skew,
           outPitchPx:scale,outScale:scale,outCount:C.n,inCount:inside.n,
-          motionPx:Math.hypot(mx,my)};
+          motionPx:Math.hypot(mx,my),method:Hbg?'Homography':'Affine',validation:Hbg?Hbg.validation:null};
 };
 
 /* ---------- 강건 집계 (중앙값 + MAD) ---------- */
@@ -1139,9 +1211,10 @@ function setReferenceUI(){
 }
 
 function startReference(){
+  cancelVoiceCountdown();
   if(!S.stream){toast("먼저 카메라를 켜 주세요.");return;}
   resetAutoSequence();
-  S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=true; S.samples=[]; S.bad=0;
+  S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=true; S.samples=[]; S.bad=0; S.results={R:null,L:null};renderResults();renderEyeTabs();
   renderLive(false); setReferenceUI();
   setBanner("안경을 치우고 그대로 유지해 주세요","warn");
 }
@@ -1167,7 +1240,7 @@ function finishReference(){
                sharpOut:edgeSharpness(avg,W,H,false),
                invA:[1,0,0,1],outPitchPx:1};
   S.motion=null;
-  lastD=200;
+  lastD=300;
   S.samples=[]; S.noLens=0; setReferenceUI(); renderLive(false);
   setBanner("기준 완료 — 안경렌즈를 원 안에 넣으세요","ok");
   toast("무안경 책 배경 기준이 저장되었습니다.");
@@ -1237,6 +1310,7 @@ async function startCam(){
   }
 }
 function stopCam(){
+  cancelVoiceCountdown();
   resetAutoSequence();
   clearInterval(S.timer); S.timer=null;
   if(S.stream){S.stream.getTracks().forEach(function(t){t.stop();}); S.stream=null;}
@@ -1262,172 +1336,182 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
 
 function tick(){
-  var v=$("vid"); if(!v.videoWidth) return;
-  var W=384, H=Math.round(W*v.videoHeight/v.videoWidth);
-  var cv=$("work"); cv.width=W; cv.height=H;
-  var ctx=cv.getContext("2d",{willReadFrequently:true});
-  ctx.drawImage(v,0,0,W,H);
-  var d=ctx.getImageData(0,0,W,H).data;
-
-  /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
+  var v=$("vid");if(!v.videoWidth)return;
+  var W=384,H=Math.round(W*v.videoHeight/v.videoWidth),cv=$("work");cv.width=W;cv.height=H;
+  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.drawImage(v,0,0,W,H);var d=ctx.getImageData(0,0,W,H).data;
   if(S.refMode){
-    resetAutoSequence();
-    var gray=rgbaToGray(d,W,H);
+    resetAutoSequence();var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
-    if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");
-      return;
-    }
-    S.refSamples.push({gray:gray,W:W,H:H});
-    setReferenceUI();renderLive(false);
+    if(inTest.length<14||outTest.length<18){setBanner("작은 글자를 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");return;}
+    S.refSamples.push({gray:gray,W:W,H:H});setReferenceUI();renderLive(false);
     setBanner("무안경 기준 측정 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
-    if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
-    return;
+    if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();return;
   }
-
+  if(!S.reference){pauseSample(true);renderLive(false);return;}
+  if(S.results.R&&S.results.L)return;
   var r=analyzeFrame(d,W,H);
-  if(r.ok){
-    S.bad=0; S.last=r;
-    if(AUTO) syncGeom();
-
-    if(!S.reference){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("안경을 치우고 ‘기준 잡기’를 먼저 눌러 주세요","warn");
-      return;
-    }
-
-    /* 기준 이후 줌/거리가 바뀌면 카메라 왜곡 보정도 더 이상 유효하지 않다. */
-    var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
-    if(pitchShift>.20){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("촬영 위치가 바뀌었습니다 — 무안경 기준을 다시 잡으세요","bad");
-      return;
-    }
-
-    /* 랜덤 점 분석기에서 렌즈 밖 카메라 움직임은 이미 제거되었다. */
-    var measured=matrixToMeasurement(r.A);
-    if(!measured.ok){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner(WHY[measured.why]||"측정 범위를 벗어났습니다","bad");
-      return;
-    }
-
-    /* 기준과 차이가 거의 없으면 안경이 없는 것으로 판정한다. */
-    if(measured.signal<MIN_LENS_POWER){
-      S.noLens=(S.noLens||0)+1; resetAutoSequence(); S.samples=[];
-      renderLive(false);
-      setBanner("안경이 감지되지 않습니다 — 렌즈를 원 안에 넣으세요","warn");
-      return;
-    }
-
-    S.noLens=0;
-    if(Date.now()<S.autoSaveCooldownUntil){
-      resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
-      return;
-    }
-    measured.vec._skew=r.skew;
-    S.samples.push(measured.vec);
-    if(S.samples.length>60) S.samples.shift();
-    addAutoSample(measured.vec,r.skew);
-  }else{
-    resetAutoSequence();
-    /* 랜덤 점을 계속 못 잡으면 예전 표본이 남지 않도록 비운다. */
-    S.bad=(S.bad||0)+1;
+  $("methodInfo").textContent=r.ok?"배경 보정: "+r.method+(r.method==="Homography"?" · 검증 오차 "+r.validation.toFixed(2)+"px":" · 원본 유지"):"배경 보정: 정렬 확인 중";
+  function skip(msg,hard){pauseSample(hard);renderLive(false);$("scanDiag").textContent+=" · "+msg;setBanner(msg+" · 유효 "+autoSaveState().count+"개 유지",hard?"bad":"warn");}
+  if(!r.ok){
+    S.noLens=0;S.bad=(S.bad||0)+1;
     if((r.why==="noDotsIn"||r.why==="noDotsOut")&&S.bad>=2)requestAutoFocus(true);
-    if(S.bad>30 && S.samples.length){ S.samples=[]; }
-    setBanner(r.message||WHY[r.why]||"정렬 중…", "bad");
+    if(r.why==="moved"){S.movedCount=(S.movedCount||0)+1;if(S.movedCount>=3){S.motion=null;skip("촬영 위치 변경 · 원래 위치로 돌아오거나 기준 다시 잡기",true);}else{skip("순간 위치 변화 · 프레임 제외",false);}return;} S.movedCount=0;
+    skip(r.message||WHY[r.why]||"정렬 중",false);return;
   }
-  renderLive(r.ok);
+  S.bad=0;S.last=r;
+  var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
+  if(pitchShift>.20){S.movedCount=(S.movedCount||0)+1;if(S.movedCount>=3){S.motion=null;skip("촬영 위치 변경 · 원래 위치로 돌아오거나 기준 다시 잡기",true);}else{skip("순간 위치 변화 · 프레임 제외",false);}return;}
+  S.movedCount=0;
+  var measured=matrixToMeasurement(r.A);
+  if(!measured.ok){S.noLens=0;skip("배율 불안정 · 이 프레임 제외",false);return;}
+  if(measured.signal<MIN_LENS_POWER){S.noLens=(S.noLens||0)+1;var gone=S.noLens>=6;skip(gone?"안경 미감지 지속 · 다시 측정":"안경 미감지 프레임 제외",gone);return;}
+  S.noLens=0;
+  if(Date.now()<S.autoSaveCooldownUntil){pauseSample(true);renderLive(false);setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");return;}
+  if(!addAutoSample(measured.vec,r.skew)){skip("기울기 불안정 · 이 프레임 제외",false);return;}
+  var a=autoSaveState();
+  if(!a.lastKept){skip("튀는 값 제외",false);return;}
+  renderLive(true);
+}
+
+
+/* Voice-only UI layer. No changes to optical engine or screening. */
+var VO={enabled:false,lastKey:"",lastAt:0,priorityUntil:0,utterance:null,countdown:null,pending:false,lastText:"",lastSpoken:false};
+function voiceSupported(){return "speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;}
+function voiceUI(){var ok=voiceSupported();$("voiceToggle").disabled=!ok;$("voiceStart").disabled=!ok;$("voiceRepeat").disabled=!ok;$("voiceToggle").textContent=VO.enabled?"음성 끄기":"음성 켜기";$("voiceToggle").setAttribute("aria-pressed",String(VO.enabled));$("voiceStart").textContent=VO.pending?"준비 취소":"음성 안내로 측정 시작";if(!ok)$("voiceState").textContent="이 브라우저는 음성 합성을 지원하지 않습니다. 기존 화면 안내를 사용하세요.";}
+function voiceSay(key,msg,urgent){
+  if(!VO.enabled||!voiceSupported())return false;
+  var now=Date.now();
+  if(!urgent&&(VO.pending||now<VO.priorityUntil||(key===VO.lastKey&&now-VO.lastAt<9000)||now-VO.lastAt<4500||window.speechSynthesis.speaking))return false;
+  if(urgent){window.speechSynthesis.cancel();VO.priorityUntil=now+3500;}
+  VO.lastKey=key;VO.lastAt=now;VO.lastText=msg;VO.lastSpoken=false;
+  var u=new SpeechSynthesisUtterance(msg);u.lang="ko-KR";u.rate=.94;u.pitch=1;u.volume=1;
+  try{var voices=window.speechSynthesis.getVoices(),kr=voices.find(function(v){return v.lang.toLowerCase()==="ko-kr";});if(kr)u.voice=kr;}catch(e){}
+  VO.utterance=u;
+  u.onstart=function(){if(VO.utterance===u){VO.lastSpoken=true;$("voiceState").textContent=msg;}};
+  u.onend=function(){if(VO.utterance===u)VO.utterance=null;};
+  u.onerror=function(e){if(VO.utterance===u){VO.utterance=null;if(e.error!=="canceled"&&e.error!=="interrupted")$("voiceState").textContent="음성 재생 실패. 사파리에서 음성 켜기 버튼을 다시 눌러 주세요. 화면 안내는 계속 사용할 수 있습니다.";}};
+  try{window.speechSynthesis.speak(u);return true;}catch(e){$("voiceState").textContent="음성 재생 실패. 화면 안내를 이용하세요.";return false;}
+}
+function cancelVoiceCountdown(){if(VO.countdown!==null)clearTimeout(VO.countdown);VO.countdown=null;VO.pending=false;voiceUI();}
+function voiceDisable(){cancelVoiceCountdown();VO.enabled=false;if(voiceSupported())window.speechSynthesis.cancel();VO.utterance=null;voiceUI();$("voiceState").textContent="음성 안내 꺼짐. 화면 안내는 계속 사용할 수 있습니다.";}
+function voiceCurrent(){
+ if(VO.pending)return "안경을 벗고 책과 휴대폰을 고정하세요. 잠시 후 기준 촬영을 시작합니다.";
+ if(S.results.R&&S.results.L)return "양쪽 안경 렌즈의 측정이 끝났습니다. 안경을 다시 착용하고 결과를 확인하세요.";
+ if(S.refMode)return "안경을 치운 상태로 휴대폰과 책을 움직이지 마세요. 기준 촬영 중입니다.";
+ if(!S.stream)return "카메라를 먼저 켜 주세요.";
+ if(!S.reference)return "안경을 치우고 기준 잡기 버튼을 누르세요. 또는 음성 안내로 측정 시작 버튼을 눌러 주세요.";
+ return (S.eye==="R"?"오른쪽":"왼쪽")+" 안경 렌즈를 휴대폰과 책의 중간에 맞추고 움직이지 마세요.";
+}
+function voiceToggle(){if(VO.enabled){voiceDisable();return;}VO.enabled=true;voiceUI();voiceSay("enabled","음성 안내를 시작합니다. "+voiceCurrent(),true);}
+function voiceStart(){
+ if(VO.pending){cancelVoiceCountdown();voiceSay("cancel","준비를 취소했습니다.",true);return;}
+ if(!voiceSupported())return;
+ VO.enabled=true;voiceUI();
+ if(!S.stream){voiceSay("camera","카메라 접근을 허용한 뒤 다시 음성 안내로 측정 시작 버튼을 눌러 주세요.",true);startCam();return;}
+ // Clear old results before starting a new guided scan; do not scan during preparation.
+ resetAutoSequence();S.samples=[];S.reference=null;S.refMode=false;S.refSamples=[];S.motion=null;S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");setReferenceUI();renderResults();renderEyeTabs();
+ VO.pending=true;voiceUI();
+ voiceSay("prepare","책과 휴대폰을 삼십 센티미터 간격으로 고정하세요. 안경을 벗고 화면에서 치워 주세요. 십 초 뒤 기준 촬영을 시작합니다.",true);
+ VO.countdown=setTimeout(function(){VO.countdown=null;VO.pending=false;voiceUI();if(!VO.enabled||!S.stream)return;startReference();},10000);
+}
+function voiceFromBanner(msg,cls){
+ if(!VO.enabled||VO.pending)return;
+ if(msg.indexOf("기준 완료")===0){voiceSay("refDone","기준 촬영이 끝났습니다. 오른쪽 안경 렌즈를 휴대폰과 책 사이, 십오 센티미터 위치에 넣어 주세요.",true);return;}
+ if(msg.indexOf("안경을 치우고 그대로")===0){voiceSay("refStart","기준 촬영을 시작합니다. 안경을 치우고 휴대폰과 책을 그대로 유지하세요.",true);return;}
+ if(msg.indexOf("촬영 위치 변경")===0){voiceSay("moved","촬영 위치가 바뀌었습니다. 휴대폰을 원래 위치로 돌아가게 맞춰 주세요. 필요하면 기준을 다시 잡아 주세요.",false);return;}
+ if(msg.indexOf("작은 글자")===0||msg.indexOf("글자·모서리")===0){voiceSay("text","책의 작은 글자가 화면에 충분히 보이도록 맞춰 주세요.",false);return;}
+ if(S.refMode||!S.reference||S.results.R&&S.results.L||Date.now()<S.autoSaveCooldownUntil)return;
+ if(msg.indexOf("안경 미감지")===0){voiceSay("lens","안경 렌즈가 감지되지 않습니다. "+(S.eye==="R"?"오른쪽":"왼쪽")+" 렌즈를 화면 중앙에 맞춰 주세요.",false);return;}
+ if(msg.indexOf("기울기")===0||msg.indexOf("기울었습니다")===0){voiceSay("tilt","안경 렌즈와 책이 평행하도록 맞추고 잠시 고정해 주세요.",false);return;}
+ if(msg.indexOf("렌즈 안")===0||msg.indexOf("렌즈 밖")===0||msg.indexOf("기준 바깥")===0||msg.indexOf("배율 불안정")===0||msg.indexOf("정렬 중")===0){voiceSay("align","글자가 선명하게 보이도록 안경과 휴대폰을 잠시 고정해 주세요.",false);return;}
+ if(msg.indexOf("유효 ")===0&&msg.indexOf("계속 측정")>=0){voiceSay("hold","측정 중입니다. 그대로 유지해 주세요.",false);return;}
 }
 
 function setBanner(msg,cls){
   var b=$("banner"); b.textContent=msg; b.className="banner "+(cls||"");
+  voiceFromBanner(msg,cls);
+}
+
+/* Developer-only diagnostic values. Does not alter screening or sample selection. */
+function diagnosticRx(list){
+  if(!list||!list.length)return null;
+  var valid=list.filter(function(v){return [v.M,v.J0,v.J45].every(Number.isFinite);});
+  if(!valid.length)return null;
+  var sph=median(valid.map(function(v){return v.M+Math.hypot(v.J0,v.J45);}));
+  var cyl=-median(valid.map(function(v){return 2*Math.hypot(v.J0,v.J45);}));
+  var p=valid.map(vertexMeridians),se=p.every(function(q){return !!q;})?median(p.map(function(q){return (q.f1+q.f2)/2;})):null;
+  var clc=p.every(function(q){return !!q;})?median(p.map(function(q){return q.cyl;})):null;
+  return {sph:sph,cyl:cyl,se:se,clc:clc,n:valid.length};
+}
+function debugFmt(v){return Number.isFinite(v)?fmtP(v):"—";}
+function debugRow(prefix,d){
+  ["s","c","e"].forEach(function(k,i){$(prefix+"_"+k).textContent=d?debugFmt([d.sph,d.cyl,d.se][i]):"—";});
+}
+function renderDebugSaved(){
+  var notes=[];
+  ["R","L"].forEach(function(e){
+    var saved=S.results[e],d=saved&&saved.debug;debugRow("test"+e,d);
+    if(d)notes.push((e==="R"?"OD":"OS")+" "+d.n+"표본 · 환산 난시 "+(Number.isFinite(d.clc)?d.clc.toFixed(2)+"D":"—")+" · SE 0.25D 반올림 "+(Number.isFinite(d.se)?fmtP(q25(d.se)):"—")+" · "+saved.label);
+  });
+  $("testSavedInfo").textContent=notes.length?notes.join(" / "):"저장 전";
+}
+function renderDebugLive(a){
+  var d=diagnosticRx(a.kept);debugRow("testNow",d);
+  $("testLiveInfo").textContent="현재 "+(S.eye==="R"?"OD":"OS")+" · "+(d?d.n+"표본 · 잠정값"+(Number.isFinite(d.clc)?" · 환산 난시 "+d.clc.toFixed(2)+"D":""):"측정 전")+(d&&!S.lastFrameAccepted?" · 직전 유효 표본":"");
 }
 
 function renderLive(gotOne){
-  var n=S.samples.length;
-  $("mLeft").textContent="유효 스캔 "+n;
-  var agg=robustVec(S.samples);
-  if(!agg||n<2){
-    cancelAutoSave();
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
-    $("mFill").style.width="0%"; $("mRight").textContent="—";
-    $("saveBtn").disabled=true;
-    if(gotOne) setBanner("측정 중… 그대로 유지","warn");
-    return;
+  var a=autoSaveState(),n=a.count,screened=a.ready?screenCL(a.saveSet):null;
+  $("scanDiag").textContent="누적 "+S.autoSamples.length+" / 일치 "+n+" / 자동저장용 "+(a.goodCount||0)+" · "+(S.last&&S.last.method?S.last.method:"대기");
+  renderDebugLive(a);
+  $("mLeft").textContent="유효 "+n+"개"+(a.discarded?" · 이상치 "+a.discarded+"개":"");
+  $("mFill").style.width=Math.min(100,n/AUTO_SAVE_SAMPLES*100)+"%";
+  $("mRight").textContent=n?"산포 "+a.spread.toFixed(2)+"D":"—";
+  $("lStatus").textContent=screened?screened.label:n?"안정화 중":"—";
+  $("lPower").textContent=screened&&screened.ok?fmtP(screened.power):"—";
+  $("saveBtn").disabled=!a.ready;
+  if(!gotOne||!a.ready||!S.stream||!S.reference||S.refMode||Date.now()<S.autoSaveCooldownUntil){
+    cancelAutoSave();if(gotOne)setBanner(n>=5?"값 일치도 확인 중 · 기존 표본 유지":"유효 "+n+"/5 · 계속 측정","warn");return;
   }
-  var rx=vecToRx(agg.vec);
-  /* 여러 프레임 평균이 다시 0D 부근이면 숫자를 표시하지 않는다. */
-  if(S.reference && Math.max(Math.abs(rx.sph),Math.abs(rx.sph+rx.cyl))<MIN_LENS_POWER){
-    cancelAutoSave();
-    S.samples=[];
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
-    $("mFill").style.width="0%"; $("mRight").textContent="—";
-    $("saveBtn").disabled=true;
-    setBanner("안경이 감지되지 않습니다 — 렌즈를 원 안에 넣으세요","warn");
-    return;
+  setBanner("유효 "+n+"개 · 자동 저장 중","ok");
+  if(!S.autoSavePending){
+    S.autoSavePending=true;
+    S.autoSaveTimer=setTimeout(function(){S.autoSaveTimer=null;var check=autoSaveState();if(!S.autoSavePending||!S.stream||!S.reference||S.refMode||!check.ready){S.autoSavePending=false;renderLive(false);return;}S.autoSavePending=false;saveEye(true);},120);
   }
-  /* 산포가 크면 숫자를 보여주지 않는다. 흔들리는 값을 자신 있게 띄우는 게 가장 나쁘다. */
-  if(agg.spread>1.1){
-    cancelAutoSave();
-    $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
-    $("mFill").style.width="0%";
-    $("mRight").textContent="±"+agg.spread.toFixed(2)+"D 불안정";
-    $("saveBtn").disabled=true;
-    setBanner("값이 흔들립니다 — 거리·정렬을 다시 맞추세요","bad");
-    return;
-  }
-  $("lSph").textContent=fmtP(q25(rx.sph));
-  $("lCyl").textContent=fmtP(q25(rx.cyl));
-  $("lAxis").textContent=Math.abs(rx.cyl)>=.25?Math.round(rx.axis)+"°":"—";
-
-  /* 안정도 = 최근 표본 산포 */
-  var conf=Math.max(0,Math.min(1,1-agg.spread/1.1));
-  var pct=Math.round(conf*Math.min(1,n/18)*100);
-  $("mFill").style.width=pct+"%";
-  $("mRight").textContent="±"+agg.spread.toFixed(2)+"D";
-  $("saveBtn").disabled=!(n>=5&&agg.spread<.65);
-  var auto=autoSaveState();
-  var tiltMsg="";
-  if(S.last&&S.last.skew>.35) tiltMsg=" · 기울어짐(보정됨)";
-  if(S.last&&S.last.motionPx>3) tiltMsg+=" · 흔들림 "+Math.round(S.last.motionPx)+"px 보정";
-  var canAuto=gotOne===true&&S.stream&&S.reference&&!S.refMode&&
-    Date.now()>=S.autoSaveCooldownUntil;
-  if(auto.ready&&canAuto){
-    setBanner("안정 측정 5/5 — 자동 저장 중","ok");
-    if(!S.autoSavePending){
-      S.autoSavePending=true;
-      S.autoSaveTimer=setTimeout(function(){
-        S.autoSaveTimer=null;
-        var check=autoSaveState();
-        if(!S.autoSavePending||!S.stream||!S.reference||S.refMode||!check.ready){
-          S.autoSavePending=false; renderLive(false); return;
-        }
-        S.autoSavePending=false;
-        saveEye(true);
-      },420);
-    }
-  }else{
-    cancelAutoSave();
-    if(n>=5&&agg.spread<.45){
-      if(Date.now()<S.autoSaveCooldownUntil)
-        setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
-      else setBanner("안정됨 — 자동 저장 확인 중 "+auto.count+"/5"+tiltMsg,"ok");
-    }else if(gotOne){
-      setBanner("자동 저장 확인 중 "+auto.count+"/5 — 그대로 유지"+tiltMsg,"warn");
-    }
-  }
+}
+function vertexMeridians(v){
+  var M=v.M,half=Math.hypot(v.J0,v.J45),f1=M+half,f2=M-half;
+  var d1=1-.012*f1,d2=1-.012*f2;
+  if(![M,half,f1,f2,d1,d2].every(Number.isFinite)||Math.abs(f1)>12||Math.abs(f2)>12||d1<.6||d2<.6)return null;
+  var p1=f1/d1,p2=f2/d2;
+  return {f1:p1,f2:p2,cyl:Math.abs(p1-p2)};
+}
+function screenCL(list){
+  if(!list||list.length<5)return null;
+  // 1. Each accepted spectacle meridian is vertex-corrected independently.
+  var pairs=list.map(vertexMeridians);
+  if(pairs.some(function(p){return !p;}))return {ok:false,label:"안경원 방문",reason:"측정 범위"};
+  // 2. Screen cylinder at the contact lens plane, without intermediate rounding.
+  var cyls=pairs.map(function(p){return p.cyl;}),c=median(cyls);
+  if(c>=.75||cyls.some(function(x){return x>=.75;}))return {ok:false,label:"안경원 방문",reason:"환산 난시 0.75D 이상"};
+  if(c>=.65||cyls.some(function(x){return x>=.65;}))return {ok:false,label:"안경원 방문",reason:"환산 난시 경계"};
+  // 3. Only after passing the cylinder screen, calculate spherical equivalent.
+  var means=pairs.map(function(p){return (p.f1+p.f2)/2;});
+  if(Math.max.apply(null,means)-Math.min.apply(null,means)>.60)return {ok:false,label:"안경원 방문",reason:"환산 구면값 불일치"};
+  // 4. Round only the final estimate.
+  return {ok:true,label:"구면 후보",power:q25(median(means))};
 }
 
 /* ---------- 저장/결과 ---------- */
 function saveEye(automatic){
   automatic=automatic===true;
-  var source=automatic?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):S.samples;
-  var agg=robustVec(source); if(!agg) return;
+  if(!S.stream||!S.reference||!autoSaveState().ready)return;
+  var source=autoSaveState().saveSet,screened=screenCL(source); if(!screened)return;
+  var agg={n:source.length};
+  screened.debug=diagnosticRx(source);
   resetAutoSequence();
   var savedEye=S.eye;
-  S.results[S.eye]=vecToRx(agg.vec);
+  S.results[S.eye]=screened;
   renderResults(); renderEyeTabs();
   toast((S.eye==="R"?"우안":"좌안")+(automatic?" 자동 저장됨 (":" 저장됨 (")+agg.n+"표본)");
   if(automatic&&navigator.vibrate) navigator.vibrate(80);
@@ -1440,27 +1524,17 @@ function saveEye(automatic){
   }else if(automatic){
     setBanner("양안 자동 저장 완료","ok");
   }
+  if(S.results.R&&S.results.L){voiceSay("done","양쪽 안경 렌즈의 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인하세요.",true);}
+  else{voiceSay("saved"+savedEye,(savedEye==="R"?"오른쪽":"왼쪽")+" 렌즈 측정이 완료됐습니다. 이제 "+(savedEye==="R"?"왼쪽":"오른쪽")+" 렌즈를 같은 위치에 맞춰 주세요.",true);}
 }
-function renderResults(){
-  ["R","L"].forEach(function(e){
-    var rx=S.results[e];
-    var cells=[$("r"+e+"_s"),$("r"+e+"_c"),$("r"+e+"_a"),$("r"+e+"_e")];
-    if(!rx){cells.forEach(function(c){c.textContent="—";c.className="pending";});return;}
-    var ax=Math.abs(rx.cyl)>=.25;
-    cells[0].textContent=fmtP(q25(rx.sph));
-    cells[1].textContent=fmtP(q25(rx.cyl));
-    cells[2].textContent=ax?Math.round(rx.axis)+"°":"—";
-    cells[3].textContent=fmtP(q25(rx.sph+rx.cyl/2));
-    cells.forEach(function(c){c.className="";});
-  });
-}
+function renderResults(){["R","L"].forEach(function(e){var rx=S.results[e],a=$("r"+e+"_status"),b=$("r"+e+"_power");a.textContent=rx?rx.label:"—";b.textContent=rx&&rx.ok?fmtP(rx.power):"—";a.className=b.className=rx?"":"pending";});renderDebugSaved();}
 function renderEyeTabs(){
   $("doneR").textContent=S.results.R?"✓ 저장됨":"";
   $("doneL").textContent=S.results.L?"✓ 저장됨":"";
 }
 function setEye(e){
   resetAutoSequence();
-  S.eye=e; S.samples=[];
+  S.eye=e; S.samples=[]; if(S.results[e]){S.results[e]=null;renderResults();renderEyeTabs();}
   $("eyeR").classList.toggle("on",e==="R");
   $("eyeL").classList.toggle("on",e==="L");
   /* 가이드 원을 좌/우로 살짝 이동 */
@@ -1584,21 +1658,27 @@ function demo(){
     S.samples.push(v);
   }
   renderLive(true);
-  setBanner("데모 — 정답 -2.00 / -1.25 × 30°","ok");
+  setBanner("데모 — 난시 의심 예시 (실제 측정 아님)","ok");
   toast("데모 데이터입니다 (실제 측정 아님)");
 }
 
 /* ---------- 이벤트 ---------- */
-$("eyeR").addEventListener("click",function(){setEye("R");});
-$("eyeL").addEventListener("click",function(){setEye("L");});
+$("fitMode").addEventListener("change",function(){FIT_MODE=$("fitMode").value;cancelVoiceCountdown();resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setReferenceUI();renderResults();renderEyeTabs();renderLive(false);setBanner("측정 방식 변경 — 기준 다시 잡기","warn");});
+$("voiceStart").addEventListener("click",voiceStart);
+$("voiceToggle").addEventListener("click",voiceToggle);
+$("voiceRepeat").addEventListener("click",function(){VO.enabled=true;voiceUI();voiceSay("repeat",voiceCurrent(),true);});
+$("eyeR").addEventListener("click",function(){cancelVoiceCountdown();setEye("R");voiceSay("eyeR",voiceCurrent(),true);});
+$("eyeL").addEventListener("click",function(){cancelVoiceCountdown();setEye("L");voiceSay("eyeL",voiceCurrent(),true);});
 $("refBtn").addEventListener("click",startReference);
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
 $("resetBtn").addEventListener("click",function(){
+  cancelVoiceCountdown();
   resetAutoSequence();
   S.samples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
   renderResults();renderEyeTabs();renderLive();
   setBanner(S.reference?"저장 결과가 삭제되었습니다 — 다시 측정해 주세요":"초기화했습니다","warn");
   toast("스캔과 우·좌안 저장 결과를 모두 삭제했습니다.");
+  voiceSay("reset","측정 결과를 초기화했습니다. "+voiceCurrent(),true);
 });
 $("stage").addEventListener("click",function(){if(!S.stream)startCam();});
 if($("tgtBtn")) $("tgtBtn").addEventListener("click",shareTarget);
@@ -1615,7 +1695,7 @@ $("help").addEventListener("click",function(e){if(e.target===$("help"))$("help")
 window.addEventListener("resize",function(){
   if(!$("tgtView").classList.contains("hidden")) drawTarget();});
 
-syncGeom(); renderResults(); renderEyeTabs(); setReferenceUI(); renderLive();
+voiceUI(); syncGeom(); renderResults(); renderEyeTabs(); setReferenceUI(); renderLive();
 if(TARGET_ONLY){
   document.querySelector(".wrap").classList.add("hidden");
   openTarget();
