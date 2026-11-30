@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f18">
+<meta name="theme-color" content="#005eb8">
+<meta name="color-scheme" content="light">
 <title>ACUVUE Scanner | 255 Voice</title>
 <style>
   :root{
@@ -439,6 +440,21 @@
   .rxtable td{font-size:1.05rem;color:#005eb8}
   .wrap>.rx-accordion{background:#e8f1fa;border:1px solid #dce7f2}
   @media(max-width:350px){header{padding-left:15px;padding-right:15px}header .brand-logo{width:94px}.share-mini{font-size:.64rem}#voiceBtn{width:65px;min-width:65px;flex-basis:65px}.scanner-hero{margin-top:19px}}
+
+  /* Edge-to-edge brand colour and padded reference instruction. Visual changes only. */
+  html{min-height:100%;background:#005eb8;background:linear-gradient(180deg,#005eb8 0px,#005eb8 68px,#f3f7fc 68px,#f3f7fc 52%,#e5f0fa 100%)}
+  body{min-height:100vh;min-height:100dvh;background:transparent}
+  .wrap{padding-top:0;padding-bottom:max(24px,calc(env(safe-area-inset-bottom) + 18px))}
+  header{width:calc(100% + 24px);margin-left:-12px;margin-right:-12px}
+  header::before{background:linear-gradient(125deg,#005eb8 0%,#005eb8 40%,#237ec3 100%)}
+  #refBox,#refBox.ready{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;margin:12px 0 0;padding:13px 14px;background:#e8f2fc;border:1px solid #d7e7f5;border-radius:13px;box-shadow:none}
+  #refBox.ready{background:#e7f3ff;border-color:#bfdcf4}
+  #refBox>div{min-width:0}
+  #refBox #refTitle{font-size:.83rem;font-weight:700;line-height:1.4;letter-spacing:-.025em;color:#174d80;margin-bottom:4px;overflow-wrap:anywhere;word-break:keep-all}
+  #refBox #refState{font-size:.72rem;line-height:1.45;color:#526e88;word-break:keep-all;overflow-wrap:anywhere}
+  #refBox #refBtn{width:auto;min-height:42px;padding:8px 12px;border-radius:9px;white-space:nowrap;background:#005eb8;color:#fff;border:0;box-shadow:none;font-size:.78rem}
+  #refBox #refBtn:disabled{background:#d4e4f4;color:#58738e;opacity:1}
+  @media(max-width:350px){header{width:calc(100% + 20px);margin-left:-10px;margin-right:-10px}#refBox,#refBox.ready{padding:11px 10px;gap:8px}#refBox #refBtn{padding:8px 9px}}
 </style>
 </head>
 <body>
