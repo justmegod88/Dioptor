@@ -331,6 +331,17 @@
   .rx-close-label{display:none}.rx-accordion[open] .rx-close-label{display:inline}.rx-accordion[open] .rx-open-label{display:none}.rx-accordion[open] .rx-expand svg{transform:rotate(180deg)}
   .rx-detail-body{padding-top:9px;margin-top:4px;border-top:1px solid #d4e2f2}
   .rx-accordion .eye{color:#587394}
+
+  /* Idle camera guide only. The active stage and optical geometry are unchanged. */
+  #empty{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;padding:clamp(12px,4vw,22px);text-align:left;color:#e4edf7;background:#111f30;isolation:isolate}
+  #empty .intro-status{font-size:.75rem;display:flex;align-items:center;gap:7px;color:#e4edf7}
+  #empty .intro-status::before{content:"";width:8px;height:8px;border:1.5px solid #b8d0e7;border-radius:50%;flex:none}
+  #empty .intro-photo{display:block;width:calc(100% + 2 * clamp(12px,4vw,22px));margin-inline:calc(-1 * clamp(12px,4vw,22px));flex:1 1 0;min-height:0;object-fit:cover;object-position:center}
+  #empty .intro-copy{flex:none;font-size:clamp(.70rem,3.2vw,.85rem);line-height:1.5;color:#d0dce9}
+  #empty .intro-copy b{font-size:clamp(.98rem,4.5vw,1.35rem);line-height:1.32;letter-spacing:-.035em;margin:0 0 6px;color:white}
+  #empty .intro-start{flex:none;width:100%;min-height:42px;border:1px solid #cdd9e7;border-radius:10px;background:#eef3f8;color:#183850;font-weight:800;cursor:pointer}
+  #empty:not(.hidden) + #banner{visibility:hidden}
+  #empty:not(.hidden) + #banner.ok,#empty:not(.hidden) + #banner.warn,#empty:not(.hidden) + #banner.bad{visibility:visible;top:8px;bottom:auto;z-index:2;pointer-events:none}
 </style>
 </head>
 <body>
@@ -393,8 +404,10 @@
         </svg>
       </div>
       <div class="empty" id="empty">
-        <div><b>작은 글자가 많은 책을 화면 가득 비추세요</b>
-        책을 평평하게 놓고, 점선 원 안에 렌즈 중앙이 오도록 합니다.</div>
+        <div class="intro-status">카메라 대기</div>
+        <img class="intro-photo" src="data:image/webp;base64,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" alt="" draggable="false">
+        <div class="intro-copy"><b>작은 글자가 많은 책을<br>화면 가득 비추세요</b>책을 평평하게 놓고 카메라와 책 사이를 20cm로 맞춰 주세요. 렌즈 중앙은 점선 원에 맞춥니다.</div>
+        <button class="intro-start" type="button">카메라 시작</button>
       </div>
       <div class="banner" id="banner">대기 중</div>
     </div>
@@ -1790,9 +1803,8 @@ syncGeom(); renderResults(); renderEyeTabs(); setReferenceUI(); renderLive();
 if(TARGET_ONLY){
   document.querySelector(".wrap").classList.add("hidden");
   openTarget();
-}else{
-  setTimeout(startCam,250);
 }
+// Wait for the existing stage click or voice-support button before starting the camera.
 })();
 </script>
 </body>
