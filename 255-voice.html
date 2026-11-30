@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f18">
-<title>Lens Meter | 255 Voice · Dual Target</title>
+<title>Lens Meter | 255 Voice · Dual Target V2</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -1656,9 +1656,8 @@ function closeTarget(){
   }
 }
 function targetURL(){
-  var u=new URL(location.href);
-  u.search="";u.hash="";u.searchParams.set("target","1");u.searchParams.set("kind",TARGET_KIND);
-  return u.toString();
+  var name=TARGET_KIND==="dot"?"target-dot.html":"target-logo.html";
+  return new URL(name,location.href).toString();
 }
 async function exportTargetPNG(){
   if(TARGET_KIND==="logo"&&!acuvueLogoLoaded){
