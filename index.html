@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f18">
-<title>Lens Meter</title>
+<title>Lens Meter | 255 Voice</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -309,6 +309,15 @@
   .disc{background:rgba(255,255,255,.48);border-color:rgba(7,85,179,.1);color:#587394}
   @media(max-width:350px){header{width:calc(100% + 20px);margin-left:-10px;margin-right:-10px;padding-left:14px;padding-right:14px}}
 
+  /* 255 Voice: fixed header and eye rows; changing text never pushes the camera. */
+  html,body,.wrap{overflow-anchor:none}
+  #voiceBtn{width:80px;min-width:80px;flex:0 0 80px;padding:0 5px;white-space:nowrap}
+  #voiceBtn[aria-pressed="true"]{background:rgba(255,255,255,.28)}
+  .eye-sel{grid-template-rows:62px}
+  .eye-btn{height:62px;min-height:62px;grid-template-rows:20px 15px 15px;align-content:center;padding:4px}
+  .eye-btn .done{display:block;height:15px;line-height:15px}
+  #banner{height:4.1em;min-height:4.1em;max-height:4.1em;line-height:1.25;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  @media(max-width:350px){#voiceBtn{width:72px;min-width:72px;flex-basis:72px}}
 </style>
 </head>
 <body>
@@ -334,7 +343,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
         타겟 전송
       </button>
-      <button id="helpBtn" class="ibtn" type="button" aria-label="사용법">?</button>
+      <button id="voiceBtn" class="share-mini" type="button" aria-label="음성지원 시작" aria-pressed="false"><span aria-hidden="true">🔊</span><span id="voiceLabel">음성지원</span></button>
     </div>
   </header>
 
@@ -414,6 +423,14 @@
     </table>
     <div class="disc"><span>⚠</span><span>대략적 추정값입니다. 렌즈미터·검안을 대신할 수 없고 처방·판매에 사용할 수 없습니다.</span></div>
   </div>
+  <section class="card" style="background:#fff">
+    <h2 style="font-size:.95rem;color:#0755b3;margin:0 0 8px">구면 콘택트렌즈 도수 (테스트용)</h2>
+    <table class="rxtable"><thead><tr><th>구분</th><th>CL 환산 SE</th><th>환산 난시</th></tr></thead><tbody>
+      <tr><td class="eye">우 OD</td><td id="clR">—</td><td id="clRc">—</td></tr>
+      <tr><td class="eye">좌 OS</td><td id="clL">—</td><td id="clLc">—</td></tr>
+    </tbody></table>
+    <p class="hint" style="color:#536e8c">각 주경선을 정점거리 12mm로 보정한 후 평균을 0.25D 단위로 반올림합니다. 난시가 높아도 테스트용 수치를 표시하며, 환산 난시 0.75D 이상은 안경원 확인 대상입니다. 실제 착용·구매 권장 도수가 아닙니다.</p>
+  </section>
 </div>
 
 <!-- 타깃 -->
@@ -1212,9 +1229,16 @@ async function requestAutoFocus(silent){
 }
 
 /* ---------- 카메라 ---------- */
-async function startCam(){
+var cameraOpening255=null;
+function startCam(){
+ if(cameraOpening255)return cameraOpening255;
+ if(S.stream&&S.timer)return Promise.resolve(true);
+ cameraOpening255=openCamera255().finally(function(){cameraOpening255=null;});
+ return cameraOpening255;
+}
+async function openCamera255(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    toast("이 브라우저는 카메라를 지원하지 않습니다."); return;}
+    toast("이 브라우저는 카메라를 지원하지 않습니다."); return false;}
   stopCam();
   try{
     S.stream=await navigator.mediaDevices.getUserMedia({
@@ -1231,9 +1255,11 @@ async function startCam(){
     setBanner("먼저 안경 없이 ‘기준 잡기’를 눌러 주세요","warn");
     clearInterval(S.timer);
     S.timer=setInterval(tick,320);
+    return true;
   }catch(e){
     setBanner("화면을 눌러 카메라를 다시 켜 주세요","warn");
     toast("카메라 권한을 허용한 뒤 촬영 화면을 눌러 주세요. (HTTPS 필요)");
+    stopCam();return false;
   }
 }
 function stopCam(){
@@ -1262,6 +1288,7 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
 
 function tick(){
+  if(VO.launch||VO.preparing||(VO.on&&VO.done))return;
   var v=$("vid"); if(!v.videoWidth) return;
   var W=384, H=Math.round(W*v.videoHeight/v.videoWidth);
   var cv=$("work"); cv.width=W; cv.height=H;
@@ -1341,8 +1368,71 @@ function tick(){
   renderLive(r.ok);
 }
 
+/* Voice workflow only: the original 255 measurement engine is unchanged. */
+var VO={on:false,launch:false,preparing:false,timer:null,seq:0,lastAt:0,lastKey:"",u:null,done:false};
+function voiceSupported(){return "speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;}
+function voiceButton(){var b=$("voiceBtn");b.setAttribute("aria-pressed",String(VO.on));b.setAttribute("aria-label",VO.on?"음성지원 끄기":"음성지원 시작");$("voiceLabel").textContent=VO.on?"음성 끄기":"음성지원";}
+function speak255(key,msg,urgent){
+ if(!VO.on||!voiceSupported())return;
+ var now=Date.now();
+ if(!urgent&&(VO.preparing||now-VO.lastAt<4500||(key===VO.lastKey&&now-VO.lastAt<10000)||window.speechSynthesis.speaking))return;
+ if(urgent)window.speechSynthesis.cancel();
+ VO.lastKey=key;VO.lastAt=now;
+ var u=new SpeechSynthesisUtterance(msg);u.lang="ko-KR";u.rate=.96;u.volume=1;
+ try{var v=window.speechSynthesis.getVoices().find(function(x){return x.lang.toLowerCase()==="ko-kr";});if(v)u.voice=v;}catch(e){}
+ VO.u=u;u.onend=function(){if(VO.u===u)VO.u=null;};u.onerror=function(){if(VO.u===u)VO.u=null;};
+ try{window.speechSynthesis.speak(u);}catch(e){toast("음성 재생이 지원되지 않습니다. 화면 안내를 이용해 주세요.");}
+}
+function cancelVoicePrep(){if(VO.timer!==null)clearTimeout(VO.timer);VO.timer=null;VO.preparing=false;VO.seq++;}
+function scheduleReference(seq,delay){
+ VO.preparing=true;
+ VO.timer=setTimeout(function(){VO.timer=null;if(!VO.on||seq!==VO.seq||!S.stream){VO.preparing=false;return;}VO.preparing=false;startReference();},delay);
+}
+async function toggleVoice255(){
+ if(VO.on){VO.on=false;cancelVoicePrep();VO.launch=false;VO.done=false;if(voiceSupported())window.speechSynthesis.cancel();voiceButton();return;}
+ if(!voiceSupported()){toast("이 브라우저는 음성 안내를 지원하지 않습니다.");return;}
+ VO.on=true;VO.done=false;voiceButton();VO.launch=true;
+ var seq=++VO.seq;
+ speak255("start","음성 안내를 시작합니다. 카메라 접근을 허용해 주세요.",true);
+ var ok=await startCam();
+ if(seq!==VO.seq||!VO.on)return;
+ VO.launch=false;
+ if(!ok){VO.on=false;voiceButton();toast("카메라 권한을 허용한 후 다시 시작해 주세요.");return;}
+ resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
+ VO.preparing=true;
+ speak255("prepare","휴대폰과 책을 이십 센티미터 간격으로 고정하세요. 안경을 벗어 치워 주세요. 십 초 뒤 자동으로 기준을 촬영합니다.",true);
+ setBanner("안경을 치우세요 · 10초 뒤 자동 기준 촬영","warn");
+ scheduleReference(seq,10000);
+}
+function voiceBanner255(msg){
+ if(!VO.on||VO.launch||VO.preparing||VO.done)return;
+ if(msg.indexOf("기준 완료")===0){speak255("refDone","기준 촬영이 완료되었습니다. 오른쪽 안경 렌즈를 카메라와 책의 중간, 십 센티미터 위치에 넣어 주세요.",true);return;}
+ if(msg.indexOf("안경을 치우고 그대로")===0){speak255("ref","기준을 촬영합니다. 안경 없이 그대로 유지해 주세요.",true);return;}
+ if(msg.indexOf("글자·모서리가 부족")===0){speak255("retry","글자가 부족합니다. 안경을 치운 채 책의 글자가 충분히 보이도록 맞춰 주세요. 잠시 후 다시 기준을 잡겠습니다.",true);scheduleReference(VO.seq,10000);return;}
+ if(msg.indexOf("작은 글자")===0){speak255("text","책의 글자가 화면에 충분히 보이도록 맞춰 주세요.",false);return;}
+ if(!S.reference||S.refMode||Date.now()<S.autoSaveCooldownUntil)return;
+ if(msg.indexOf("안경이 감지")===0)speak255("lens","안경 렌즈를 화면 중앙에 맞춰 주세요.",false);
+ else if(/선명도|특징|정렬 중|값이 흔들립니다|기울기/.test(msg))speak255("hold","안경과 휴대폰을 평행하게 맞추고 잠시 고정해 주세요.",false);
+ else if(msg.indexOf("촬영 위치")===0)speak255("move","휴대폰을 기준 촬영 위치로 되돌려 주세요.",false);
+ else if(/측정 중|자동 저장 확인 중|안정 측정/.test(msg))speak255("measure","측정 중입니다. 그대로 유지해 주세요.",false);
+}
+function cl255(rx){
+ if(!rx)return null;
+ var f1=rx.sph,f2=rx.sph+rx.cyl,d1=1-.012*f1,d2=1-.012*f2;
+ if(![f1,f2,d1,d2].every(Number.isFinite)||Math.abs(f1)>12||Math.abs(f2)>12||d1<=0||d2<=0)return null;
+ var p1=f1/d1,p2=f2/d2;
+ return {se:(p1+p2)/2,cyl:Math.abs(p1-p2)};
+}
+function renderCL255(){
+ ["R","L"].forEach(function(e){
+   var v=cl255(S.results[e]);$("cl"+e).textContent=v?fmtP(q25(v.se)):"—";
+   $("cl"+e+"c").textContent=v?v.cyl.toFixed(2)+"D"+(v.cyl>=.75?" · 확인 필요":""):"—";
+ });
+}
+
 function setBanner(msg,cls){
   var b=$("banner"); b.textContent=msg; b.className="banner "+(cls||"");
+  voiceBanner255(msg);
 }
 
 function renderLive(gotOne){
@@ -1431,7 +1521,7 @@ function saveEye(automatic){
   renderResults(); renderEyeTabs();
   toast((S.eye==="R"?"우안":"좌안")+(automatic?" 자동 저장됨 (":" 저장됨 (")+agg.n+"표본)");
   if(automatic&&navigator.vibrate) navigator.vibrate(80);
-  S.autoSaveCooldownUntil=automatic?Date.now()+AUTO_SAVE_SWITCH_DELAY:0;
+  S.autoSaveCooldownUntil=automatic?Date.now()+(VO.on?7000:AUTO_SAVE_SWITCH_DELAY):0;
   S.samples=[]; renderLive();
   /* 자동으로 반대쪽으로 */
   if(!S.results[S.eye==="R"?"L":"R"]){
@@ -1440,6 +1530,7 @@ function saveEye(automatic){
   }else if(automatic){
     setBanner("양안 자동 저장 완료","ok");
   }
+  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,(savedEye==="R"?"오른쪽":"왼쪽")+" 렌즈 측정 완료. 반대쪽 렌즈를 같은 위치에 넣어 주세요.",true);}}
 }
 function renderResults(){
   ["R","L"].forEach(function(e){
@@ -1453,6 +1544,7 @@ function renderResults(){
     cells[3].textContent=fmtP(q25(rx.sph+rx.cyl/2));
     cells.forEach(function(c){c.className="";});
   });
+  renderCL255();
 }
 function renderEyeTabs(){
   $("doneR").textContent=S.results.R?"✓ 저장됨":"";
@@ -1589,12 +1681,12 @@ function demo(){
 }
 
 /* ---------- 이벤트 ---------- */
-$("eyeR").addEventListener("click",function(){setEye("R");});
-$("eyeL").addEventListener("click",function(){setEye("L");});
-$("refBtn").addEventListener("click",startReference);
+$("eyeR").addEventListener("click",function(){VO.done=false;setEye("R");});
+$("eyeL").addEventListener("click",function(){VO.done=false;setEye("L");});
+$("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;startReference();});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
 $("resetBtn").addEventListener("click",function(){
-  resetAutoSequence();
+  cancelVoicePrep();VO.done=false;resetAutoSequence();
   S.samples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
   renderResults();renderEyeTabs();renderLive();
   setBanner(S.reference?"저장 결과가 삭제되었습니다 — 다시 측정해 주세요":"초기화했습니다","warn");
@@ -1609,7 +1701,7 @@ if($("tgtFs")) $("tgtFs").addEventListener("click",async function(){
        setTimeout(drawTarget,120);
   }catch(e){toast("전체화면을 사용할 수 없습니다.");}
 });
-$("helpBtn").addEventListener("click",function(){$("help").classList.remove("hidden");});
+$("voiceBtn").addEventListener("click",toggleVoice255);
 $("helpClose").addEventListener("click",function(){$("help").classList.add("hidden");});
 $("help").addEventListener("click",function(e){if(e.target===$("help"))$("help").classList.add("hidden");});
 window.addEventListener("resize",function(){
