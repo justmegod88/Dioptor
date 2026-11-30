@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f8f9f7">
+<meta name="theme-color" content="#005eb8">
 <title>Lens Meter | 255 Voice · Compact</title>
 <style>
 :root {
@@ -13,7 +13,7 @@
   --ink: #15293c;
   --muted: #526573;
   --line: #d4dce0;
-  --blue: #005aaf;
+  --blue: #005eb8;
   --navy: #122a41;
   --soft: #eaf1f7;
 }
@@ -28,21 +28,32 @@ button:disabled {cursor: default}
 button:focus-visible, summary:focus-visible {outline: 3px solid #3682bf; outline-offset: 3px}
 button:not(:disabled):active {filter: brightness(.93)}
 .hidden {display: none !important}
-.wrap {max-width: 560px; margin: auto; padding: max(8px,env(safe-area-inset-top)) 25px max(24px,env(safe-area-inset-bottom))}
+.wrap {--gutter: 25px; max-width: 560px; margin: auto; padding: 0 var(--gutter) max(24px,env(safe-area-inset-bottom))}
 header, .head-actions, .scan-heading, .share-mini, .eye-btn, .row, .meterrow, .rx-expand {display: flex; align-items: center}
-header {height: 52px; justify-content: space-between; border-bottom: 1px solid var(--line)}
+header {
+  --top-pad: max(8px,env(safe-area-inset-top));
+  height: calc(52px + var(--top-pad));
+  margin-inline: calc(0px - var(--gutter));
+  padding: var(--top-pad) var(--gutter) 0;
+  justify-content: space-between;
+  background: var(--blue);
+  color: #fff;
+}
+header .brand-logo {fill: currentColor}
+header .share-mini {color: inherit}
+header button:focus-visible {outline-color: #fff}
 .brand-logo {display: block; width: 96px; height: auto; fill: var(--blue)}
 .head-actions {gap: 4px}
 .share-mini, .ibtn {display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 0 8px; color: var(--ink); background: transparent; border: 0; font-weight: 650; font-size: .75rem; white-space: nowrap; border-radius: 6px}
 .share-mini svg {width: 16px; height: 16px}
 #voiceBtn {width: 82px}
-#voiceBtn[aria-pressed="true"] {color: var(--blue); background: #dcebf7}
+#voiceBtn[aria-pressed="true"] {color: var(--blue); background: #fff}
 .scan-heading {justify-content: space-between; gap: 8px; margin: 17px 0 14px}
 .scan-heading h1 {margin: 0; font: normal clamp(1.9rem,8.2vw,2.55rem)/1.15 Georgia, "Times New Roman", serif; letter-spacing: -.055em}
 .eye-sel {display: grid; grid-template-columns: repeat(2,1fr); gap: 2px; padding: 3px; background: #e8edee; border-radius: 999px}
 .eye-btn {position: relative; flex-direction: column; justify-content: center; min-width: 61px; height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: #4b606e; line-height: 1.12; font-weight: 700; font-size: .84rem}
 .eye-btn small {font: 500 .65rem/1.2 Arial,sans-serif; margin-left: 3px}
-.eye-btn.on {background: var(--navy); color: #fff}
+.eye-btn.on {background: var(--blue); color: #fff}
 .eye-btn .done {font-size: .61rem; font-weight: 650}
 .eye-btn .done:not(:empty) {margin-top: 2px}
 .stage {position: relative; aspect-ratio: 4/5; overflow: hidden; border-radius: 19px; border: 1px solid #23374a; background: #0e1b2b; isolation: isolate}
@@ -81,7 +92,7 @@ header {height: 52px; justify-content: space-between; border-bottom: 1px solid v
 .meterrow {justify-content: space-between; gap: 8px; margin-top: 5px; font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums}
 .row {display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px}
 .result-card {margin: 23px 0 12px; padding: 17px 15px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px}
-.result-card h2 {margin: 0 0 12px; font-size: 1.04rem; letter-spacing: -.045em}
+.result-card h2 {color: var(--blue); margin: 0 0 12px; font-size: 1.04rem; letter-spacing: -.045em}
 .rxtable {width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums}
 .rxtable th,.rxtable td {padding: 8px 4px; text-align: center; border-bottom: 1px solid var(--line)}
 .rxtable th {color: var(--muted); background: #f2f5f5; font-size: .70rem; font-weight: 650}
@@ -127,7 +138,7 @@ header {height: 52px; justify-content: space-between; border-bottom: 1px solid v
 .toast {position: fixed; left: 50%; bottom: max(18px,env(safe-area-inset-bottom)); z-index: 90; transform: translate(-50%,8px); width: max-content; max-width: calc(100% - 32px); padding: 10px 15px; border-radius: 10px; color: #fff; background: #13293eee; font-size: .8rem; text-align: center; opacity: 0; pointer-events: none; transition: .16s}
 .toast.on {opacity: 1; transform: translate(-50%,0)}
 @media (max-width: 350px) {
-  .wrap {padding-left: 19px; padding-right: 19px}
+  .wrap {--gutter: 19px}
   .brand-logo {width: 82px}
   .head-actions {gap: 0}
   .share-mini {padding: 0 5px}
