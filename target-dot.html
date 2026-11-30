@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>랜덤 도트 측정 타깃</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:white}canvas{display:block;width:100%;height:100%;position:fixed;inset:0}</style></head><body><canvas id="tgtCv" aria-label="랜덤 도트 측정 타깃"></canvas><script>var $=function(id){return document.getElementById(id);};function drawDotTarget(){
+  var cv=$("tgtCv"), r=cv.getBoundingClientRect();
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  r={width:r.width||window.innerWidth||390,height:r.height||window.innerHeight||844};
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr);
+  var c=cv.getContext("2d");
+  c.fillStyle="#fff"; c.fillRect(0,0,cv.width,cv.height);
+  var seed=20260907;
+  function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+  var pad=Math.min(cv.width,cv.height)*.055;
+  c.fillStyle="#090909";
+  /* 크기와 간격이 비주기적인 점: 각 점 주변 배열 전체가 고유한 주소가 된다. */
+  var count=Math.max(650,Math.min(2200,Math.round(r.width*r.height/700)));
+  for(var i=0;i<count;i++){
+    var x=pad+rnd()*(cv.width-pad*2),y=pad+rnd()*(cv.height-pad*2);
+    var rr=(2.2+rnd()*3.8)*dpr;
+    c.beginPath();c.arc(x,y,rr,0,Math.PI*2);c.fill();
+  }
+  /* 서로 다른 네 귀퉁이 마커로 상하·좌우와 화면 기울기를 구분한다. */
+  var m=Math.min(cv.width,cv.height)*.038,l=m*.95;
+  c.strokeStyle="#090909";c.lineWidth=Math.max(5,dpr*4);c.lineCap="square";
+  function corner(x,y,sx,sy){c.beginPath();c.moveTo(x+sx*l,y);c.lineTo(x,y);c.lineTo(x,y+sy*l);c.stroke();}
+  corner(m,m,1,1);corner(cv.width-m,m,-1,1);corner(m,cv.height-m,1,-1);corner(cv.width-m,cv.height-m,-1,-1);
+  c.beginPath();c.arc(m*1.45,m*1.45,m*.22,0,Math.PI*2);c.fill();
+  c.fillRect(cv.width-m*1.72,m*1.18,m*.44,m*.44);
+  c.beginPath();c.moveTo(m*1.15,cv.height-m*1.25);c.lineTo(m*1.75,cv.height-m*1.25);c.lineTo(m*1.45,cv.height-m*1.78);c.closePath();c.fill();
+  c.beginPath();c.arc(cv.width-m*1.45,cv.height-m*1.45,m*.30,0,Math.PI*2);c.stroke();
+}
+
+
+drawDotTarget();window.addEventListener("resize",drawDotTarget);</script></body></html>
