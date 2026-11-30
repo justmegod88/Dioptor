@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f18">
-<title>Lens Meter | 255 Voice · Dual Target V2</title>
+<title>Lens Meter | 255 Voice · Compact</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -313,9 +313,9 @@
   html,body,.wrap{overflow-anchor:none}
   #voiceBtn{width:80px;min-width:80px;flex:0 0 80px;padding:0 5px;white-space:nowrap}
   #voiceBtn[aria-pressed="true"]{background:rgba(255,255,255,.28)}
-  .eye-sel{grid-template-rows:62px}
-  .eye-btn{height:62px;min-height:62px;grid-template-rows:20px 15px 15px;align-content:center;padding:4px}
-  .eye-btn .done{display:block;height:15px;line-height:15px}
+  .eye-sel{grid-template-rows:44px}
+  .eye-btn{height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px;font-size:clamp(.78rem,3.7vw,1rem);white-space:nowrap;position:relative}
+  .eye-btn .done{display:inline;line-height:1;font-size:.64rem}
   #banner{height:4.1em;min-height:4.1em;max-height:4.1em;line-height:1.25;overflow:hidden;display:flex;align-items:center;justify-content:center}
   @media(max-width:350px){#voiceBtn{width:72px;min-width:72px;flex-basis:72px}}
   .target-choice{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:10px;margin:10px 0;border:1px solid #c8daee;border-radius:12px;background:#f7fbff;color:#0755b3;cursor:pointer}
@@ -354,10 +354,10 @@
   <!-- 2. 좌우 선택 -->
   <div class="eye-sel">
     <button id="eyeR" class="eye-btn on" type="button" data-eye="R">
-      우안 (OD)<small>Right</small><span class="done" id="doneR"></span>
+      <span>우안 (Right)</span><span class="done" id="doneR"></span>
     </button>
     <button id="eyeL" class="eye-btn" type="button" data-eye="L">
-      좌안 (OS)<small>Left</small><span class="done" id="doneL"></span>
+      <span>좌안 (Left)</span><span class="done" id="doneL"></span>
     </button>
   </div>
 
@@ -392,10 +392,10 @@
 
     <div class="refbox" id="refBox">
       <div>
-        <b id="refTitle">무안경 기준이 필요합니다</b>
-        <span id="refState">카메라를 켠 뒤 안경 없이 기준을 잡아 주세요.</span>
+        <b id="refTitle">먼저 배경을 촬영해 주세요</b>
+        <span id="refState">카메라를 켜고 안경 없이 배경을 촬영하세요.</span>
       </div>
-      <button id="refBtn" class="btn" type="button" disabled>기준 잡기</button>
+      <button id="refBtn" class="btn" type="button" disabled>배경 촬영</button>
     </div>
 
     <div class="live">
@@ -454,7 +454,7 @@
       <p style="margin-top:0">비교할 타깃을 선택하면 다른 기기로 전송할 수 있습니다.</p>
       <button id="shareDot" class="target-choice" type="button"><canvas id="dotPreview" width="180" height="100"></canvas><span><b>랜덤 도트</b><small>비주기적 점 패턴</small><small>선택 후 전송</small></span></button>
       <button id="shareLogo" class="target-choice" type="button"><span class="logo-preview">ACUVUE</span><span><b>아큐브 로고</b><small>기존 브랜드 타깃</small><small>선택 후 전송</small></span></button>
-      <p class="hint">타깃을 바꾸면 무안경 기준을 새로 잡아 주세요.</p>
+      <p class="hint">타깃을 바꾸면 안경 없이 배경을 다시 촬영하세요.</p>
     </div>
   </div>
 </div>
@@ -468,15 +468,15 @@
       <ol>
         <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
         <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
-        <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘기준 잡기’를 누릅니다.</li>
-        <li>기준이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
+        <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘배경 촬영’를 누릅니다.</li>
+        <li>배경 촬영이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
       </ol>
       <h3>측정</h3>
       <ol>
         <li>우안/좌안을 선택합니다.</li>
         <li>점선 원 안에 렌즈 중앙이 오도록 맞춥니다.</li>
         <li>초록 안내가 뜨도록 그대로 유지하면 안정된 측정 5회 후 <b>자동 저장</b>됩니다.</li>
-        <li>반대쪽 눈으로 반복합니다.</li>
+        <li>반대쪽은 휴대폰을 움직이지 말고 안경만 옆으로 밀어 렌즈를 원 중앙에 맞춥니다. 공간이 부족하면 안경의 앞뒤는 유지하고 평면에서 180도 돌려도 됩니다.</li>
       </ol>
       <h3>정확도를 올리려면</h3>
       <ul>
@@ -1155,21 +1155,21 @@ function setReferenceUI(){
   var box=$("refBox"), btn=$("refBtn");
   box.classList.toggle("ready",!!S.reference);
   if(!S.stream){
-    $("refTitle").textContent="무안경 기준이 필요합니다";
-    $("refState").textContent="카메라를 켠 뒤 안경 없이 기준을 잡아 주세요.";
-    btn.textContent="기준 잡기"; btn.disabled=true;
+    $("refTitle").textContent="먼저 배경을 촬영해 주세요";
+    $("refState").textContent="카메라를 켜고 안경 없이 배경을 촬영하세요.";
+    btn.textContent="배경 촬영"; btn.disabled=true;
   }else if(S.refMode){
-    $("refTitle").textContent="무안경 기준 측정 중";
+    $("refTitle").textContent="배경 촬영 중";
     $("refState").textContent="안경을 치우고 휴대폰을 움직이지 마세요.";
     btn.textContent=Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+" / "+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
-    $("refTitle").textContent="무안경 기준 완료";
-    $("refState").textContent="기기와 책을 움직이지 말고 안경만 원 안에 넣으세요.";
-    btn.textContent="다시 잡기"; btn.disabled=false;
+    $("refTitle").textContent="배경 촬영 완료";
+    $("refState").textContent="휴대폰과 배경은 고정하고 안경만 옆으로 움직여 주세요.";
+    btn.textContent="다시 촬영"; btn.disabled=false;
   }else{
-    $("refTitle").textContent="무안경 기준이 필요합니다";
-    $("refState").textContent="안경을 모두 치운 상태에서 눌러 주세요.";
-    btn.textContent="기준 잡기"; btn.disabled=false;
+    $("refTitle").textContent="먼저 배경을 촬영해 주세요";
+    $("refState").textContent="안경을 치운 뒤 버튼을 눌러 주세요.";
+    btn.textContent="배경 촬영"; btn.disabled=false;
   }
 }
 
@@ -1204,8 +1204,8 @@ function finishReference(){
   S.motion=null;
   lastD=200;
   S.samples=[]; S.noLens=0; setReferenceUI(); renderLive(false);
-  setBanner("기준 완료 — 안경렌즈를 원 안에 넣으세요","ok");
-  toast("무안경 책 배경 기준이 저장되었습니다.");
+  setBanner("배경 촬영 완료 — 안경 렌즈를 원 안에 넣으세요","ok");
+  toast("배경 사진이 저장되었습니다.");
 }
 
 /* ---------- 카메라 자동초점 ---------- */
@@ -1270,7 +1270,7 @@ async function openCamera255(){
     resetAutoSequence();
     S.samples=[]; S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=false;
     S.last=null; S.bad=0; setReferenceUI(); renderLive();
-    setBanner("먼저 안경 없이 ‘기준 잡기’를 눌러 주세요","warn");
+    setBanner("먼저 안경 없이 ‘배경 촬영’를 눌러 주세요","warn");
     clearInterval(S.timer);
     S.timer=setInterval(tick,320);
     return true;
@@ -1296,8 +1296,8 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   noGridOut:"렌즈 바깥 무늬가 필요합니다",
   noDotsIn:"렌즈 안쪽 글자를 기준 사진과 연결하지 못했습니다",
   noDotsOut:"기준 촬영 이후 화면이 크게 움직였습니다 — 잠시 멈춰 주세요",
-  needReference:"무안경 기준을 먼저 잡아 주세요",
-  moved:"촬영 위치가 크게 바뀌었습니다 — 기준을 다시 잡으세요",
+  needReference:"안경 없이 배경을 먼저 촬영해 주세요",
+  moved:"촬영 위치가 크게 바뀌었습니다 — 배경을 다시 촬영해 주세요",
   tilt:"기울었습니다 — 화면과 평행하게",
   range:"배율이 범위를 벗어났습니다 — 거리 확인",
   illCond:"점 변형 방향이 불안정합니다",
@@ -1325,7 +1325,7 @@ function tick(){
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
-    setBanner("무안경 기준 측정 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
+    setBanner("배경 촬영 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
     if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
     return;
   }
@@ -1337,7 +1337,7 @@ function tick(){
 
     if(!S.reference){
       resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("안경을 치우고 ‘기준 잡기’를 먼저 눌러 주세요","warn");
+      setBanner("안경을 치우고 ‘배경 촬영’를 먼저 눌러 주세요","warn");
       return;
     }
 
@@ -1345,7 +1345,7 @@ function tick(){
     var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
     if(pitchShift>.20){
       resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("촬영 위치가 바뀌었습니다 — 무안경 기준을 다시 잡으세요","bad");
+      setBanner("촬영 위치가 바뀌었습니다 — 배경을 다시 촬영해 주세요","bad");
       return;
     }
 
@@ -1368,7 +1368,7 @@ function tick(){
     S.noLens=0;
     if(Date.now()<S.autoSaveCooldownUntil){
       resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
+      setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
       return;
     }
     measured.vec._skew=r.skew;
@@ -1418,18 +1418,18 @@ async function toggleVoice255(){
  if(!ok){VO.on=false;voiceButton();toast("카메라 권한을 허용한 후 다시 시작해 주세요.");return;}
  resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  VO.preparing=true;
- speak255("prepare","휴대폰과 책을 이십 센티미터 간격으로 고정하세요. 안경을 벗어 치워 주세요. 십 초 뒤 자동으로 기준을 촬영합니다.",true);
- setBanner("안경을 치우세요 · 10초 뒤 자동 기준 촬영","warn");
+ speak255("prepare","휴대폰과 책을 이십 센티미터 간격으로 고정하세요. 안경을 벗어 치워 주세요. 십 초 뒤 자동으로 배경을 촬영합니다.",true);
+ setBanner("안경을 치우세요 · 10초 뒤 자동 배경 촬영","warn");
  scheduleReference(seq,10000);
 }
 function voiceBanner255(msg){
  if(!VO.on||VO.launch||VO.preparing||VO.done)return;
- if(msg.indexOf("기준 완료")===0){speak255("refDone","기준 촬영이 완료되었습니다. 오른쪽 안경 렌즈를 카메라와 책의 중간, 십 센티미터 위치에 넣어 주세요.",true);return;}
- if(msg.indexOf("안경을 치우고 그대로")===0){speak255("ref","기준을 촬영합니다. 안경 없이 그대로 유지해 주세요.",true);return;}
- if(msg.indexOf("글자·모서리가 부족")===0){speak255("retry","글자가 부족합니다. 안경을 치운 채 책의 글자가 충분히 보이도록 맞춰 주세요. 잠시 후 다시 기준을 잡겠습니다.",true);scheduleReference(VO.seq,10000);return;}
+ if(msg.indexOf("배경 촬영 완료")===0){speak255("refDone","배경 촬영이 완료되었습니다. 오른쪽 안경 렌즈를 카메라와 책의 중간, 십 센티미터 위치에 넣어 주세요.",true);return;}
+ if(msg.indexOf("안경을 치우고 그대로")===0){speak255("ref","배경을 촬영합니다. 안경 없이 그대로 유지해 주세요.",true);return;}
+ if(msg.indexOf("글자·모서리가 부족")===0){speak255("retry","글자가 부족합니다. 안경을 치운 채 책의 글자가 충분히 보이도록 맞춰 주세요. 잠시 후 배경을 다시 촬영하겠습니다.",true);scheduleReference(VO.seq,10000);return;}
  if(msg.indexOf("작은 글자")===0){speak255("text","책의 글자가 화면에 충분히 보이도록 맞춰 주세요.",false);return;}
  if(!S.reference||S.refMode||Date.now()<S.autoSaveCooldownUntil)return;
- if(msg.indexOf("안경이 감지")===0)speak255("lens","안경 렌즈를 화면 중앙에 맞춰 주세요.",false);
+ if(msg.indexOf("안경이 감지")===0)speak255("lens","휴대폰은 고정한 채 안경만 움직여 "+(S.eye==="R"?"오른쪽":"왼쪽")+" 렌즈를 화면 중앙에 맞춰 주세요.",false);
  else if(/선명도|특징|정렬 중|값이 흔들립니다|기울기/.test(msg))speak255("hold","안경과 휴대폰을 평행하게 맞추고 잠시 고정해 주세요.",false);
  else if(msg.indexOf("촬영 위치")===0)speak255("move","휴대폰을 기준 촬영 위치로 되돌려 주세요.",false);
  else if(/측정 중|자동 저장 확인 중|안정 측정/.test(msg))speak255("measure","측정 중입니다. 그대로 유지해 주세요.",false);
@@ -1520,7 +1520,7 @@ function renderLive(gotOne){
     cancelAutoSave();
     if(n>=5&&agg.spread<.45){
       if(Date.now()<S.autoSaveCooldownUntil)
-        setBanner("반대쪽 렌즈를 원 안에 맞춰 주세요","ok");
+        setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
       else setBanner("안정됨 — 자동 저장 확인 중 "+auto.count+"/5"+tiltMsg,"ok");
     }else if(gotOne){
       setBanner("자동 저장 확인 중 "+auto.count+"/5 — 그대로 유지"+tiltMsg,"warn");
@@ -1544,11 +1544,11 @@ function saveEye(automatic){
   /* 자동으로 반대쪽으로 */
   if(!S.results[S.eye==="R"?"L":"R"]){
     setEye(S.eye==="R"?"L":"R");
-    if(automatic) setBanner((savedEye==="R"?"우안":"좌안")+" 자동 저장 완료 — 반대쪽 렌즈를 맞춰 주세요","ok");
+    if(automatic) setBanner((savedEye==="R"?"우안":"좌안")+" 저장 완료 — 안경만 옆으로 옮겨 주세요","ok");
   }else if(automatic){
     setBanner("양안 자동 저장 완료","ok");
   }
-  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,(savedEye==="R"?"오른쪽":"왼쪽")+" 렌즈 측정 완료. 반대쪽 렌즈를 같은 위치에 넣어 주세요.",true);}}
+  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,(savedEye==="R"?"오른쪽":"왼쪽")+" 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 "+(savedEye==="R"?"왼쪽":"오른쪽")+" 렌즈를 원 안에 넣어 주세요.",true);}}
 }
 function renderResults(){
   ["R","L"].forEach(function(e){
