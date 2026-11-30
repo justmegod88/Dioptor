@@ -391,6 +391,54 @@
   .rx-expand{color:#597591}
   .disc{background:#f1f6fb;color:#536b82;border-color:#dce7f2}
   @media(max-width:350px){header .brand-logo{width:97px}.head-actions{gap:4px}.share-mini{font-size:.66rem}#voiceBtn{width:65px;min-width:65px;flex-basis:65px}.scanner-heading .eye-sel{width:140px}}
+
+  /* Selected matte ACUVUE concept: visual layer only. */
+  :root{--ink:#19334d;--accent:#005eb8;--accent2:#1684ca;--muted:#607b95;--line:#d5e2ef}
+  html,body{background:#f3f7fc;color:var(--ink)}
+  .wrap{padding-top:0}
+  header{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 9px;align-items:center;min-height:0;padding: max(15px,env(safe-area-inset-top)) 21px 42px;margin-bottom:0;background:none;box-shadow:none;border-radius:0}
+  header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(125deg,#064795 0%,#005eb8 62%,#237ec3 100%);border-radius:0 0 100% 0 / 0 0 23% 0}
+  header .brand-logo{width:clamp(104px,31vw,137px)}
+  .head-actions{gap:7px}
+  .share-mini{padding:0 3px;min-height:38px;font-size:.72rem;font-weight:600;color:white;border-radius:5px;background:transparent}
+  .share-mini svg{width:15px;height:15px}
+  #voiceBtn{width:76px;min-width:76px;flex-basis:76px;padding:0 3px}
+  .scanner-hero{grid-column:1/-1;margin-top:22px;padding-left:12px;border-left:1px solid #a9d3f1;color:#fff}
+  .scanner-hero .scanner-name{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(2.1rem,9.2vw,2.7rem);line-height:1.05;letter-spacing:-.035em;color:#fff;margin:0}
+  .scanner-kicker{font-size:.56rem;letter-spacing:.21em;color:#c5e1f7;margin:6px 0 0;font-weight:500}
+  .scanner-hero p{font-size:.75rem;margin:11px 0 0;color:#f3f8ff;white-space:normal;overflow:visible;line-height:1.55}
+  .scanner-heading{display:flex;justify-content:center;padding:4px 0 0;margin:0 0 13px}
+  .scanner-heading .eye-sel{width:min(230px,74%);margin:0;padding:3px;gap:3px;grid-template-rows:40px;background:#e2ecf6}
+  .scanner-heading .eye-btn{height:40px;min-height:40px;font-size:.86rem;font-weight:650;color:#55718c}
+  .scanner-heading .eye-btn.on{background:#005eb8;color:white;box-shadow:none}
+  .wrap>.card{border:0;box-shadow:none}
+  .wrap>div.card{background:transparent;padding-top:0;padding-bottom:12px}
+  .stage{border-radius:17px;border-color:#263d56}
+  #empty{background:linear-gradient(155deg,#263d56,#172b41);padding:clamp(12px,4vw,20px);gap:7px}
+  #empty .intro-status{font-size:.76rem;font-weight:500}
+  #empty .intro-photo{object-position:center;filter:saturate(.78);border-radius:6px}
+  #empty .intro-copy{font-size:clamp(.72rem,3.2vw,.86rem);color:#dce8f3}
+  #empty .intro-copy b{font-size:clamp(.95rem,4.1vw,1.18rem);font-weight:650;line-height:1.33}
+  #empty .intro-start{min-height:43px;background:#eef5fc;color:#0055a6;border-radius:999px;font-weight:700}
+  .refbox,.refbox.ready{background:transparent;padding:10px 0 11px;margin-top:8px;border-color:#d9e4ef}
+  .refbox b,.refbox.ready b{color:#193c5e;font-weight:700}
+  .refbox .btn{border-radius:999px;background:#005eb8}
+  .refbox .btn:disabled{background:#e2ecf6;color:#55728f}
+  .live{gap:0;background:#e5f0fa;border-radius:15px;padding:12px 0;margin-top:12px}
+  .cell{background:transparent;border:0;border-right:1px solid #c9dcee;border-radius:0;padding:3px 4px;box-shadow:none}
+  .cell:last-child{border-right:0}
+  .cell span{font-size:.68rem;letter-spacing:.07em;color:#526f8f}
+  .cell strong,.cell.axis strong{font-size:1.32rem;color:#0053a6;font-weight:700}
+  .meterrow{color:#607b95}
+  .btn{border-radius:999px}
+  .btn.pri,.btn.go{border-radius:999px;background:#005eb8}
+  .btn.go:disabled{background:#dce9f5;color:#5f7d9c}
+  .wrap>section.card{border:1px solid #e0e9f3;border-top:0;border-radius:16px;padding:15px 12px;background:#fff}
+  .wrap>section.card h2{font-size:1rem!important;color:#005eb8!important}
+  .rxtable th{background:#eaf3fb;color:#496c90}
+  .rxtable td{font-size:1.05rem;color:#005eb8}
+  .wrap>.rx-accordion{background:#e8f1fa;border:1px solid #dce7f2}
+  @media(max-width:350px){header{padding-left:15px;padding-right:15px}header .brand-logo{width:94px}.share-mini{font-size:.64rem}#voiceBtn{width:65px;min-width:65px;flex-basis:65px}.scanner-hero{margin-top:19px}}
 </style>
 </head>
 <body>
@@ -416,12 +464,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
         타겟 전송
       </button>
-      <button id="voiceBtn" class="share-mini" type="button" aria-label="음성지원 시작" aria-pressed="false"><span aria-hidden="true">🔊</span><span id="voiceLabel">음성지원</span></button>
+      <button id="voiceBtn" class="share-mini" type="button" aria-label="음성지원 시작" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="voiceLabel">음성지원</span></button>
     </div>
+    <div class="scanner-hero"><h2 class="scanner-name">Scanner</h2><div class="scanner-kicker">LENS MEASUREMENT</div><p>안경을 촬영하여 렌즈 도수를 확인해 보세요.</p></div>
   </header>
 
   <!-- 2. 좌우 선택 -->
-  <div class="scanner-heading"><h2 class="scanner-name">Scanner</h2>
+  <div class="scanner-heading">
   <div class="eye-sel">
     <button id="eyeR" class="eye-btn on" type="button" data-eye="R">
       <span>우안 R</span><span class="done" id="doneR"></span>
@@ -544,7 +593,7 @@
       <ol>
         <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
         <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
-        <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘타깃 촬영’을 누릅니다.</li>
+        <li>카메라 시작 버튼을 눌러 카메라가 켜지면 <b>안경을 두지 않은 상태</b>로 ‘타깃 촬영’을 누릅니다.</li>
         <li>타깃 촬영이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
       </ol>
       <h3>측정</h3>
