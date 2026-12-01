@@ -1627,7 +1627,7 @@ function saveEye(automatic){
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
     scrollScanner255("results");
   }
-  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,(savedEye==="R"?"오른쪽":"왼쪽")+" 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 "+(savedEye==="R"?"왼쪽":"오른쪽")+" 렌즈를 원 안에 넣어 주세요.",true);}}
+  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"좌안 측정. 왼쪽 렌즈를 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈를 원 안에 넣어 주세요.",true);}}
 }
 function renderResults(){
   ["R","L"].forEach(function(e){
