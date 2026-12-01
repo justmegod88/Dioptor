@@ -1283,27 +1283,32 @@ var scanFinished255=false, scrollSequence255=0;
 /* UX only: preserve actual camera dimensions, crop, guides and optical calculations. */
 function scrollScanner255(where){
   var seq=++scrollSequence255;
-  requestAnimationFrame(function(){
-    requestAnimationFrame(function(){
-      if(seq!==scrollSequence255)return;
-      var y=window.scrollY||window.pageYOffset||0;
-      var top=0, vv=window.visualViewport;
-      var offset=vv?vv.offsetTop:0;
-      if(where==="scan"){
-        var stage=$("stage").getBoundingClientRect(),live=document.querySelector(".live").getBoundingClientRect();
-        var height=vv?vv.height:window.innerHeight;
-        // Show the full camera and, if the available viewport permits, the live SPH/CYL/AXIS row.
-        var spare=Math.max(0,height-(live.bottom-stage.top)-12);
-        top=y+stage.top-offset-Math.min(8,spare);
-      }else if(where==="results"){
-        var result=$("clR").closest("section");
-        top=y+result.getBoundingClientRect().top-offset-8;
-      }
-      try{window.scrollTo({top:Math.max(0,top),behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
-      catch(e){window.scrollTo(0,Math.max(0,top));}
-    });
-  });
+  function move(){
+    if(seq!==scrollSequence255)return;
+    var root=document.scrollingElement||document.documentElement;
+    var target=where==="scan"?$("stage"):where==="results"?$("clR").closest("section"):null;
+    var vv=window.visualViewport;
+    var y=window.pageYOffset||root.scrollTop||0;
+    var top=target?y+target.getBoundingClientRect().top-(vv?vv.offsetTop:0)-4:0;
+    var max=Math.max(0,root.scrollHeight-root.clientHeight);
+    top=Math.max(0,Math.min(max,Math.round(top)));
+    // Numeric scrollTo avoids Safari's inconsistent asynchronous smooth scroll.
+    try{window.scrollTo(0,top);}catch(e){}
+    if(Math.abs(root.scrollTop-top)>3){
+      try{root.scrollTop=top;}catch(e){}
+    }
+    if(Math.abs(root.scrollTop-top)>3&&target){
+      try{target.scrollIntoView(true);}catch(e){}
+    }
+  }
+  // Move during the tap itself, then retry after mobile browser chrome settles.
+  move();
+  setTimeout(move,150);
+  setTimeout(move,450);
 }
+function cancelScannerScroll255(){++scrollSequence255;}
+window.addEventListener("touchstart",cancelScannerScroll255,{passive:true});
+window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
   scanFinished255=false;VO.done=false;resetAutoSequence();
@@ -1313,8 +1318,9 @@ function restartCompleted255(){
   setBanner("먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
 }
 function startCam(){
+ scrollScanner255("scan");
  if(cameraOpening255)return cameraOpening255;
- if(S.stream&&S.timer){scrollScanner255("scan");return Promise.resolve(true);}
+ if(S.stream&&S.timer)return Promise.resolve(true);
  cameraOpening255=openCamera255().then(function(ok){if(ok)scrollScanner255("scan");return ok;}).finally(function(){cameraOpening255=null;});
  return cameraOpening255;
 }
@@ -1804,7 +1810,7 @@ function demo(){
 /* ---------- 이벤트 ---------- */
 $("eyeR").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("R");});
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
-$("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;startReference();});
+$("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;startReference();scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
 $("resetBtn").addEventListener("click",function(){
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
