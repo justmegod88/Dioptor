@@ -1308,7 +1308,9 @@ function restartCompleted255(){
   if(!scanFinished255)return;
   scanFinished255=false;VO.done=false;resetAutoSequence();
   S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
-  setEye("R");renderResults();renderEyeTabs();
+  S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.last=null;S.bad=0;
+  setEye("R");renderResults();renderEyeTabs();setReferenceUI();
+  setBanner("먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
 }
 function startCam(){
  if(cameraOpening255)return cameraOpening255;
