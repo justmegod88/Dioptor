@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0f18">
-<title>Lens Meter | 255 Voice · Compact</title>
+<meta name="theme-color" content="#005eb8">
+<meta name="color-scheme" content="light">
+<title>ACUVUE Scanner | Curve</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -342,6 +343,52 @@
   #empty .intro-start{flex:none;width:100%;min-height:42px;border:1px solid #cdd9e7;border-radius:10px;background:#eef3f8;color:#183850;font-weight:800;cursor:pointer}
   #empty:not(.hidden) + #banner{visibility:hidden}
   #empty:not(.hidden) + #banner.ok,#empty:not(.hidden) + #banner.warn,#empty:not(.hidden) + #banner.bad{visibility:visible;top:8px;bottom:auto;z-index:2;pointer-events:none}
+
+  /* Design editions: baseline camera geometry is intentionally untouched.
+     No changes to .wrap width/padding, .card width/padding/border width,
+     .stage size/position/aspect-ratio, video sizing/object-fit, or guide geometry. */
+  html,body{background:linear-gradient(180deg,#f3f7fc 0%,#e8f1fa 100%)}
+  header{background:linear-gradient(118deg,#0054a9,#005eb8 56%,#1876bb);box-shadow:none}
+  header .brand-logo{width:clamp(100px,31vw,136px)}
+  header .share-mini{background:transparent;border:0;box-shadow:none;backdrop-filter:none;font-size:.73rem;padding:0 3px;font-weight:650}
+  header .share-mini svg{width:14px;height:14px}
+  header #voiceBtn{width:74px;min-width:74px;flex-basis:74px}
+  header #voiceBtn[aria-pressed="true"]{background:rgba(255,255,255,.16)}
+  .scanner-heading{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:0 2px}
+  .scanner-heading .eye-sel{margin:0;padding:3px;gap:3px;border:0;border-radius:999px;background:#e2eaf3;box-shadow:none;grid-template-rows:40px}
+  .scanner-heading .eye-btn{height:40px;min-height:40px;border-radius:999px;padding:2px 3px;color:#506c86;font-size:.83rem;font-weight:650}
+  .scanner-heading .eye-btn.on{background:#005eb8;color:white;box-shadow:none}
+  .scanner-heading .eye-btn .done{color:#0c804b}
+  .scanner-heading .eye-btn.on .done{color:#fff}
+  #refBox,#refBox.ready{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px;padding:13px 14px;background:#e8f2fc;border:1px solid #d4e5f6;border-radius:13px;box-shadow:none}
+  #refBox.ready{background:#e5f2ff;border-color:#bad8f0}
+  #refBox>div{min-width:0}
+  #refBox #refTitle{color:#174d80;font-size:.83rem;line-height:1.4;font-weight:700;letter-spacing:-.025em;margin-bottom:4px;word-break:keep-all;overflow-wrap:anywhere}
+  #refBox #refState{color:#526e88;font-size:.72rem;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  #refBox #refBtn{min-height:42px;padding:8px 12px;border-radius:9px;white-space:nowrap;background:#005eb8;color:white;border:0;box-shadow:none;font-size:.78rem}
+  #refBox #refBtn:disabled{opacity:1;background:#d5e4f3;color:#526f8d}
+  .live{gap:0;background:#e4effa;border-radius:14px;padding:10px 0;margin-top:10px}
+  .cell{background:transparent;border:0;border-right:1px solid #cbdced;box-shadow:none;border-radius:0}
+  .cell:last-child{border-right:0}
+  .cell span{color:#557390;font-size:.68rem;letter-spacing:.06em}
+  .cell strong,.cell.axis strong{color:#005eb8;font-weight:700}
+  .meterrow{color:#607b95}
+  .row .btn{border-radius:10px;box-shadow:none}
+  .row .btn.go{background:#005eb8}
+  .row .btn.go:disabled{opacity:1;background:#d5e4f3;color:#526f8d}
+  .rxtable th{background:#e9f2fb;color:#4c6f90}
+  .rxtable td.eye{color:#56738e}
+  .wrap>.rx-accordion{background:#e8f1fa}
+  @media(max-width:350px){header .brand-logo{width:94px}header .share-mini{font-size:.65rem}header #voiceBtn{width:65px;min-width:65px;flex-basis:65px}#refBox,#refBox.ready{padding:11px 10px;gap:8px}#refBox #refBtn{padding:8px 9px}}
+
+  /* A: short matte curved header, Scanner only. */
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;position:relative;isolation:isolate;align-items:center;background:none;min-height:0;padding:10px 19px 26px;margin-bottom:8px}
+  header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(118deg,#0054a9,#005eb8 58%,#1876bb);border-radius:0 0 100% 0 / 0 0 24% 0}
+  .scanner-hero{grid-column:1/-1;margin-top:13px;padding-left:11px;border-left:1px solid #b9d9f5}
+  .scanner-hero .scanner-name{font-family:"Helvetica Neue",-apple-system,BlinkMacSystemFont,Arial,sans-serif;font-weight:300;font-size:clamp(1.9rem,8.4vw,2.45rem);line-height:1.04;letter-spacing:-.035em;color:#fff;margin:0}
+  .scanner-heading{justify-content:center}
+  .scanner-heading .eye-sel{width:min(230px,74%)}
+  @media(max-width:350px){header{padding:9px 14px 22px}.scanner-hero{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -360,26 +407,27 @@
       <path d="M102.746 26.1629L112.675 0.998173H115.556L103.414 30.7343H100.535L88.246 0.998173H92.576L102.746 26.1629Z"></path>
       <path d="M24.2296 30.6054H28.6588L15.1913 0.786302H10.6038V1.01363C11.9764 1.91434 12.0798 3.15333 11.2502 5.2381L0 30.6054H3.1083L6.86193 21.6738H20.4242L24.2296 30.6054ZM7.82513 19.3735L13.5838 5.66474L19.4341 19.3735H7.82513Z"></path>
       <path d="M140.627 19.8313V1.00488L143.344 1.00271V19.7494C143.344 26.1869 139.113 31.3002 131.709 31.3002C124.304 31.3002 119.757 26.8075 119.757 20.2774V1.00918H123.675V20.0791C123.675 24.4048 125.061 29.0506 131.695 29.0506C137.934 29.0506 140.627 25.3325 140.627 19.8313Z"></path>
-    </svg><span>Lens Meter</span></h1>
+    </svg></h1>
     </div>
     <div class="head-actions">
       <button id="tgtBtn" class="share-mini" type="button" aria-label="ACUVUE 타겟 전송">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
         타겟 전송
       </button>
-      <button id="voiceBtn" class="share-mini" type="button" aria-label="음성지원 시작" aria-pressed="false"><span aria-hidden="true">🔊</span><span id="voiceLabel">음성지원</span></button>
+      <button id="voiceBtn" class="share-mini" type="button" aria-label="음성지원 시작" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="voiceLabel">음성지원</span></button>
     </div>
+    <div class="scanner-hero"><h2 class="scanner-name">Scanner</h2></div>
   </header>
 
   <!-- 2. 좌우 선택 -->
-  <div class="eye-sel">
+  <div class="scanner-heading"><div class="eye-sel">
     <button id="eyeR" class="eye-btn on" type="button" data-eye="R">
-      <span>우안 (Right)</span><span class="done" id="doneR"></span>
+      <span>우안 R</span><span class="done" id="doneR"></span>
     </button>
     <button id="eyeL" class="eye-btn" type="button" data-eye="L">
-      <span>좌안 (Left)</span><span class="done" id="doneL"></span>
+      <span>좌안 L</span><span class="done" id="doneL"></span>
     </button>
-  </div>
+  </div></div>
 
   <!-- 3. 촬영 -->
   <div class="card">
@@ -498,7 +546,7 @@
       <ol>
         <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
         <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
-        <li>카메라가 자동으로 켜지면 <b>안경을 두지 않은 상태</b>로 ‘타깃 촬영’을 누릅니다.</li>
+        <li>카메라 시작 버튼을 눌러 카메라가 켜지면 <b>안경을 두지 않은 상태</b>로 ‘타깃 촬영’을 누릅니다.</li>
         <li>타깃 촬영이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
       </ol>
       <h3>측정</h3>
