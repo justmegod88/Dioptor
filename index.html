@@ -390,6 +390,16 @@
   .scanner-heading{justify-content:center}
   .scanner-heading .eye-sel{width:min(230px,74%)}
   @media(max-width:350px){header{padding:9px 14px 22px}.scanner-hero{margin-top:10px}}
+
+  /* Completion dialog: isolated styles, no change to camera or measurement layout. */
+  #scanComplete255{z-index:85;background:rgba(11,31,53,.54)}
+  #scanComplete255 .complete-panel{width:min(360px,100%);padding:30px 22px 22px;border-radius:22px;text-align:center;box-shadow:0 24px 80px rgba(8,34,65,.25)}
+  #scanComplete255 .complete-symbol{width:58px;height:58px;display:grid;place-items:center;margin:0 auto 18px;border-radius:50%;background:#eaf4fd;color:#005eb8}
+  #scanComplete255 .complete-title{font-size:1.27rem;font-weight:750;letter-spacing:-.045em;color:#12304d;margin:0 0 26px;line-height:1.4;word-break:keep-all}
+  #scanComplete255 .complete-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #scanComplete255 .complete-actions .btn{min-height:49px;border-radius:12px;font-size:.96rem;font-weight:700}
+  #scanComplete255 .complete-actions .btn.go{background:#005eb8;color:white;border-color:#005eb8}
+  #scanComplete255 .complete-actions .btn:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -583,6 +593,19 @@
   </div>
 </div>
 
+<!-- Both-eye measurement completion -->
+<div id="scanComplete255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanCompleteTitle255">
+  <div class="modal complete-panel">
+    <div class="complete-symbol" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>
+    </div>
+    <h2 id="scanCompleteTitle255" class="complete-title">측정이 완료되었습니다</h2>
+    <div class="complete-actions">
+      <button id="scanRetry255" class="btn" type="button">재측정</button>
+      <button id="scanNext255" class="btn go" type="button">다음</button>
+    </div>
+  </div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <canvas id="work" class="hidden"></canvas>
 
@@ -1654,6 +1677,30 @@ function renderLive(gotOne){
 }
 
 /* ---------- 저장/결과 ---------- */
+/* Completion flow. Set this URL when the next destination becomes available. */
+var SCAN_NEXT_URL_255="";
+function closeScanComplete255(){
+  $("scanComplete255").classList.add("hidden");
+}
+function showScanComplete255(){
+  if(!S.results.R||!S.results.L)return;
+  $("scanComplete255").classList.remove("hidden");
+  try{$("scanNext255").focus({preventScroll:true});}catch(e){}
+}
+function nextScanComplete255(){
+  closeScanComplete255();
+  if(SCAN_NEXT_URL_255){window.location.assign(SCAN_NEXT_URL_255);return;}
+  // Until the destination is supplied, return to the completed results.
+  scrollScanner255("results");
+}
+function retryScanComplete255(){
+  var useVoice=VO.on;
+  closeScanComplete255();
+  $("resetBtn").click();
+  // Start a fresh right-eye session with a fresh reference, in the same mode.
+  if(useVoice)toggleVoice255();
+  else startCam();
+}
 function saveEye(automatic){
   if(scanFinished255)return;
   automatic=automatic===true;
@@ -1675,6 +1722,7 @@ function saveEye(automatic){
     scanFinished255=true;
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
     scrollScanner255("results");
+    showScanComplete255();
   }
   if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"우안 측정 완료! 이제 왼쪽 렌즈를 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈를 원 안에 넣어 주세요.",true);}}
 }
@@ -1861,7 +1909,16 @@ $("eyeR").addEventListener("click",function(){if(scanFinished255){restartComplet
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
 $("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;startReference();scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
+$("scanNext255").addEventListener("click",nextScanComplete255);
+$("scanRetry255").addEventListener("click",retryScanComplete255);
+$("scanComplete255").addEventListener("keydown",function(e){
+  if(e.key!=="Tab")return;
+  e.preventDefault();
+  var retry=$("scanRetry255"),next=$("scanNext255");
+  (document.activeElement===next?retry:next).focus();
+});
 $("resetBtn").addEventListener("click",function(){
+  closeScanComplete255();
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
   if(voiceSupported())window.speechSynthesis.cancel();
   scanFinished255=false;resetAutoSequence();stopCam();
