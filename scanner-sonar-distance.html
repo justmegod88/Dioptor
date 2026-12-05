@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ACUVUE Scanner | Acoustic Distance Lab</title>
+<style>
+:root{color-scheme:light;--blue:#005eb8;--navy:#143a60;--muted:#60758c;--line:#dce7f2}*{box-sizing:border-box}body{margin:0;background:#f1f6fb;color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}main{max-width:560px;margin:auto;padding:18px 0 30px}.brand{font-size:12px;font-weight:700;letter-spacing:2.5px;color:var(--blue)}h1{font-size:29px;font-weight:300;margin:7px 0 3px}p{font-size:13px;line-height:1.65;margin:8px 0;color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px;box-shadow:0 5px 18px #143a6008}.dark{background:linear-gradient(145deg,#10375d,#005eb8);color:white;border:0}.dark p{color:#dcecff}.caption{font-size:11px;letter-spacing:.5px;color:#abcde9}.value{font-size:42px;letter-spacing:-1.5px;font-weight:300;font-variant-numeric:tabular-nums;margin:10px 0 3px}.small{font-size:12px;line-height:1.5}.status{font-size:14px;font-weight:700;line-height:1.6}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:1px solid #cbdced;border-radius:12px;padding:13px 12px;font-size:14px;font-weight:650;background:white;color:var(--blue);flex:1;min-height:44px;cursor:pointer}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.42;cursor:default}button.full{width:100%;margin-top:9px}label{font-size:12px;color:var(--muted)}select{border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--navy);background:white;max-width:100%}canvas{width:100%;height:156px;display:block}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}th,td{text-align:left;padding:9px 3px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}.tag{font-size:11px;display:inline-block;border-radius:6px;padding:4px 7px;background:#eaf2fa;color:#36648d}.note{background:#f4f7fa;padding:10px;border-radius:10px;font-size:12px;line-height:1.6;color:var(--muted)}#log{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.6;color:#405d75;font-variant-numeric:tabular-nums}h2{font-size:15px;margin:0 0 7px}.progress{height:4px;border-radius:4px;background:#e4edf6;overflow:hidden;margin-top:10px}.progress span{display:block;background:#009c95;height:100%;width:0%}a{color:var(--blue)} 
+</style></head><body><main>
+<div class="brand">ACUVUE · DISTANCE LAB</div><h1>Acoustic Scanner</h1><p>스피커의 짧은 소리와 마이크에 돌아온 반사음으로 근거리 측정 가능성을 확인합니다. 자·마커·타깃 크기 입력 불필요.</p>
+<div class="card dark"><div class="caption">반사음 거리 후보 · 검증 전</div><div id="value" class="value">— cm</div><div id="range" class="small">스피커–마이크 간격을 알 수 없어 실제 거리 범위로 표시합니다.</div><p id="status" class="status" role="status" aria-live="polite">1. 마이크 시작을 눌러 주세요.</p></div>
+<div class="card"><h2>측정 준비 <span class="tag">실험용</span></h2><p>이어폰·블루투스 연결을 해제하고, 조용한 곳에서 휴대폰을 귀에서 멀리 두세요. 낮은 볼륨으로 짧은 소리가 나옵니다. 불편하면 즉시 중지하세요.</p>
+<div class="row"><button id="start" class="primary">1. 마이크 시작</button><button id="stop" disabled>중지</button></div>
+<p id="audioState">오디오 연결 전</p><div class="row"><label for="band">소리 대역</label><select id="band"><option value="wide">8–18 kHz (기본)</option><option value="lower">4–12 kHz (대체)</option></select></div>
+</div>
+<div class="card"><h2>반사음 비교</h2><p>2. 타깃을 치우거나 빈 공간을 향해 휴대폰을 고정한 상태에서 기기 자체 반사음을 기록합니다. 정확한 거리를 등록하는 과정은 아닙니다.</p><button id="baseline" class="full" disabled>2. 배경 반사음 기록</button>
+<p>3. 책이나 태블릿을 휴대폰 뒤쪽에 평행하게 두고 스피커·마이크 구멍을 막지 않은 상태로 측정합니다. 주변 물체와의 반사도 함께 잡힐 수 있습니다.</p><button id="measure" class="full primary" disabled>3. 타깃 반사음 측정</button><div class="progress"><span id="progress"></span></div><p id="hint">배경 기록 없이도 측정 가능하지만 신호 분리가 더 어렵습니다.</p></div>
+<div class="card"><h2>반사음 신호</h2><p>가로축: 직접음 이후 추가 경로 길이의 절반. 실제 카메라–타깃 거리와 같지 않을 수 있습니다.</p><canvas id="graph" width="520" height="180"></canvas><table><thead><tr><th>추가 경로/2</th><th>거리 범위*</th><th>반복</th><th>신호</th></tr></thead><tbody id="peaks"><tr><td colspan="4">측정 전</td></tr></tbody></table><p class="small">* 평행한 평면과 스피커–마이크 간격 0~15cm를 가정한 예시 범위. 20cm를 보증하지 않습니다.</p></div>
+<div class="card"><h2>진단</h2><div id="log">마이크 연결 후 표시됩니다.</div><div class="note">오디오 데이터는 브라우저 안에서만 처리하며 저장하거나 전송하지 않습니다. 이 페이지는 안경 도수를 측정하지 않습니다. 배경과 타깃을 비교해도 반사원이 책인지 확정할 수 없습니다.</div></div>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id), C=343.4;
+let ctx=null,stream=null,source=null,node=null,mute=null,active=false,busy=false,rec=null,base=null,runId=0,backend="",currentBand="",settings={},outSource=null;
+function status(t){$("status").textContent=t}
+function progress(p){$("progress").style.width=p+"%"}
+function controls(){ $("start").disabled=active||busy;$("stop").disabled=!active&&!busy;$("baseline").disabled=!active||busy;$("measure").disabled=!active||busy;$("band").disabled=busy;}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function collect(a){if(!rec||!a||!a.length)return;let n=Math.min(a.length,rec.data.length-rec.i);if(n>0){rec.data.set(a.subarray(0,n),rec.i);rec.i+=n;}}
+async function begin(){
+ if(active||busy)return;
+ const id=++runId;busy=true;controls();status("마이크 권한 요청 중"); 
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error("HTTPS Safari에서 열어 주세요.");
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("Web Audio 미지원");
+  ctx=new AC({latencyHint:"interactive"});await ctx.resume();
+  try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1},video:false});
+  if(id!==runId){stream.getTracks().forEach(t=>t.stop());throw Error("취소됨");}
+  settings=stream.getAudioTracks()[0].getSettings();source=ctx.createMediaStreamSource(stream);mute=ctx.createGain();mute.gain.value=0;mute.connect(ctx.destination);
+  try{
+   if(!ctx.audioWorklet)throw Error("AudioWorklet 없음");
+   const code="class Capture extends AudioWorkletProcessor{process(inputs){let a=inputs[0]&&inputs[0][0];if(a&&a.length)this.port.postMessage(a.slice());return true}}registerProcessor('capture',Capture);";
+   const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));try{await ctx.audioWorklet.addModule(url)}finally{URL.revokeObjectURL(url)}
+   node=new AudioWorkletNode(ctx,"capture",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+   node.port.onmessage=e=>collect(e.data);backend="AudioWorklet";
+  }catch(e){node=ctx.createScriptProcessor(2048,1,1);node.onaudioprocess=e=>collect(e.inputBuffer.getChannelData(0));backend="ScriptProcessor";}
+  source.connect(node);node.connect(mute);await ctx.resume();
+  if(id!==runId)throw Error("취소됨");
+  active=true;base=null;status("마이크 준비 완료 · 배경 기록 권장");
+  $("audioState").textContent=ctx.sampleRate+" Hz · "+backend+" · 에코 제거 "+(settings.echoCancellation===false?"꺼짐":settings.echoCancellation===true?"켜짐 (측정 제한)":"확인 불가");
+  $("log").textContent=JSON.stringify({sampleRate:ctx.sampleRate,backend,echoCancellation:settings.echoCancellation,noiseSuppression:settings.noiseSuppression,autoGainControl:settings.autoGainControl,channelCount:settings.channelCount},null,2);
+ }catch(e){if(id===runId){await stop(false);status("오디오 시작 실패: "+(e.message||e));}}finally{busy=false;controls()}
+}
+async function stop(show=true){
+ ++runId;active=false;busy=false;rec=null;base=null;
+ try{outSource?.stop()}catch(e){}outSource=null;
+ try{node?.disconnect();source?.disconnect();mute?.disconnect()}catch(e){}
+ stream?.getTracks().forEach(t=>t.stop());try{await ctx?.close()}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type="auto"}catch(e){}
+ ctx=null;stream=null;node=null;source=null;mute=null;progress(0);controls();if(show)status("중지됨 · 다시 마이크 시작 가능");
+}
+function chirp(fs,band){
+ const f0=band==="lower"?4000:8000,f1=Math.min(band==="lower"?12000:18000,fs*.43);
+ if(f1-f0<2500)throw Error("샘플레이트가 너무 낮습니다. 낮은 소리 대역으로 시도하세요.");
+ const N=Math.round(.012*fs),a=new Float32Array(N),b=new Float32Array(N);let energy=0;
+ for(let i=0;i<N;i++){let t=i/fs,u=i/(N-1),win=Math.sin(Math.PI*u)**2,phase=2*Math.PI*(f0*t+(f1-f0)*t*t/(2*(N/fs)));a[i]=win*Math.sin(phase);b[i]=win*Math.cos(phase);energy+=a[i]*a[i]}
+ return {a,b,energy,f0,f1};
+}
+function correlate(data,ch,maxLag){
+ const n=Math.min(maxLag,data.length-ch.a.length),mag=new Float32Array(Math.max(0,n));
+ for(let k=0;k<n;k++){let a=0,b=0;for(let j=0;j<ch.a.length;j++){let x=data[k+j];a+=x*ch.a[j];b+=x*ch.b[j]}mag[k]=Math.hypot(a,b)/ch.energy}
+ return mag;
+}
+function med(a){let b=a.filter(Number.isFinite).sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN}
+function peakAt(a,i){return i>0&&i<a.length-1&&a[i]>=a[i-1]&&a[i]>a[i+1]}
+function locateDirect(m,fs){
+ // Search all recording delays; the earliest prominent correlation lobe is a direct-path candidate, not a guaranteed direct path.
+ let max=0,mi=0;for(let i=0;i<m.length;i++)if(m[i]>max){max=m[i];mi=i}
+ const noise=med(Array.from(m).filter((_,i)=>Math.abs(i-mi)>fs*.004));
+ if(!Number.isFinite(noise)||max<Math.max(.00004,noise*9))return {ok:false,max,noise};
+ const threshold=Math.max(max*.28,noise*10),radius=Math.max(2,Math.round(fs*.00018));
+ for(let i=radius;i<=mi;i++){
+  if(m[i]<threshold||!peakAt(m,i))continue;
+  let best=true;for(let j=i-radius;j<=i+radius;j++)if(m[j]>m[i]){best=false;break}
+  if(best)return {ok:true,idx:i,peak:m[i],max,noise};
+ }
+ return {ok:true,idx:mi,peak:max,max,noise};
+}
+async function ping(ch,id){
+ if(id!==runId||!ctx)throw Error("중지됨");
+ const fs=ctx.sampleRate,record={data:new Float32Array(Math.ceil(fs*.40)),i:0};
+ rec=record;await wait(75);if(id!==runId||!ctx)throw Error("중지됨");
+ const buffer=ctx.createBuffer(1,ch.a.length,fs);buffer.getChannelData(0).set(ch.a.map(v=>v*.085));
+ const osc=ctx.createBufferSource();outSource=osc;osc.buffer=buffer;osc.connect(ctx.destination);osc.start(ctx.currentTime+.015);
+ await wait(260);if(id!==runId||!ctx)throw Error("중지됨");rec=null;outSource=null;osc.disconnect();
+ const data=record.data.subarray(0,record.i);let rms=0,clip=0;for(const v of data){rms+=v*v;if(Math.abs(v)>.98)clip++}rms=Math.sqrt(rms/Math.max(1,data.length));
+ if(data.length<fs*.12)return {ok:false,reason:"마이크 표본 부족",samples:data.length,rms};
+ if(clip>data.length*.005)return {ok:false,reason:"마이크 클리핑",samples:data.length,rms};
+ const m=correlate(data,ch,Math.min(data.length-ch.a.length,Math.round(fs*.32))),d=locateDirect(m,fs);
+ if(!d.ok)return {ok:false,reason:"직접음 후보 없음",samples:data.length,rms,peak:d.max,noise:d.noise};
+ const count=Math.round(fs*.0055),profile=new Float32Array(count);
+ if(d.idx+count>=m.length)return {ok:false,reason:"반사음 분석 구간 부족",samples:data.length,rms};
+ for(let k=0;k<count;k++)profile[k]=m[d.idx+k]/d.peak;
+ return {ok:true,profile,direct:d.idx/fs*1000,snr:d.peak/Math.max(1e-9,d.noise),rms,samples:data.length};
+}
+function aggregate(rows){const p=rows[0].profile,o=new Float32Array(p.length);for(let i=0;i<p.length;i++)o[i]=med(rows.map(r=>r.profile[i]));return o}
+function diff(p,b){return Float32Array.from(p,(v,i)=>Math.max(0,v-(b?.[i]||0)))}
+function intervalCm(delta){return [delta,Math.sqrt(delta*(delta+15))]}
+function candidates(profile,rows,background,fs){
+ let d=diff(profile,background),noise=med(Array.from(d).slice(Math.round(fs*.0037))),min=Math.ceil(fs*.00035),max=Math.min(d.length-2,Math.floor(fs*.0045)),out=[];
+ const threshold=Math.max(.035,noise*4.5);
+ for(let i=min;i<=max;i++){
+  if(d[i]<threshold||!peakAt(d,i))continue;
+  const radius=Math.round(fs*.00014);let strongest=true;for(let j=Math.max(min,i-radius);j<=Math.min(max,i+radius);j++)if(d[j]>d[i]){strongest=false;break}if(!strongest)continue;
+  let repeat=0;
+  for(let r of rows){let v=0;for(let j=Math.max(min,i-radius);j<=Math.min(max,i+radius);j++)v=Math.max(v,r.profile[j]-(background?.[j]||0));if(v>=Math.max(threshold*.7,d[i]*.45))repeat++}
+  if(repeat<Math.ceil(rows.length*.66))continue;
+  const cm=i/fs*C*50;out.push({cm,i,amp:d[i],repeat,n:rows.length});
+ }
+ return out.sort((a,b)=>b.amp-a.amp).filter((p,i,a)=>!a.slice(0,i).some(q=>Math.abs(q.cm-p.cm)<2.2)).slice(0,5);
+}
+function plot(p,b,fs){
+ const cv=$("graph"),g=cv.getContext("2d"),w=cv.width,h=cv.height,left=32,right=w-10,top=12,bottom=h-29;
+ g.clearRect(0,0,w,h);g.fillStyle="#f7fafd";g.fillRect(0,0,w,h);g.font="11px -apple-system,sans-serif";g.fillStyle="#60758c";g.strokeStyle="#dce7f2";
+ for(let cm=0;cm<=80;cm+=10){let x=left+(right-left)*cm/80;g.beginPath();g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();g.fillText(cm,x-6,h-10)}
+ const length=Math.min(p.length,Math.round(80/(C*50)*fs)),max=Math.max(.1,...Array.from(p.slice(0,length)),...Array.from(b?.slice(0,length)||[]));
+ function line(a,color){if(!a)return;g.strokeStyle=color;g.lineWidth=1.8;g.beginPath();for(let i=0;i<length;i++){let x=left+(right-left)*(i/fs*C*50)/80,y=bottom-(bottom-top)*Math.min(1,a[i]/max);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ line(b,"#9aaec1");line(p,"#005eb8");if(b)line(diff(p,b),"#009c95");g.fillStyle="#60758c";g.fillText("cm",w-21,h-10);
+}
+function table(ps){
+ $("peaks").replaceChildren();
+ if(!ps.length){let tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=4;td.textContent="반복되는 반사음 후보 없음";tr.append(td);$("peaks").append(tr);return}
+ for(let p of ps){let tr=document.createElement("tr"),rr=intervalCm(p.cm);for(const t of [p.cm.toFixed(1)+"cm",rr.map(x=>x.toFixed(1)).join("–")+"cm",p.repeat+"/"+p.n,(p.amp*100).toFixed(1)+"%"]){let td=document.createElement("td");td.textContent=t;tr.append(td)}$("peaks").append(tr)}
+}
+async function scan(kind){
+ if(!active||busy)return;busy=true;controls();const id=runId,band=$("band").value,fs=ctx.sampleRate;
+ try{
+  if(ctx.state!=="running")await ctx.resume();
+  if(currentBand!==band){base=null;currentBand=band}
+  const ch=chirp(fs,band),rows=[],notes=[],count=7;
+  $("value").textContent="— cm";$("range").textContent="반사음 수집 중";table([]);
+  status((kind==="base"?"배경":"타깃")+" 측정 중 · 움직이지 마세요");
+  for(let i=0;i<count;i++){
+   if(id!==runId)throw Error("중지됨");
+   const p=await ping(ch,id);notes.push(p);if(p.ok)rows.push(p);progress((i+1)/count*100);
+   $("hint").textContent="신호 "+(i+1)+"/"+count+" · 직접음 후보 "+rows.length+"회";await wait(120);
+  }
+  const direct=rows.map(r=>r.direct),snr=rows.map(r=>r.snr);
+  $("log").textContent=fs+" Hz · "+backend+" · "+ch.f0+"–"+ch.f1+"Hz\n직접음 후보 "+rows.length+"/"+count+" · 중앙 SNR "+(rows.length?med(snr).toFixed(1):"—")+"\n"+notes.map((r,i)=>"#"+(i+1)+" "+(r.ok?"직접음 "+r.direct.toFixed(1)+"ms · SNR "+r.snr.toFixed(1):r.reason)+" · 표본 "+r.samples+" · RMS "+(r.rms||0).toFixed(5)).join("\n");
+  if(rows.length<4)throw Error("스피커 소리가 마이크에서 충분히 검출되지 않았어요. 블루투스를 해제하고 낮은 대역으로 시도해 주세요.");
+  const p=aggregate(rows);
+  if(kind==="base"){base={profile:p,band,fs};plot(p,null,fs);status("배경 기록 완료 · 타깃을 비춰 주세요");$("range").textContent="배경 신호 저장 완료 (거리 등록 없음)";return}
+  const bg=base&&base.band===band&&base.fs===fs?base.profile:null,ps=candidates(p,rows,bg,fs);plot(p,bg,fs);table(ps);
+  if(!ps.length){status("안정적인 반사음 후보를 찾지 못했어요");$("range").textContent="평평한 타깃을 가까이 놓고 다시 시도해 주세요.";return}
+  const q=ps[0],rr=intervalCm(q.cm);
+  $("value").textContent=q.cm.toFixed(1)+" cm";
+  $("range").textContent="추가 경로/2 · 평면 거리 예시 "+rr.map(v=>v.toFixed(1)).join("–")+"cm";
+  status(bg?"반사음 후보 검출 · 타깃 여부 미확인":"배경 미비교 · 직접음/기기 반사일 수 있음");
+  $("hint").textContent="청록색은 배경 대비 증가량입니다. 책을 앞뒤로 옮겨 후보도 함께 변화하는지 확인하세요.";
+ }catch(e){if(id===runId){status("측정 실패: "+(e.message||e));$("range").textContent="거리 확정 불가";}}
+ finally{if(id===runId){busy=false;rec=null;controls();progress(0)}}
+}
+$("start").onclick=begin;$("stop").onclick=()=>stop();$("baseline").onclick=()=>scan("base");$("measure").onclick=()=>scan("target");$("band").onchange=()=>{base=null;$("hint").textContent="대역 변경: 배경을 다시 기록해 주세요."};
+window.addEventListener("pagehide",()=>stop(false));document.addEventListener("visibilitychange",()=>{if(document.hidden&&active)stop(false)});
+controls();
+</script></body></html>
