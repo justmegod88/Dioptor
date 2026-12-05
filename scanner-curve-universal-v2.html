@@ -2105,7 +2105,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const $=id=>document.getElementById(id),api=()=>window.AROptics255;
 let renderer=null,scene=null,camera=null,session=null,viewerSpace=null,localSpace=null,sources=[],sourceNotes=[],frameCount=0,poseCount=0,hitCount=0,history=[],lastUpdate=0,acq=[],anchor=null,trackHistory=[],lastPose=null,lastRealHit=0;
 let androidGL=null,androidBinding=null,androidFB=null,androidPixels=null,androidRAF=null,nativeAndroid=false,androidCanvas=null;
+const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1";
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
+let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
@@ -2127,20 +2129,21 @@ window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(ol
 window.ARStart255=async function(){
  if(session)return true;
  if(starting)return false;
- if(!navigator.xr){
- if(isIOS){
+ if(!navigator.xr||(isIOS&&!launchRequested&&xrSupported===false)){
+ if(isIOS||launchRequested){
   const u=new URL(location.href);
   if(u.searchParams.get("arlaunch")==="1"){
    api().notice("ARKit 연결 준비 중 · 카메라 시작을 다시 눌러 주세요","warn");return false;
   }
   u.searchParams.set("arlaunch","1");
   api().notice("iPhone AR 환경으로 연결합니다");
-  location.assign("https://appclip.needle.tools/ar?url="+encodeURIComponent(u.href));
+  const back=new URL(u.href);back.searchParams.delete("arlaunch");
+  location.assign("https://appclip.needle.tools/ar?url="+encodeURIComponent(u.href)+"&returnTo="+encodeURIComponent(back.href));
   return false;
  }
  return window.ARUseManual255();
 }
- starting=true;const id=++epoch;let ss;nativeAndroid=isAndroid&&!isIOS&&typeof window.NeedleGoNativeScreenshot!=="function";
+ starting=true;const id=++epoch;let ss;nativeAndroid=isAndroid&&!isIOS&&!launchRequested&&!window.ARLaunchGranted255&&typeof window.NeedleGoNativeScreenshot!=="function";
  try{
   if(!nativeAndroid&&!renderer){renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType("local");renderer.domElement.id="arXR255";document.body.appendChild(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,20);}
   if(!nativeAndroid)renderer.domElement.style.display="block";
@@ -2313,24 +2316,29 @@ function loop(t,frame){
 
  // A launch from Safari preserves the requested AR start. An App Clip grant
  // can arrive before this module is initialized, so replay it once XR exists.
- const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1";
- let autoTried=false,checking=false;
+ let autoTried=false,checking=false,grantVersion=0,attemptGrant=-1;
+ async function probeXR(){try{xrSupported=!!(await navigator.xr?.isSessionSupported("immersive-ar"));}catch(e){xrSupported=false;}}
+ probeXR();
  async function tryAppClipStart(){
-   if(!isIOS||window.ARManual255||session||starting||autoTried||checking||!navigator.xr)return;
+   if(window.ARManual255||session||starting||checking||!navigator.xr)return;
    if(!launchRequested&&!window.ARLaunchGranted255)return;
+   if(autoTried&&attemptGrant===grantVersion)return;
    checking=true;
    try{
     if(!(await navigator.xr.isSessionSupported("immersive-ar")))return;
-    autoTried=true;
+    if(session||starting||window.ARManual255)return;
+    autoTried=true;attemptGrant=grantVersion;
+    api().notice("ARKit 카메라 자동 연결 중","warn");
     const ok=await window.ARStart255();
-    if(!ok&&!session){api().notice("ARKit 준비 완료 · 카메라 시작을 한 번 눌러 주세요","warn");}
-   }catch(e){api().notice("ARKit 준비 중 · 카메라 시작을 눌러 주세요","warn");}
+    if(!ok&&!session){api().notice("자동 시작이 허용되지 않았습니다 · 카메라 시작을 한 번 눌러 주세요","warn");}
+   }catch(e){api().notice("ARKit 연결 확인 필요 · 카메라 시작을 눌러 주세요","warn");}
    finally{checking=false;}
  }
- window.addEventListener("scanner-ar-granted",()=>{if(!session&&!starting){autoTried=false;tryAppClipStart();}});
- if(isIOS&&(launchRequested||window.ARLaunchGranted255)){
+ window.addEventListener("scanner-ar-granted",()=>{grantVersion++;tryAppClipStart();});
+ if(launchRequested||window.ARLaunchGranted255){
+   api().notice("ARKit 연결 중 · 카메라 자동 시작","warn");
    let attempts=0;
-   const startTimer=setInterval(()=>{tryAppClipStart();if(session||autoTried||++attempts>=40)clearInterval(startTimer);},250);
+   const startTimer=setInterval(()=>{tryAppClipStart();if(session||++attempts>=60)clearInterval(startTimer);},250);
    tryAppClipStart();
  }
 
