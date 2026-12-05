@@ -1464,12 +1464,12 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
 
 /* Experimental short axial motion + natural-feature scale. Not full SLAM/VIO. */
-var MD255={phase:"idle",permission:false,listener:false,rest:[],samples:[],base:null,anchor:null,prev:null,pred:null,cm:null,confirmed:false,stable:[],nextAt:0,started:0,lastMove:0,firstMove:0,finishAt:0,refCm:null,refList:[],compare:false,aiState:"off",aiWorker:null,aiTimer:null,aiCm:null,aiDelta:null,aiResult:null,aiSeq:0,diag:"",msg:""};
+var MD255={phase:"idle",permission:false,listener:false,rest:[],samples:[],base:null,anchor:null,prev:null,pred:null,cm:null,confirmed:false,stable:[],nextAt:0,started:0,lastMove:0,firstMove:0,finishAt:0,refCm:null,refList:[],compare:false,aiState:"off",aiWorker:null,aiTimer:null,aiCm:null,aiDelta:null,aiResult:null,aiSeq:0,diag:"",msg:"",events:0,validEvents:0,lastEvent:0,sensorStatus:"미수신",source:null,fitDiag:""};
 function mdHint255(t){MD255.msg=t;$("motionHint255").textContent=t;}
 function mdDisplay255(label,cm,ok){$("motionDist255").classList.remove("hidden");$("motionDist255").classList.toggle("good",!!ok);$("motionLabel255").textContent=label;$("motionValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";}
 function mdInfo255(){
  var m=MD255,ai=m.compare?" · AI "+(m.aiState==="ready"?m.aiCm.toFixed(1)+"cm, 차이 "+m.aiDelta.toFixed(1)+"cm":m.aiState==="loading"?"분석 중":m.aiState==="error"?"실행 실패":"비교 대기"):"";
- $("motionInfo255").textContent=(m.diag||"거리 추정은 실험용이며 정확도 검증 전입니다.")+ai;
+ $("motionInfo255").textContent=(m.diag||"거리 추정은 실험용이며 정확도 검증 전입니다.")+ai+" · 센서 "+m.validEvents+"/"+m.events+" · "+m.sensorStatus+(m.fitDiag?" · "+m.fitDiag:"");
 }
 function mdStopAI255(){
  var m=MD255;if(m.aiWorker)m.aiWorker.terminate();clearTimeout(m.aiTimer);m.aiWorker=null;m.aiTimer=null;m.aiState=m.compare?"waiting":"off";m.aiCm=null;m.aiDelta=null;m.aiResult=null;m.aiSeq++;
@@ -1479,28 +1479,39 @@ function mdReset255(){
  $("motionDist255").classList.add("hidden");$("stage").classList.remove("motionActive255");
  $("motionStart255").textContent="거리 측정 시작";mdHint255("카메라를 켜고 글자 타깃을 비추세요. 거리 측정 시작을 누르세요.");mdInfo255();
 }
-function mdFail255(msg){var m=MD255;m.phase="idle";m.samples=[];m.rest=[];m.base=null;m.cm=null;m.confirmed=false;m.stable=[];m.anchor=null;m.prev=null;mdStopAI255();mdDisplay255("센서 거리 · 재시도",null,false);mdHint255(msg);$("motionStart255").textContent="거리 재시도";mdInfo255();}
+function mdFail255(msg){var m=MD255;m.phase="idle";m.samples=[];m.rest=[];m.base=null;m.cm=null;m.confirmed=false;m.stable=[];m.prev=null;mdStopAI255();mdDisplay255("센서 거리 · 재시도",null,false);mdHint255(msg);$("motionStart255").textContent="거리 재시도";mdInfo255();}
 function mdNorm255(a){return Math.hypot(a[0],a[1],a[2]);}
 function mdMean255(a){return [0,1,2].map(function(k){return a.reduce(function(n,p){return n+p.a[k];},0)/a.length;});}
+function mdVector255(a){return a&&[a.x,a.y,a.z].every(Number.isFinite)?[a.x,a.y,a.z]:null;}
 function mdMotion255(e){
- var m=MD255,a=e.acceleration,g=e.rotationRate;
- if(!a||!g||![a.x,a.y,a.z,g.alpha,g.beta,g.gamma].every(Number.isFinite))return;
- var t=performance.now(),p={t:t,a:[a.x,a.y,a.z],r:Math.hypot(g.alpha,g.beta,g.gamma)};
+ var m=MD255,linear=mdVector255(e.acceleration),total=mdVector255(e.accelerationIncludingGravity),g=e.rotationRate;
+ m.events++;m.lastEvent=performance.now();
+ var rot=g&&[g.alpha,g.beta,g.gamma].every(Number.isFinite)?Math.hypot(g.alpha,g.beta,g.gamma):null;
+ if(!linear&&!total){m.sensorStatus="가속도 값 없음";return;}
+ var source=linear?"linear":"gravity",a=linear||total;
+ var gravity=linear&&total?total.map(function(x,k){return x-linear[k];}):total;
+ if(rot===null&&!gravity){m.sensorStatus="회전·중력 정보 없음";return;}
+ m.validEvents++;m.sensorStatus=(source==="linear"?"선형 가속도":"중력 포함 가속도")+(rot===null?" · 중력 방향 확인":" · 회전 센서");
+ if(!["rest","wait","moving"].includes(m.phase))return;
+ if(m.source&&m.source!==source){mdFail255("센서 데이터 형식이 바뀌었습니다. 다시 시도해 주세요.");return;}
+ m.source=source;
+ var t=performance.now(),p={t:t,a:a,r:rot===null?0:rot,gravity:gravity,hasRotation:rot!==null};
  if(m.phase==="rest"){
-  if(mdNorm255(p.a)>.35||p.r>5){m.rest=[];return;}
-  m.rest.push(p);m.rest=m.rest.filter(function(q){return t-q.t<=750;});return;
+  if(p.r>8||(source==="linear"&&mdNorm255(a)>.55)){m.rest=[];return;}
+  if(m.rest.length&&mdNorm255(a.map(function(v,k){return v-m.rest[m.rest.length-1].a[k];}))>.45)m.rest=[];
+  m.rest.push(p);m.rest=m.rest.filter(function(q){return t-q.t<=1000;});return;
  }
+ var a0=p.a.map(function(v,k){return v-m.bias[k];});
  if(m.phase==="wait"){
-  m.samples.push(p);m.samples=m.samples.filter(function(q){return t-q.t<=200;});
-  var a0=p.a.map(function(v,k){return v-m.bias[k];});
-  if(mdNorm255(a0)>.38){m.phase="moving";m.firstMove=t;m.lastMove=t;mdHint255("이제 멈춰 주세요. 휴대폰과 타깃을 평행하게 유지하세요.");}
+  m.samples.push(p);m.samples=m.samples.filter(function(q){return t-q.t<=250;});
+  if(Math.abs(a0[2])>.22||mdNorm255(a0)>.35){m.phase="moving";m.firstMove=t;m.lastMove=t;mdHint255("한 방향으로 이동한 뒤 멈춰 주세요.");}
   return;
  }
  if(m.phase==="moving"){
-  m.samples.push(p);var a1=p.a.map(function(v,k){return v-m.bias[k];});
-  if(mdNorm255(a1)>.22||p.r>4)m.lastMove=t;
-  if(t-m.firstMove>2200){mdFail255("움직임이 너무 길어요. 짧게 한 방향으로 이동해 주세요.");return;}
-  if(t-m.firstMove>250&&t-m.lastMove>=350){m.phase="end";m.finishAt=t;}
+  m.samples.push(p);
+  if(mdNorm255(a0)>.18||p.r>5)m.lastMove=t;
+  if(t-m.firstMove>3600){mdFail255("이동 후 정지 상태를 찾지 못했어요. 짧게 움직이고 잠시 멈춰 주세요.");return;}
+  if(t-m.firstMove>300&&t-m.lastMove>=420){m.phase="end";m.finishAt=t;}
  }
 }
 async function mdStart255(){
@@ -1512,22 +1523,25 @@ async function mdStart255(){
   m.permission=true;
   if(!m.listener){window.addEventListener("devicemotion",mdMotion255);m.listener=true;}
  }catch(e){mdFail255(String(e.message||e)+" · Safari에서 열어 보세요.");return;}
- mdStopAI255();m.phase="rest";m.rest=[];m.samples=[];m.base=null;m.started=performance.now();m.stable=[];m.confirmed=false;m.cm=null;
- $("motionStart255").textContent="거리 측정 취소";mdHint255("안경을 치우고 휴대폰을 잠시 고정해 주세요.");mdDisplay255("센서 준비 중",null,false);
+ mdStopAI255();m.phase="rest";m.rest=[];m.samples=[];m.base=null;m.source=null;m.fitDiag="";m.diag="";m.events=0;m.validEvents=0;m.sensorStatus="수신 대기";m.started=performance.now();m.stable=[];m.confirmed=false;m.cm=null;
+ $("motionStart255").textContent="거리 측정 취소";mdHint255("안경을 치우고 휴대폰을 잠시 고정해 주세요.");mdDisplay255("센서 준비 중",null,false);mdInfo255();scrollScanner255("scan");
 }
 function mdIntegrate255(samples,bias){
- if(samples.length<15)return null;
- var T=(samples[samples.length-1].t-samples[0].t)/1000;if(T<.30||T>2.6)return null;
+ if(samples.length<10){MD255.diag="센서 표본 부족: "+samples.length;return null;}
+ var T=(samples[samples.length-1].t-samples[0].t)/1000;if(T<.30||T>4.0){MD255.diag="이동 시간 "+T.toFixed(2)+"초";return null;}
  var v=[0,0,0],p=[0,0,0],rot=0;
  for(var i=1;i<samples.length;i++){
-  var q=samples[i-1],r=samples[i],dt=(r.t-q.t)/1000;if(dt<=0||dt>.12)return null;
+  var q=samples[i-1],r=samples[i],dt=(r.t-q.t)/1000;if(dt<=0||dt>.16){MD255.diag="센서 샘플 간격 불안정";return null;}
   rot+=(q.r+r.r)*.5*dt;
   for(var k=0;k<3;k++){var nv=v[k]+((q.a[k]+r.a[k])*.5-bias[k])*dt;p[k]+=(v[k]+nv)*.5*dt;v[k]=nv;}
  }
- if(rot>5||mdNorm255(v)>.13)return null;
+ var g0=samples[0].gravity,g1=samples[samples.length-1].gravity,gravityAngle=null;
+ if(g0&&g1&&mdNorm255(g0)>5&&mdNorm255(g1)>5){var dot=g0.reduce(function(a,x,i){return a+x*g1[i];},0)/(mdNorm255(g0)*mdNorm255(g1));gravityAngle=Math.acos(Math.max(-1,Math.min(1,dot)))*180/Math.PI;}
+ if((samples.some(function(q){return !q.hasRotation;})&&gravityAngle===null)||rot>6||(gravityAngle!==null&&gravityAngle>3)||mdNorm255(v)>.18){MD255.diag="회전 "+rot.toFixed(1)+"° · 속도 잔차 "+mdNorm255(v).toFixed(2)+"m/s";return null;}
  p=p.map(function(x,k){return x-v[k]*T*.5;});
  var z=Math.abs(p[2]),side=Math.hypot(p[0],p[1]);
- if(z<.025||z>.15||side>z*.35)return null;
+ MD255.diag="센서 이동 "+(z*100).toFixed(1)+"cm · 옆 이동 "+(side*100).toFixed(1)+"cm";
+ if(z<.018||z>.15||side>z*.45)return null;
  return {dz:z,rot:rot,side:side,drift:mdNorm255(v)};
 }
 function mdKey255(w,h){var tr=S.stream&&S.stream.getVideoTracks()[0],st=tr&&tr.getSettings?tr.getSettings():{};return [w,h,$("vid").videoWidth,$("vid").videoHeight,st.deviceId||"",st.zoom||""].join("|");}
@@ -1535,16 +1549,42 @@ function mdFrame255(gray,w,h){
  var pts=selectDotFeatures(gray,w,h,false).slice(0,24).concat(selectDotFeatures(gray,w,h,true).slice(0,24));
  return pts.length>=32?{gray:gray,w:w,h:h,key:mdKey255(w,h),pts:pts}:null;
 }
-function mdFit255(base,gray,w,h,pred){
- if(!base||base.w!==w||base.h!==h||base.key!==mdKey255(w,h))return null;
- var pairs=trackDots(base.gray,gray,w,h,base.pts,false,pred),f=fitAffineRobust(pairs);
- if(!f||f.n<16||f.n<base.pts.length*.42||f.rms>1.9)return null;
- var a=f.A,det=a[0]*a[3]-a[1]*a[2],n1=Math.hypot(a[0],a[2]),n2=Math.hypot(a[1],a[3]);
- if(!(det>0&&n1>0&&n2>0)||Math.abs(n1/n2-1)>.065||Math.abs((a[0]*a[1]+a[2]*a[3])/(n1*n2))>.065||Math.abs(Math.atan2(a[2],a[0]))>5*Math.PI/180)return null;
- var scale=Math.sqrt(det);if(scale<.58||scale>1.85)return null;
- return {fit:f,scale:scale};
+function mdSeed255(base,gray,w,h){
+ // Coarse similarity search on quarter-resolution imagery. The optical engine is untouched.
+ var r1=halfGray(base.gray,w,h),c1=halfGray(gray,w,h),r=halfGray(r1.g,r1.w,r1.h),c=halfGray(c1.g,c1.w,c1.h);
+ var cw=r.w,ch=r.h,cx=(cw-1)/2,cy=(ch-1)/2,pts=[];
+ for(var y=8;y<ch-8;y+=4)for(var x=8;x<cw-8;x+=4)pts.push([x,y,r.g[y*cw+x]]);
+ function score(z,dx,dy){
+  var sa=0,sb=0,saa=0,sbb=0,sab=0,n=0;
+  for(var i=0;i<pts.length;i++){var p=pts[i],u=Math.round(cx+(p[0]-cx)*z+dx),v=Math.round(cy+(p[1]-cy)*z+dy);if(u<1||v<1||u>=cw-1||v>=ch-1)continue;var a=p[2],b=c.g[v*cw+u];sa+=a;sb+=b;saa+=a*a;sbb+=b*b;sab+=a*b;n++;}
+  if(n<pts.length*.48)return -2;var va=saa-sa*sa/n,vb=sbb-sb*sb/n;if(va<100||vb<100)return -2;return (sab-sa*sb/n)/Math.sqrt(va*vb);
+ }
+ var best={s:-2,z:1,x:0,y:0};
+ function test(z,x,y){var v=score(z,x,y);if(v>best.s)best={s:v,z:z,x:x,y:y};}
+ for(var z=.65;z<=1.76;z+=.055)for(var dy=-6;dy<=6;dy+=3)for(var dx=-6;dx<=6;dx+=3)test(z,dx,dy);
+ var b=best;
+ for(z=b.z-.06;z<=b.z+.061;z+=.015)for(dy=b.y-3;dy<=b.y+3;dy++)for(dx=b.x-3;dx<=b.x+3;dx++)test(z,dx,dy);
+ if(best.s<.40)return null;
+ return {A:[best.z,0,0,best.z],t:[(1-best.z)*(w-1)/2+best.x*4,(1-best.z)*(h-1)/2+best.y*4]};
 }
-function mdDepth255(delta,scale){var d=delta*100/Math.abs(scale-1);return Number.isFinite(d)&&d>=8&&d<=70&&Math.abs(scale-1)>=.12?d:null;}
+function mdFit255(base,gray,w,h,pred){
+ if(!base||base.w!==w||base.h!==h||base.key!==mdKey255(w,h)){MD255.fitDiag="카메라 형식 변경";return null;}
+ var seed=pred||mdSeed255(base,gray,w,h);
+ function getFit(p){
+  var pairs=trackDots(base.gray,gray,w,h,base.pts,false,p),f=fitAffineRobust(pairs);
+  if(!f){MD255.fitDiag="일치점 "+pairs.length+"개 · 변환 실패";return null;}
+  MD255.fitDiag="일치점 "+f.n+"개 · 잔차 "+f.rms.toFixed(1)+"px";
+  if(f.n<12||f.n<base.pts.length*.30||f.rms>2.3)return null;
+  var a=f.A,det=a[0]*a[3]-a[1]*a[2],n1=Math.hypot(a[0],a[2]),n2=Math.hypot(a[1],a[3]);
+  if(!(det>0&&n1>0&&n2>0)||Math.abs(n1/n2-1)>.085||Math.abs((a[0]*a[1]+a[2]*a[3])/(n1*n2))>.085||Math.abs(Math.atan2(a[2],a[0]))>5*Math.PI/180){MD255.fitDiag+=" · 기울기/변형";return null;}
+  var scale=Math.sqrt(det);if(scale<.58||scale>1.85)return null;
+  return {fit:f,scale:scale};
+ }
+ var result=getFit(seed);
+ if(!result&&pred){var fallback=mdSeed255(base,gray,w,h);if(fallback)result=getFit(fallback);}
+ return result;
+}
+function mdDepth255(delta,scale){var d=delta*100/Math.abs(scale-1);return Number.isFinite(d)&&d>=8&&d<=70&&Math.abs(scale-1)>=.09?d:null;}
 function mdRunAI255(d,w,h,cm){
  var m=MD255;if(!m.compare)return;mdStopAI255();m.aiState="loading";mdInfo255();var seq=m.aiSeq;
  try{
@@ -1564,10 +1604,11 @@ function mdAIok255(){return !MD255.compare||(MD255.aiState==="ready"&&MD255.aiDe
 function mdStable255(){var h=MD255.stable;return MD255.confirmed&&h.length>=3&&h.every(function(v){return Math.abs(v-20)<=.5;})&&Math.max.apply(null,h)-Math.min.apply(null,h)<=.35&&mdAIok255();}
 function mdGate255(d,w,h){
  var m=MD255;if(S.reference)return true;
- var t=performance.now(),gray=rgbaToGray(d,w,h);$("refBtn").disabled=true;
+ var t=performance.now(),gray=rgbaToGray(d,w,h);$("refBtn").disabled=true;mdInfo255();
  if(m.phase==="rest"){
-  if(t-m.started>7000){mdFail255("센서 데이터가 없거나 움직임이 커요. Safari 권한을 확인하고 다시 시작해 주세요.");return false;}
-  if(m.rest.length>=12&&m.rest[m.rest.length-1].t-m.rest[0].t>=480){
+  if(t-m.started>12000){mdFail255(!m.events?"센서 이벤트가 없어요. Safari에서 열고 움직임 권한을 허용해 주세요.":!m.validEvents?"센서가 유효한 가속도/회전 정보를 제공하지 않아요.":"정지 상태를 찾지 못했어요. 잠시 고정하고 다시 시도해 주세요.");return false;}
+  setBanner("센서 준비 · "+m.validEvents+"회 수신 · 잠시 고정","warn");
+  if(m.rest.length>=8&&m.rest[m.rest.length-1].t-m.rest[0].t>=450){
    var f=mdFrame255(gray,w,h);if(!f){mdHint255("글자가 화면 전체에 충분히 보이도록 맞춰 주세요.");return false;}
    m.base=f;m.bias=mdMean255(m.rest);m.samples=[];m.phase="wait";m.started=t;
    mdHint255("휴대폰을 타깃 쪽으로 조금 이동한 뒤 멈춰 주세요. 기울이지 마세요.");setBanner("휴대폰을 가까이 이동한 뒤 멈추세요","warn");if(VO.on)speak255("motionMove","휴대폰을 타깃 쪽으로 조금 이동하고 멈춰 주세요.",true);
@@ -1577,11 +1618,13 @@ function mdGate255(d,w,h){
  if(m.phase==="wait"){if(t-m.started>8000)mdFail255("움직임이 감지되지 않았어요. 다시 시도해 주세요.");return false;}
  if(m.phase==="moving"){setBanner("움직임 감지 중 · 멈춰 주세요","warn");return false;}
  if(m.phase==="end"){
-  if(t-m.finishAt>900){mdFail255("영상과 센서 시간이 맞지 않았어요. 다시 시도해 주세요.");return false;}
-  var motion=mdIntegrate255(m.samples,m.bias),fit=mdFit255(m.base,gray,w,h,null);
-  if(!motion||!fit){mdFail255("움직임 또는 글자 추적이 불안정해요. 평행하게 한 방향으로 짧게 움직여 주세요.");return false;}
+  if(t-m.finishAt>1800){mdFail255("영상과 센서 시간이 맞지 않았어요. 다시 시도해 주세요.");return false;}
+  var motion=mdIntegrate255(m.samples,m.bias);
+  if(!motion){mdFail255("센서 이동량을 계산하지 못했어요. 화면 아래 진단값을 확인해 주세요.");return false;}
+  var fit=mdFit255(m.base,gray,w,h,null);
+  if(!fit){mdFail255("글자 추적에 실패했어요. 같은 글자가 보이도록 조금만 움직여 주세요.");return false;}
   var cm=mdDepth255(motion.dz,fit.scale),frame=mdFrame255(gray,w,h);
-  if(cm===null||!frame){mdFail255("배율 변화가 충분하지 않아요. 조금 더 움직여 다시 시도해 주세요.");return false;}
+  if(cm===null||!frame){m.diag+=" · 배율 "+fit.scale.toFixed(3);mdFail255("배율 변화가 부족하거나 거리 범위를 벗어났어요.");return false;}
   var prior=m.anchor?mdFit255(m.anchor,gray,w,h,null):null,expected=prior?m.anchor.cm/prior.scale:null;
   m.confirmed=expected!==null&&Math.abs(expected-cm)<=1.5;
   if(expected!==null&&!m.confirmed)m.diag="두 거리값 불일치 "+expected.toFixed(1)+" / "+cm.toFixed(1)+"cm · 재검증 필요";
@@ -1595,7 +1638,7 @@ function mdGate255(d,w,h){
  if(m.phase!=="track"||!m.anchor){setBanner("거리 측정 시작을 눌러 주세요","warn");return false;}
  if(t<m.nextAt)return false;m.nextAt=t+500;
  var f2=mdFit255(m.anchor,gray,w,h,m.pred);
- if(!f2){m.stable=[];m.cm=null;m.pred=null;mdDisplay255("타깃 추적 실패",null,false);setBanner("동일한 글자 타깃을 비춰 주세요","warn");if(S.refMode){S.refMode=false;S.refSamples=[];m.refList=[];setReferenceUI();}return false;}
+ if(!f2){m.stable=[];m.cm=null;m.pred=null;mdDisplay255("타깃 추적 실패 · 이전 추정",m.anchor.cm,false);setBanner("동일한 글자 타깃을 비춰 주세요","warn");if(S.refMode){S.refMode=false;S.refSamples=[];m.refList=[];setReferenceUI();}return false;}
  m.pred=f2.fit;m.cm=m.anchor.cm/f2.scale;m.stable=m.stable.concat([m.cm]).slice(-3);
  var good=mdStable255();
  mdDisplay255(m.confirmed?"센서 거리 · 반복 일치":"센서 거리 · 1회",m.cm,good);
