@@ -405,6 +405,10 @@
   #aiDistance255 strong{font-size:1.3rem;font-variant-numeric:tabular-nums;color:#dceeff}
   #aiDistance255.good strong{color:#83efd1}
   #aiNotice255{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#edf4fc;color:#355a7a;font-size:.76rem;line-height:1.5}
+
+ #aiTargetBox255{position:absolute;z-index:4;border:2px solid #67e5db;border-radius:7px;pointer-events:none;box-sizing:border-box}
+ #aiTargetTag255{position:absolute;left:0;top:0;padding:4px 7px;background:#005eb8;color:white;font-size:.72rem;border-radius:0 0 6px 0;white-space:nowrap}
+ #aiTargetActions255{display:flex;gap:7px;margin-top:8px}#aiTargetActions255 .btn{min-height:38px;font-size:.76rem}
 </style>
 </head>
 <body>
@@ -478,7 +482,7 @@
         <div class="intro-copy"><b>글자가 있는 책이나 사물을<br>화면 가득 비춰주세요</b>카메라와 책 사이를 20cm로 맞춰주세요. 렌즈 중앙은 점선 원에, 한쪽 렌즈의 가로 양끝은 좌우 보조선에 대략 맞춥니다.</div>
         <button class="intro-start" type="button">카메라 시작</button>
       </div>
-<div id="aiDistance255" class="hidden"><span id="aiLabel255">AI 거리 추정 · 실험용</span><strong id="aiValue255">— cm</strong></div>
+<div id="aiTargetBox255" class="hidden"><span id="aiTargetTag255"></span></div><div id="aiDistance255" class="hidden"><span id="aiLabel255">AI 거리 추정 · 실험용</span><strong id="aiValue255">— cm</strong></div>
       <div class="banner" id="banner">대기 중</div>
     </div>
 
@@ -490,7 +494,7 @@
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-<div id="aiNotice255">자·마커·거리 등록 없이 AI가 타깃 거리를 추정합니다. 근거리 정확도는 검증 전입니다. 첫 실행 시 모델(약 99MB)을 내려받습니다.</div>
+<div id="aiNotice255">책·휴대폰·화면을 자동 탐색합니다. 태블릿이나 잘린 책은 영역 직접 선택도 가능합니다. 거리값은 미검증 AI 추정입니다.</div><div id="aiTargetActions255"><button type="button" class="btn" id="aiManual255">타깃 영역 직접 선택</button><button type="button" class="btn" id="aiAuto255">자동 물체 인식</button></div>
     <div class="live">
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
@@ -1461,14 +1465,41 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
 
 /* No reference distance registration. AI absolute-depth experiment only. */
-var AD255={worker:null,state:"idle",busy:false,request:0,latest:null,history:[],refCm:null,refList:[],nextAt:0,error:"",timer:null,raw:null,frames:0,startedAt:0,sentAt:0};
+var AD255={worker:null,state:"idle",busy:false,request:0,latest:null,history:[],refCm:null,refList:[],nextAt:0,error:"",timer:null,raw:null,frames:0,startedAt:0,sentAt:0,target:null,manual:null,picking:false,points:[],progress:"",sentSig:null,resultSig:null};
+function aiTargetName255(t){return !t?"타깃 미인식":t.kind==="book"?"책":t.kind==="phone"?"휴대폰":t.kind==="screen"?"화면·태블릿 후보":"직접 선택 타깃";}
+function aiBox255(t){
+ var el=$("aiTargetBox255"),v=$("vid"),st=$("stage");
+ if(!t||!v.videoWidth||S.reference){el.classList.add("hidden");return;}
+ var w=st.clientWidth,h=st.clientHeight,k=Math.max(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*k,vh=v.videoHeight*k,b=t.box;
+ var l=Math.max(0,(w-vw)/2+b[0]*vw),top=Math.max(0,(h-vh)/2+b[1]*vh),right=Math.min(w,(w-vw)/2+(b[0]+b[2])*vw),bottom=Math.min(h,(h-vh)/2+(b[1]+b[3])*vh);
+ if(right<=l||bottom<=top){el.classList.add("hidden");return;}
+ el.style.left=l+"px";el.style.top=top+"px";el.style.width=(right-l)+"px";el.style.height=(bottom-top)+"px";
+ $("aiTargetTag255").textContent=aiTargetName255(t);el.classList.remove("hidden");
+}
+function aiClear255(){AD255.history=[];AD255.latest=null;AD255.raw=null;AD255.target=null;AD255.resultSig=null;AD255.request++;aiBox255(null);}
+function aiManualStart255(){
+ if(!S.stream||S.reference||S.refMode){toast("타깃 촬영 전에 카메라를 먼저 켜 주세요.");return;}
+ AD255.picking=true;AD255.points=[];AD255.manual=null;aiClear255();scrollScanner255("scan");
+}
+function aiManualPoint255(e){
+ if(!AD255.picking)return;e.preventDefault();e.stopPropagation();
+ var st=$("stage"),r=st.getBoundingClientRect(),v=$("vid"),w=st.clientWidth,h=st.clientHeight,k=Math.max(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*k,vh=v.videoHeight*k;
+ var x=(e.clientX-r.left-st.clientLeft-(w-vw)/2)/vw,y=(e.clientY-r.top-st.clientTop-(h-vh)/2)/vh;
+ AD255.points.push([Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y))]);
+ if(AD255.points.length<2)return;
+ var a=AD255.points[0],b=AD255.points[1],box=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1])];AD255.picking=false;
+ if(box[2]*box[3]<.06){toast("타깃 영역을 조금 더 크게 선택해 주세요.");return;}
+ AD255.manual=box;aiClear255();aiBox255({box:box,kind:"manual"});
+}
+function aiSignature255(d,w,h){var arr=[];for(var y=1;y<=6;y++)for(var x=1;x<=8;x++){var k=(Math.round(y*h/7)*w+Math.round(x*w/9))*4;arr.push((d[k]+d[k+1]+d[k+2])/3);}return arr;}
+function aiSameFrame255(a,b){if(!a||!b||a.length!==b.length)return false;var sum=0;for(var i=0;i<a.length;i++)sum+=Math.abs(a[i]-b[i]);return sum/a.length<14;}
 function aiDisplay255(label,cm,good){
  $("aiDistance255").classList.remove("hidden");$("aiDistance255").classList.toggle("good",!!good);
  $("aiLabel255").textContent=label;$("aiValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";
 }
 function aiReset255(){
  if(AD255.worker)AD255.worker.terminate();clearTimeout(AD255.timer);
- AD255.worker=null;AD255.state="idle";AD255.busy=false;AD255.latest=null;AD255.history=[];AD255.refList=[];AD255.refCm=null;AD255.nextAt=0;AD255.error="";AD255.raw=null;AD255.frames=0;AD255.startedAt=0;AD255.sentAt=0;
+ AD255.worker=null;AD255.state="idle";AD255.busy=false;AD255.latest=null;AD255.history=[];AD255.refList=[];AD255.refCm=null;AD255.nextAt=0;AD255.error="";AD255.raw=null;AD255.frames=0;AD255.startedAt=0;AD255.sentAt=0;AD255.target=null;AD255.manual=null;AD255.picking=false;AD255.points=[];AD255.progress="";AD255.sentSig=null;AD255.resultSig=null;aiBox255(null);
  $("aiDistance255").classList.add("hidden");
 }
 function aiFail255(msg){
@@ -1478,16 +1509,19 @@ function aiStart255(){
  if(AD255.state!=="idle")return;
  AD255.state="loading";AD255.startedAt=Date.now();
  try{
-  var w=new Worker("scanner-metric-depth-worker.js?v=1");AD255.worker=w;
+  var w=new Worker("scanner-target-depth-worker.js?v=1");AD255.worker=w;
   w.onmessage=function(e){
    if(AD255.worker!==w)return;var m=e.data;
+   if(m.type==="progress"){AD255.progress=m.message;return;}
+   if(m.type==="target"&&m.id===AD255.request){AD255.target=m.target;aiBox255(m.target);return;}
    if(m.type==="ready"){clearTimeout(AD255.timer);AD255.state="ready";return;}
    if(m.type==="error"){aiFail255(m.message||"AI 실행 오류");return;}
+   if(m.type==="depth"&&m.id!==AD255.request){clearTimeout(AD255.timer);AD255.busy=false;return;}
    if(m.type==="depth"&&m.id===AD255.request){
     clearTimeout(AD255.timer);AD255.busy=false;AD255.nextAt=Date.now()+350;
-    AD255.frames++;
+    AD255.frames++;AD255.target=m.target||null;AD255.resultSig=AD255.sentSig;aiBox255(AD255.target);
     AD255.raw=Number.isFinite(m.cm)&&m.cm>0?{cm:m.cm,spread:Number.isFinite(m.spread)?m.spread:null,at:Date.now(),ms:Date.now()-AD255.sentAt}:null;
-    AD255.latest=AD255.raw&&AD255.raw.spread!==null&&AD255.raw.spread<=2.5?{cm:AD255.raw.cm,at:Date.now()}:null;
+    AD255.latest=AD255.raw&&AD255.target&&AD255.target.coverage>=.12&&AD255.raw.spread!==null&&AD255.raw.spread<=2.5?{cm:AD255.raw.cm,at:Date.now(),kind:AD255.target.kind}:null;
     AD255.history=AD255.latest?AD255.history.concat([AD255.latest]).slice(-3):[];
    }
   };
@@ -1498,33 +1532,36 @@ function aiStart255(){
 }
 function aiStable255(){
  var h=AD255.history;if(h.length<3)return false;
- return h.every(function(x){return Math.abs(x.cm-20)<=.5;})&&Math.max.apply(null,h.map(function(x){return x.cm;}))-Math.min.apply(null,h.map(function(x){return x.cm;}))<=.35;
+ return h.every(function(x){return x.kind===h[0].kind&&Math.abs(x.cm-20)<=.5;})&&Math.max.apply(null,h.map(function(x){return x.cm;}))-Math.min.apply(null,h.map(function(x){return x.cm;}))<=.35;
 }
 function aiTargetGate255(d,W,H){
- if(S.reference)return true;
+ if(S.reference){aiBox255(null);return true;}
+ if(AD255.picking){setBanner("타깃의 왼쪽 위와 오른쪽 아래를 터치하세요","warn");return false;}
+ var signature=aiSignature255(d,W,H);
  if(AD255.state==="idle")aiStart255();
  if(AD255.state==="ready"&&!AD255.busy&&!S.refMode&&Date.now()>=AD255.nextAt){
-  AD255.busy=true;AD255.sentAt=Date.now();var pixels=new Uint8ClampedArray(d);
+  AD255.busy=true;AD255.sentAt=Date.now();AD255.sentSig=signature;var pixels=new Uint8ClampedArray(d);
   AD255.timer=setTimeout(function(){if(AD255.busy)aiFail255("AI 추론 시간 초과");},45000);
-  try{AD255.worker.postMessage({type:"frame",id:++AD255.request,w:W,h:H,rgba:pixels.buffer},[pixels.buffer]);}catch(e){aiFail255(String(e));}
+  try{AD255.worker.postMessage({type:"frame",id:++AD255.request,w:W,h:H,manual:AD255.manual,rgba:pixels.buffer},[pixels.buffer]);}catch(e){aiFail255(String(e));}
  }
  var cm=AD255.latest&&Date.now()-AD255.latest.at<8000?AD255.latest.cm:null;
- var stable=cm!==null&&aiStable255();
+ var stable=cm!==null&&aiStable255()&&aiSameFrame255(signature,AD255.resultSig);
  var raw=AD255.raw;
  var shown=raw?raw.cm:null;
  var label=AD255.state==="loading"?"AI 모델 로딩 중":AD255.busy&&!raw?"AI 첫 영상 분석 중":raw&&cm===null?"AI 추정 · 촬영 보류":"AI 타깃 거리 · 미검증";
+ if(AD255.target){label=aiTargetName255(AD255.target)+" · AI 추정";aiBox255(AD255.target);}else aiBox255(null);
  aiDisplay255(label,shown,stable);
  if(AD255.state==="ready"){
   var info=AD255.frames?"AI 분석 "+AD255.frames+"회 완료": "AI 모델 준비 완료";
   if(raw){info+=" · 최근 분석 "+(raw.ms/1000).toFixed(1)+"초";if(raw.spread!==null)info+=" · 영역별 깊이 차이 "+raw.spread.toFixed(1)+"cm";}
   if(AD255.busy)info+=" · 분석 중 "+Math.floor((Date.now()-AD255.sentAt)/1000)+"초";
-  $("aiNotice255").textContent=info+". 표시값은 미검증 AI 추정값입니다. 평평한 글자 타깃을 화면 가득 비추세요.";
+  $("aiNotice255").textContent=aiTargetName255(AD255.target)+" · "+info+". 거리값은 검증 전입니다.";
  }
  $("refBtn").disabled=!stable||S.refMode;
  if(S.refMode){
   // The original frame sampler uses the same camera and geometry. Re-check natural target stability.
   var elapsed=AD255.latest?Date.now()-AD255.latest.at:Infinity;
-  if(elapsed>8000){S.refMode=false;S.refSamples=[];AD255.refList=[];AD255.history=[];setReferenceUI();return false;}
+  if(elapsed>8000||!stable){S.refMode=false;S.refSamples=[];AD255.refList=[];AD255.history=[];setReferenceUI();return false;}
   AD255.refList.push(cm);return true;
  }
  if(AD255.state==="error"){
@@ -1532,12 +1569,12 @@ function aiTargetGate255(d,W,H){
   setBanner("AI 거리 인식 불가 · 자동 촬영 중단","bad");return false;
  }
  if(AD255.state==="loading"){
-  setBanner("AI 모델 로딩 중 · "+Math.floor((Date.now()-AD255.startedAt)/1000)+"초","warn");return false;
+  setBanner((AD255.progress||"AI 모델 로딩 중")+" · "+Math.floor((Date.now()-AD255.startedAt)/1000)+"초","warn");return false;
  }
  if(cm===null){
   if(raw&&raw.spread!==null&&raw.spread>2.5)setBanner("거리 추정 완료 · 깊이 차이가 커서 촬영 보류","warn");
   else if(AD255.busy)setBanner("AI 영상 분석 중 · "+Math.floor((Date.now()-AD255.sentAt)/1000)+"초","warn");
-  else setBanner("유효 거리값 없음 · 평평한 글자 타깃을 비춰 주세요","warn");
+  else setBanner("책·휴대폰·화면을 인식하지 못했습니다 — 타깃 전체를 비춰 주세요","warn");
   return false;
  }
  if(stable){
@@ -2011,6 +2048,9 @@ function demo(){
 /* ---------- 이벤트 ---------- */
 $("eyeR").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("R");});
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
+$("aiManual255").addEventListener("click",aiManualStart255);
+$("aiAuto255").addEventListener("click",function(){if(S.reference||S.refMode)return;AD255.manual=null;AD255.picking=false;aiClear255();});
+$("stage").addEventListener("click",aiManualPoint255,true);
 $("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;if(S.reference){restartCompleted255();S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;resetAutoSequence();aiReset255();setReferenceUI();renderLive(false);}else{startReference();}scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
 $("scanNext255").addEventListener("click",nextScanComplete255);
