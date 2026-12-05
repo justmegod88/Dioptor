@@ -1,0 +1,133 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Scanner | AR Distance Lab V2.1</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6fb;color:#143a60;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}main{max-width:560px;margin:auto;padding:24px 16px}.brand{color:#005eb8;font-size:12px;letter-spacing:2px;font-weight:700}h1{font-size:32px;font-weight:300;margin:9px 0}p{font-size:14px;line-height:1.65;color:#58728a}.card{background:white;border:1px solid #dce7f2;border-radius:18px;padding:17px;margin:12px 0}.dark{background:#103c67;color:white;border:0}.dark p{color:#c8e0f5}.value{font-size:47px;font-weight:300;margin:12px 0;font-variant-numeric:tabular-nums}button,a.button{display:block;width:100%;border:0;border-radius:12px;background:#005eb8;color:white;padding:14px;text-align:center;font-size:15px;font-weight:650;text-decoration:none;margin:10px 0}button.secondary{background:#e5edf6;color:#174b79}button:disabled{opacity:.45}#diag{white-space:pre-wrap;font-size:12px;overflow-wrap:anywhere}#overlay{display:none;position:fixed;inset:0;pointer-events:none;font-family:inherit;color:white}#overlay.active{display:block}.hud{position:absolute;top:max(18px,env(safe-area-inset-top));left:12px;right:12px;background:#103553e8;padding:14px;border-radius:15px;text-align:center}.hud strong{display:block;font-size:39px;font-weight:400}.hud small{font-size:13px;color:#cbe2f4}.cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:52px;height:52px;border:2px solid white;border-radius:50%;box-shadow:0 0 0 3px #10355355}.cross:before,.cross:after{content:"";position:absolute;background:white;left:50%;top:50%;transform:translate(-50%,-50%)}.cross:before{width:18px;height:2px}.cross:after{width:2px;height:18px}.exit{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:20px;right:20px;width:calc(100% - 40px);pointer-events:auto}.webgl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}body.xr main{visibility:hidden}.good{color:#84f0cc}
+</style></head><body><main>
+<div class="brand">SCANNER · DISTANCE LAB</div><h1>AR Distance V2.1</h1><p>AR 공간 추적의 카메라 좌표와 중앙 평면 교차점 사이의 거리를 표시합니다. 책 크기, 자, 마커를 사용하지 않습니다.</p>
+<div class="card dark"><div>평면 거리 추정 · 실험용</div><div class="value" id="mainValue">— cm</div><p id="status" role="status">AR 지원 확인 중</p></div>
+<div class="card"><button id="start" disabled>AR 측정 시작</button><a id="clip" class="button" href="https://appclip.needle.tools/ar">iPhone · Needle Go App Clip으로 실행</a><p>App Clip 카드에서 열기를 누른 뒤 AR 측정 시작을 누르세요. 카메라 권한을 허용하고 평평한 책을 중앙에 맞춥니다. 처음에는 주변을 천천히 비추면서 평면을 탐색하세요.</p><p>휴대폰을 기울이지 말고 타깃을 향해 접근하세요. 중앙 평면을 찾으면 실제 공간 좌표 기반 거리 후보가 표시됩니다. V2 인식 방식을 유지하고 카메라 기준 좌표와 기존 계산값을 비교합니다. 상단 진단값은 축 거리/옆 거리(cm)입니다. 20cm 근거리 정확도는 미검증입니다.</p><p id="diag">준비 중</p></div>
+<div class="card"><p>일반 Safari에는 ARKit/WebXR immersive-ar가 직접 제공되지 않습니다. Needle Go 공용 App Clip 또는 WebXR 지원 브라우저가 필요합니다. 카메라 프레임을 안경도수 계산에 전달하는 기능은 이번에 구현하지 않았습니다.</p><a href="https://justmegod88.github.io/Dioptor/">기존 Scanner로 돌아가기</a></div></main>
+<div id="overlay"><div class="hud"><small>AR 평면 거리 · 실험용</small><strong id="hudValue">— cm</strong><small id="hudHint">평면 탐색 중</small><div id="hudDiag" style="margin-top:8px;font-size:12px;line-height:1.4;color:#b8d8f2">AR V2.1 · 연결 중</div></div><div class="cross"></div><button id="exit" class="exit secondary">AR 종료</button></div>
+<script>
+const $=id=>document.getElementById(id);$("clip").href="https://appclip.needle.tools/ar?url="+encodeURIComponent(location.origin+location.pathname);
+$("diag").textContent="3D 모듈 불러오는 중…";
+window.addEventListener("error",e=>{$("diag").textContent="오류: "+e.message});
+window.addEventListener("unhandledrejection",e=>{$("diag").textContent="오류: "+String(e.reason?.message||e.reason)});
+</script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+let sources=[],sourceNotes=[],frameCount=0,poseCount=0,hitCount=0,lastKind="",renderer=null,scene=null,camera=null,session=null,viewerSpace=null,localSpace=null,hitSource=null,history=[],lastUpdate=0,lastHit=0,overlayEnabled=false,starting=false,sprite=null,texture=null,canvas=null,ctx=null,lastText="",reticle=null;
+let previousCandidate=null;
+const median=a=>{let s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
+function diag(t){$("diag").textContent=t;$("hudDiag").textContent="V2.1 · "+t;}
+function say(t){$("status").textContent=t;$("hudHint").textContent=t}
+function display(cm,t,good=false){let value=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("mainValue").textContent=value;$("hudValue").textContent=value;$("hudValue").classList.toggle("good",good);say(t);drawHUD(value,t,good);}
+function drawHUD(value,t,good){
+ if(!ctx)return;let key=value+"|"+t+"|"+good;if(key===lastText)return;lastText=key;
+ ctx.clearRect(0,0,1024,300);ctx.fillStyle="rgba(14,52,85,.94)";ctx.fillRect(0,0,1024,300);ctx.textAlign="center";ctx.fillStyle="#d0e6f8";ctx.font="36px sans-serif";ctx.fillText("AR DISTANCE · 실험용",512,53);ctx.fillStyle=good?"#84f0cc":"#ffffff";ctx.font="108px sans-serif";ctx.fillText(value,512,170);ctx.fillStyle="#d0e6f8";ctx.font="34px sans-serif";ctx.fillText(t.slice(0,28),512,248);texture.needsUpdate=true;
+}
+async function probe(){
+ if(session||starting)return;
+ if(!navigator.xr){say("Safari에서는 App Clip으로 열어야 합니다.");$("diag").textContent="navigator.xr 없음 · iPhone App Clip 버튼을 이용하세요.";return}
+ try{const supported=await navigator.xr.isSessionSupported("immersive-ar");$("start").disabled=!supported;say(supported?"AR 측정 시작을 눌러 주세요.":"이 환경은 immersive-ar 미지원");$("diag").textContent="WebXR immersive-ar: "+supported+" · hit-test는 실행 후 확인";}catch(e){$("diag").textContent=String(e);}
+}
+function initRenderer(){
+ if(renderer)return;
+ renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType("local");renderer.domElement.className="webgl";document.body.appendChild(renderer.domElement);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,20);
+ canvas=document.createElement("canvas");canvas.width=1024;canvas.height=300;ctx=canvas.getContext("2d");texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+ sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false}));sprite.scale.set(.40,.117,1);sprite.renderOrder=100;scene.add(sprite);sprite.visible=false;
+ // Small central reticle, usable even when DOM overlay is unavailable.
+ const ring=new THREE.RingGeometry(.012,.015,48);reticle=new THREE.Mesh(ring,new THREE.MeshBasicMaterial({color:0x83efd1,side:THREE.DoubleSide,depthTest:false}));reticle.renderOrder=99;scene.add(reticle);reticle.visible=false;
+}
+function cleanup(){
+ for(const source of sources){try{source.source.cancel()}catch(e){}}sources=[];hitSource=null;viewerSpace=null;localSpace=null;session=null;history=[];lastHit=0;starting=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";document.body.classList.remove("xr");$("overlay").classList.remove("active");$("start").disabled=false;say("AR 종료 · 다시 시작 가능");
+}
+async function start(){
+ if(session||starting)return;
+ starting=true;$("start").disabled=true;let ss=null;
+ try{
+  if(!navigator.xr)throw Error("WebXR 미지원: App Clip으로 열어 주세요.");
+  initRenderer();renderer.domElement.style.display="block";
+  ss=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:["hit-test"],optionalFeatures:["dom-overlay"],domOverlay:{root:$("overlay")}});
+  session=ss;ss.addEventListener("end",cleanup,{once:true});
+  viewerSpace=await ss.requestReferenceSpace("viewer");localSpace=await ss.requestReferenceSpace("local");
+  sources=[];sourceNotes=[];frameCount=0;poseCount=0;hitCount=0;lastKind="";
+  async function addSource(label,options){try{const source=await ss.requestHitTestSource(options);sources.push({label,source});sourceNotes.push(label+" OK");}catch(e){sourceNotes.push(label+" 미지원");}}
+  await addSource("평면",{space:viewerSpace});
+  await addSource("특징점",{space:viewerSpace,entityTypes:["point"]});
+  if(!sources.length)await addSource("혼합",{space:viewerSpace,entityTypes:["plane","point"]});
+  if(!sources.length)throw Error("hit-test 요청 실패: "+sourceNotes.join(" / "));
+  await renderer.xr.setSession(ss);overlayEnabled=!!ss.domOverlayState;
+  sprite.visible=!overlayEnabled;reticle.visible=!overlayEnabled;
+  document.body.classList.add("xr");$("overlay").classList.toggle("active",overlayEnabled);
+  history=[];previousCandidate=null;lastHit=0;lastUpdate=0;starting=false;display(null,"책 표면을 중앙에 맞춰 주세요");
+  diag(sourceNotes.join(" / "));
+  renderer.setAnimationLoop(loop);
+ }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();say("AR 실행 실패");$("diag").textContent=String(e?.message||e);}
+}
+function pointOf(pose){const p=pose?.transform?.position;return p&&[p.x,p.y,p.z].every(Number.isFinite)?new THREE.Vector3(p.x,p.y,p.z):null;}
+function matrixOf(transform){const m=transform?.matrix;return m&&m.length===16&&Array.from(m).every(Number.isFinite)?new THREE.Matrix4().fromArray(m):null;}
+function metrics(v,ray){if(!v)return null;const axial=v.dot(ray),side=v.clone().addScaledVector(ray,-axial).length(),radial=v.length();return {axial:axial*100,side:side*100,radial:radial*100,aligned:axial>.02&&axial<2&&side<=Math.max(.015,axial*.10)};}
+function loop(t,frame){
+ if(!session||!localSpace)return;
+ frameCount++;
+ if(!frame){if(frameCount%20===1)diag("XR 프레임 없음 · "+frameCount);renderer.render(scene,camera);return;}
+ let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("카메라 좌표 오류");}
+ if(!pose){if(t-lastUpdate>=250){lastUpdate=t;history=[];display(null,"카메라 위치 탐색 중");}renderer.render(scene,camera);return;}
+ poseCount++;
+ const p=pose.transform.position,q=pose.transform.orientation,pos=new THREE.Vector3(p.x,p.y,p.z),rot=new THREE.Quaternion(q.x,q.y,q.z,q.w);
+ const view=pose.views?.[0],cam=matrixOf(view?.transform)||matrixOf(pose.transform);
+ let ray=new THREE.Vector3(0,0,-1);
+ if(view?.projectionMatrix?.length===16){const v=new THREE.Vector3(0,0,.5).applyMatrix4(new THREE.Matrix4().fromArray(view.projectionMatrix).invert()).normalize();if(Number.isFinite(v.x)&&v.z<-.5)ray=v;}
+ if(!overlayEnabled){sprite.position.copy(new THREE.Vector3(0,.16,-.55).applyQuaternion(rot).add(pos));reticle.position.copy(new THREE.Vector3(0,0,-.55).applyQuaternion(rot).add(pos));reticle.quaternion.copy(rot);}
+ if(t-lastUpdate>=100){
+  lastUpdate=t;let candidates=[],counts=[],errors=[];
+  for(const source of sources){
+   try{
+    const results=frame.getHitTestResults(source.source)||[];counts.push(source.label+" "+results.length);
+    for(const result of results){
+     const hit=result.getPose(localSpace),world=pointOf(hit);if(!world)continue;
+     const old=metrics(world.clone().sub(pos).applyQuaternion(rot.clone().invert()),new THREE.Vector3(0,0,-1));
+     const local=cam?metrics(world.clone().applyMatrix4(cam.clone().invert()),ray):null;
+     let vp=null;try{vp=pointOf(result.getPose(viewerSpace));}catch(e){}
+     const direct=metrics(vp,ray);
+     const same=vp&&vp.distanceTo(world)<.001;
+     const moved=pos.length()>.03;
+     const independent=direct&&!(same&&moved);
+     let selected=null,mode="",agreement=direct&&local?Math.abs(direct.axial-local.axial):null;
+     if(independent&&direct.aligned&&(!local?.aligned||agreement<=2.5)){selected=direct;mode="viewer";}
+     else if(local?.aligned&&(!independent||!direct.aligned||agreement<=2.5)){selected=local;mode="view";}
+     else if(old.aligned&&!local){selected=old;mode="V2";}
+     if(old.radial>2&&old.radial<300)candidates.push({kind:source.label,old,local,direct,selected,mode,agreement,same,world,independent});
+    }
+   }catch(e){errors.push(source.label+" "+String(e.message||e).slice(0,80));}
+  }
+  hitCount+=candidates.length;
+  candidates.sort((a,b)=>Number(!!b.selected)-Number(!!a.selected)||(a.selected&&b.selected?a.selected.axial-b.selected.axial:a.old.side-b.old.side));
+  const best=candidates[0],info=counts.join(" / ")+" · 위치 "+poseCount;
+  if(best){
+   const f=x=>x?x.axial.toFixed(1)+"/"+x.side.toFixed(1):"—";
+   const summary=info+" · V2 "+f(best.old)+" · view "+f(best.local)+" · viewer "+f(best.direct)+(best.same?" (동일)":"");
+   if(best.selected){
+    const kind=best.kind+" "+best.mode;
+    if(lastKind!==kind||lastHit&&t-lastHit>600)history=[];
+    lastKind=kind;lastHit=t;history.push({t,cm:best.selected.axial});history=history.filter(v=>t-v.t<=850).slice(-7);
+    const mid=median(history.map(v=>v.cm));
+    display(mid,kind+" · 정면 거리 후보 (미검증)",false);
+    diag(summary);
+   }else{
+    history=[];lastKind="";lastHit=0;
+    // Keep the V2 candidate visible for comparison, never label it confirmed distance.
+    display(best.old.radial,best.local?.aligned&&best.direct?.aligned?"좌표 불일치 · V2 참고값":"중앙축 미일치 · V2 참고값",false);
+    diag(summary);
+   }
+  }else{
+   history=[];lastKind="";lastHit=0;
+   display(null,errors.length?"Hit-test 오류":"좌표 수신 중 · 표면 교차점 없음");
+   diag(info+(errors.length?" · "+errors.join(" / "):" · "+sourceNotes.join(" / ")));
+  }
+ }
+ renderer.render(scene,camera);
+}
+$("start").onclick=start;$("exit").onclick=()=>session?.end();window.addEventListener("resize",()=>{if(renderer&&!session){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}});
+probe();let tries=0;const timer=setInterval(()=>{if(session||++tries>20)clearInterval(timer);else if(!starting&&$("start").disabled)probe();},500);
+</script></body></html>
