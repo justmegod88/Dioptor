@@ -1461,14 +1461,14 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   badDist:"자동 거리가 범위를 벗어났습니다 — 보정값 확인"};
 
 /* No reference distance registration. AI absolute-depth experiment only. */
-var AD255={worker:null,state:"idle",busy:false,request:0,latest:null,history:[],refCm:null,refList:[],nextAt:0,error:"",timer:null};
+var AD255={worker:null,state:"idle",busy:false,request:0,latest:null,history:[],refCm:null,refList:[],nextAt:0,error:"",timer:null,raw:null,frames:0,startedAt:0,sentAt:0};
 function aiDisplay255(label,cm,good){
  $("aiDistance255").classList.remove("hidden");$("aiDistance255").classList.toggle("good",!!good);
  $("aiLabel255").textContent=label;$("aiValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";
 }
 function aiReset255(){
  if(AD255.worker)AD255.worker.terminate();clearTimeout(AD255.timer);
- AD255.worker=null;AD255.state="idle";AD255.busy=false;AD255.latest=null;AD255.history=[];AD255.refList=[];AD255.refCm=null;AD255.nextAt=0;AD255.error="";
+ AD255.worker=null;AD255.state="idle";AD255.busy=false;AD255.latest=null;AD255.history=[];AD255.refList=[];AD255.refCm=null;AD255.nextAt=0;AD255.error="";AD255.raw=null;AD255.frames=0;AD255.startedAt=0;AD255.sentAt=0;
  $("aiDistance255").classList.add("hidden");
 }
 function aiFail255(msg){
@@ -1476,7 +1476,7 @@ function aiFail255(msg){
 }
 function aiStart255(){
  if(AD255.state!=="idle")return;
- AD255.state="loading";
+ AD255.state="loading";AD255.startedAt=Date.now();
  try{
   var w=new Worker("scanner-metric-depth-worker.js?v=1");AD255.worker=w;
   w.onmessage=function(e){
@@ -1485,7 +1485,9 @@ function aiStart255(){
    if(m.type==="error"){aiFail255(m.message||"AI 실행 오류");return;}
    if(m.type==="depth"&&m.id===AD255.request){
     clearTimeout(AD255.timer);AD255.busy=false;AD255.nextAt=Date.now()+350;
-    AD255.latest=Number.isFinite(m.cm)&&Number.isFinite(m.spread)&&m.spread<=2.5?{cm:m.cm,at:Date.now()}:null;
+    AD255.frames++;
+    AD255.raw=Number.isFinite(m.cm)&&m.cm>0?{cm:m.cm,spread:Number.isFinite(m.spread)?m.spread:null,at:Date.now(),ms:Date.now()-AD255.sentAt}:null;
+    AD255.latest=AD255.raw&&AD255.raw.spread!==null&&AD255.raw.spread<=2.5?{cm:AD255.raw.cm,at:Date.now()}:null;
     AD255.history=AD255.latest?AD255.history.concat([AD255.latest]).slice(-3):[];
    }
   };
@@ -1502,13 +1504,22 @@ function aiTargetGate255(d,W,H){
  if(S.reference)return true;
  if(AD255.state==="idle")aiStart255();
  if(AD255.state==="ready"&&!AD255.busy&&!S.refMode&&Date.now()>=AD255.nextAt){
-  AD255.busy=true;var pixels=new Uint8ClampedArray(d);
+  AD255.busy=true;AD255.sentAt=Date.now();var pixels=new Uint8ClampedArray(d);
   AD255.timer=setTimeout(function(){if(AD255.busy)aiFail255("AI 추론 시간 초과");},45000);
   try{AD255.worker.postMessage({type:"frame",id:++AD255.request,w:W,h:H,rgba:pixels.buffer},[pixels.buffer]);}catch(e){aiFail255(String(e));}
  }
  var cm=AD255.latest&&Date.now()-AD255.latest.at<8000?AD255.latest.cm:null;
  var stable=cm!==null&&aiStable255();
- aiDisplay255("AI 타깃 거리 · 미검증",cm,stable);
+ var raw=AD255.raw;
+ var shown=raw?raw.cm:null;
+ var label=AD255.state==="loading"?"AI 모델 로딩 중":AD255.busy&&!raw?"AI 첫 영상 분석 중":raw&&cm===null?"AI 추정 · 촬영 보류":"AI 타깃 거리 · 미검증";
+ aiDisplay255(label,shown,stable);
+ if(AD255.state==="ready"){
+  var info=AD255.frames?"AI 분석 "+AD255.frames+"회 완료": "AI 모델 준비 완료";
+  if(raw){info+=" · 최근 분석 "+(raw.ms/1000).toFixed(1)+"초";if(raw.spread!==null)info+=" · 영역별 깊이 차이 "+raw.spread.toFixed(1)+"cm";}
+  if(AD255.busy)info+=" · 분석 중 "+Math.floor((Date.now()-AD255.sentAt)/1000)+"초";
+  $("aiNotice255").textContent=info+". 표시값은 미검증 AI 추정값입니다. 평평한 글자 타깃을 화면 가득 비추세요.";
+ }
  $("refBtn").disabled=!stable||S.refMode;
  if(S.refMode){
   // The original frame sampler uses the same camera and geometry. Re-check natural target stability.
@@ -1521,9 +1532,14 @@ function aiTargetGate255(d,W,H){
   setBanner("AI 거리 인식 불가 · 자동 촬영 중단","bad");return false;
  }
  if(AD255.state==="loading"){
-  setBanner("AI 거리 모델 준비 중 · 최초 다운로드","warn");return false;
+  setBanner("AI 모델 로딩 중 · "+Math.floor((Date.now()-AD255.startedAt)/1000)+"초","warn");return false;
  }
- if(cm===null){setBanner("글자가 있는 평평한 타깃을 화면 가득 비춰 주세요","warn");return false;}
+ if(cm===null){
+  if(raw&&raw.spread!==null&&raw.spread>2.5)setBanner("거리 추정 완료 · 깊이 차이가 커서 촬영 보류","warn");
+  else if(AD255.busy)setBanner("AI 영상 분석 중 · "+Math.floor((Date.now()-AD255.sentAt)/1000)+"초","warn");
+  else setBanner("유효 거리값 없음 · 평평한 글자 타깃을 비춰 주세요","warn");
+  return false;
+ }
  if(stable){
   var gray=rgbaToGray(d,W,H);
   if(selectDotFeatures(gray,W,H,true).length>=14&&selectDotFeatures(gray,W,H,false).length>=18){
