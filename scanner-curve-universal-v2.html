@@ -509,16 +509,21 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <div class="guide" id="guide" aria-hidden="true">
         <svg viewBox="0 0 300 400" preserveAspectRatio="none">
           <g id="singleLensGuide" display="none">
-            <g id="lensFrameShape" transform="translate(300 0) scale(-1 1)" fill="none" stroke="#83dcff" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M54 183 Q52 142 62 133 Q79 118 151 118 Q215 117 233 131 Q249 143 246 169 Q245 204 230 225 Q213 250 165 252 Q98 256 72 235 Q55 219 54 183 Z" stroke-width="2.4" stroke-dasharray="6 4"/>
-              <path d="M246 166 Q255 156 271 158" stroke-width="3"/>
+            <g id="lensGuideSize">
+              <g id="lensFrameShape" transform="translate(300 0) scale(-1 1)" fill="none" stroke="#83dcff" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M54 183 Q52 142 62 133 Q79 118 151 118 Q215 117 233 131 Q249 143 246 169 Q245 204 230 225 Q213 250 165 252 Q98 256 72 235 Q55 219 54 183 Z" stroke-width="2.4" stroke-dasharray="6 4"/>
+                <path d="M246 166 Q255 156 271 158" stroke-width="3"/>
+              </g>
+              <g id="lensWidthGuide" fill="none" stroke="#67e5db" stroke-width="2.4" stroke-linecap="round" opacity=".94">
+                <path d="M61 169 H54 V201 H61"/>
+                <path d="M239 169 H246 V201 H239"/>
+              </g>
             </g>
-            <rect x="94" y="91" width="112" height="18" rx="9" fill="#102537" opacity=".85"/>
-            <text id="lensFrameLabel" x="150" y="103.6" text-anchor="middle" fill="white" font-size="9" font-weight="600">오른쪽 렌즈 한 알만</text>
-          </g>
-          <g id="lensWidthGuide" fill="none" stroke="#67e5db" stroke-width="2.4" stroke-linecap="round" opacity=".94">
-            <path d="M61 169 H54 V201 H61"/>
-            <path d="M239 169 H246 V201 H239"/>
+            <g id="lensGuideCaption">
+              <text id="lensGuideMode" x="150" y="87" text-anchor="middle" fill="white" stroke="#102537" stroke-width="2" paint-order="stroke" font-size="7">정렬 가이드</text>
+              <rect x="94" y="91" width="112" height="18" rx="9" fill="#102537" opacity=".85"/>
+              <text id="lensFrameLabel" x="150" y="103.6" text-anchor="middle" fill="white" font-size="9" font-weight="600">오른쪽 렌즈 한 알만</text>
+            </g>
           </g>
           <rect x="18" y="52" width="264" height="266" fill="none"
                 stroke="#25aee4" stroke-width="1" opacity=".22"/>
@@ -630,7 +635,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <h3>측정</h3>
       <ol>
         <li>우안/좌안을 선택합니다.</li>
-        <li>점선 안경테에 안내된 쪽 렌즈 한 알만 넣고, 한쪽 렌즈의 가로 양끝을 좌우 보조선에 대략 맞춥니다. 보조선은 약 10cm 위치를 찾기 위한 참고용이며 실제 거리는 렌즈 크기와 카메라에 따라 달라집니다.</li>
+        <li>점선 안경테에 안내된 쪽 렌즈 한 알만 넣고, 한쪽 렌즈의 가로 양끝을 좌우 보조선에 대략 맞춥니다. AR 화각을 사용할 수 있으면 가로폭 52mm인 한쪽 알이 약 10cm에서 보이는 크기로 안내합니다. 수동 방식이나 화각 정보가 없는 경우 보조선은 정렬용입니다.</li>
         <li>초록 안내가 뜨도록 그대로 유지하면 안정된 측정 5회 후 <b>자동 저장</b>됩니다.</li>
         <li>반대쪽은 휴대폰을 움직이지 말고 안경만 옆으로 밀어 렌즈를 원 중앙에 맞춥니다. 공간이 부족하면 안경의 앞뒤는 유지하고 평면에서 180도 돌려도 됩니다.</li>
       </ol>
@@ -2255,6 +2260,7 @@ function paintARMask(){
 }
 function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
 function setPreviewVisible(ok){
+ if(!ok)sizeLensGuide();
  document.body.classList.toggle("ar-native-window255",!ok);
  $("arPreview255").classList.toggle("hidden",!ok);
  paintARMask();
@@ -2311,6 +2317,7 @@ $("arModeLabel255").textContent="자동 거리 측정";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
 function range(cm,stable){latest=cm;stableRange=!!stable;rangeAt=performance.now();const ok=ready();if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}if(ok&&paused){paused=false;api().refresh();}captureReferenceGate();}
 function cleanup(){
+ sizeLensGuide();
  document.body.classList.remove("ar-camera255","ar-native-window255");
  epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
@@ -2340,11 +2347,30 @@ window.ARStart255=async function(){
   api().begin();document.body.classList.add("ar-camera255");setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
   $("arModeLabel255").textContent="자동 거리 측정";
   window.ARLaunchGranted255=false;
-  if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR 카메라 오류 · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture();}}catch(e){range(null,false);api().notice("AR 오류: "+String(e.message||e).slice(0,80),"bad");}});return true;
+  if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR 카메라 오류 · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR 오류: "+String(e.message||e).slice(0,80),"bad");}});return true;
  }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();api().notice("AR 실행 실패 · 수동 거리 방식 선택 가능: "+String(e.message||e).slice(0,80),"bad");return false;}
 };
 function blankLayer(){const key=innerWidth+"x"+innerHeight;if(blank&&blankKey===key)return blank;const c=document.createElement("canvas"),k=Math.min(2,1080/Math.max(innerWidth,innerHeight));c.width=Math.max(1,Math.round(innerWidth*k));c.height=Math.max(1,Math.round(innerHeight*k));blankKey=key;return blank=c.toDataURL("image/png");}
-async function capture(){
+// Projection[0] is 2 * horizontal focal length in full-view widths.
+function sizeLensGuide(projectionX, sourceWidth, cropWidth){
+ const rim=$("lensGuideSize"), caption=$("lensGuideCaption");
+ const width=300 * projectionX / 2 * (52 / 100) * (sourceWidth / cropWidth);
+ // A rim wider than the preview cannot be matched. Use alignment-only mode.
+ const usable=Number.isFinite(width) && width>0 && width<300 && cropWidth<=sourceWidth;
+ const scale=usable ? width / 192 : 1;
+ rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
+ caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
+ $("lensGuideMode").textContent=usable?"52mm 기준 · 약 10cm":"정렬 가이드";
+}
+function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
+ const key=sourceWidth+"x"+sourceHeight;
+ if(shape && shape!==key){api().invalidate();lastProcessed=0;}
+ shape=key;err="";previewOk=true;
+ sizeLensGuide(projectionX,sourceWidth,cropWidth);
+ setPreviewVisible(true);
+ processARFrame(data,w,h);
+}
+async function capture(projectionX){
  if(!session||busy||api().state().complete)return;
  if(typeof window.NeedleGoNativeScreenshot!=="function"){err="현재 App Clip 카메라 이미지 반환 미지원 · 거리만 확인 가능";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"bad");return;}
  busy=true;const id=epoch;let timer;
@@ -2360,8 +2386,7 @@ async function capture(){
   const d=g.getImageData(0,0,w,h).data;let n=0,sum=0,sum2=0,opaque=0;
   for(let i=0;i<d.length;i+=32){const v=(d[i]+d[i+1]+d[i+2])/3;sum+=v;sum2+=v*v;n++;if(d[i+3]>240)opaque++;}
   if(opaque/n<.95||Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
-  const key=im.naturalWidth+"x"+im.naturalHeight;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
-  processARFrame(d,w,h);
+  acceptPreview(d,w,h,im.naturalWidth,im.naturalHeight,sw,projectionX);
  }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("카메라 영상 연결 실패 · "+err,"bad");}}
  finally{clearTimeout(timer);if(id===epoch)busy=false;}
 }
@@ -2393,8 +2418,7 @@ function captureAndroid(frame){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const yy=sh-1-Math.min(sh-1,Math.floor((y+.5)*sh/h)),xx=Math.min(sw-1,Math.floor((x+.5)*sw/w)),i=(yy*sw+xx)*4,j=(y*w+x)*4;d[j]=androidPixels[i];d[j+1]=androidPixels[i+1];d[j+2]=androidPixels[i+2];d[j+3]=255;if((j&31)===0){const z=(d[j]+d[j+1]+d[j+2])/3;sum+=z;sum2+=z*z;n++;}}
   if(Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
   g.putImageData(im,0,0);
-  const key=W+"x"+H;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
-  processARFrame(d,w,h);
+  acceptPreview(d,w,h,W,H,sw,view.projectionMatrix?.[0]);
  }catch(e){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(latest,stableRange);api().notice("Android 영상 연결 실패 · "+err+" · 수동 모드 선택 가능","bad");}
 }
 function renderARScene(){if(!nativeAndroid)renderer.render(scene,camera);}
