@@ -740,10 +740,10 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 
 var lensExpiryTimer=null,lastLensSampleAt=null;
 var LENS_SAMPLE_GAP_MS=5000;
-var arOutlierStreak255=0;
+var arSampleGroups255=[];
 function resetAutoSequence(){
   clearTimeout(lensExpiryTimer);
-  lensExpiryTimer=null;lastLensSampleAt=null;arOutlierStreak255=0;
+  lensExpiryTimer=null;lastLensSampleAt=null;arSampleGroups255=[];
   
   S.autoSamples=[];
 }
@@ -771,17 +771,35 @@ function addAutoSample(vec,skew){
   if(S.autoSamples.length>AUTO_SAVE_SAMPLES) S.autoSamples.shift();
 }
 
-// AR only: preserve accepted samples after one isolated inconsistent power.
-function addCumulativeARSample255(vec,skew){
-  var prev=S.autoSamples.length?S.autoSamples[S.autoSamples.length-1]:null;
-  if(prev&&vecStep(prev,vec)>AUTO_SAVE_MAX_STEP){
-    arOutlierStreak255++;
-    if(arOutlierStreak255<2)return false;
-    resetAutoSequence();
+// AR only: maintain independent, recent groups of compatible power vectors.
+// No rejected group can clear another group or contribute to its count.
+function addCumulativeARSample255(vec,skew,now){
+  arSampleGroups255=arSampleGroups255.filter(function(g){return now-g.lastAt<LENS_SAMPLE_GAP_MS;});
+  var chosen=null,best=Infinity;
+  for(var i=0;i<arSampleGroups255.length;i++){
+    var g=arSampleGroups255[i],list=g.samples;
+    var center=robustVec(list).vec,dist=vecStep(center,vec);
+    if(dist<=AUTO_SAVE_MAX_STEP&&vecStep(list[list.length-1],vec)<=AUTO_SAVE_MAX_STEP&&dist<best){
+      chosen=g;best=dist;
+    }
   }
-  arOutlierStreak255=0;
-  addAutoSample(vec,skew);
-  return true;
+  if(!chosen){chosen={samples:[],lastAt:now};arSampleGroups255.push(chosen);}
+  vec._skew=skew;
+  chosen.samples.push(vec);chosen.lastAt=now;
+  if(chosen.samples.length>AUTO_SAVE_SAMPLES)chosen.samples.shift();
+  // Only the group updated by this frame may trigger automatic saving.
+  var agg=robustVec(chosen.samples);
+  var ready=chosen.samples.length>=AUTO_SAVE_SAMPLES&&agg.spread<AUTO_SAVE_MAX_SPREAD&&
+    chosen.samples.every(function(v){return isFinite(v._skew)&&v._skew<=AUTO_SAVE_MAX_SKEW;});
+  var leader=chosen;
+  if(!ready){
+    for(var j=0;j<arSampleGroups255.length;j++){
+      var candidate=arSampleGroups255[j];
+      if(candidate.samples.length>leader.samples.length)leader=candidate;
+    }
+  }
+  S.autoSamples=leader.samples.slice();
+  return leader===chosen;
 }
 
 /* ---------- 광학 ---------- */
@@ -1877,14 +1895,17 @@ function arProcessSnapshot(d,W,H){
     if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
       holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
     }
-    // Reject a single inconsistent sample without renewing the valid-sample timeout.
-    if(!addCumulativeARSample255(measured.vec,r.skew)){
-      holdLensSamples("일시적인 이상값 제외 · 같은 렌즈를 그대로 유지해 주세요");return;
-    }
+    // Keep compatible candidates separate and expire each group on its own last accepted frame.
+    var sampleNow=performance.now();
+    var activeGroupUpdated=addCumulativeARSample255(measured.vec,r.skew,sampleNow);
     S.samples=S.autoSamples.slice();
-    lastLensSampleAt=performance.now();
+    lastLensSampleAt=sampleNow;
     clearTimeout(lensExpiryTimer);
     lensExpiryTimer=setTimeout(expireLensSamples,LENS_SAMPLE_GAP_MS);
+    if(!activeGroupUpdated){
+      renderLive(false);
+      holdLensSamples("같은 렌즈를 그대로 유지해 주세요");return;
+    }
   }else{
     if(r.why==="noDotsIn"||r.why==="noDotsOut"){
       S.bad=(S.bad||0)+1;
