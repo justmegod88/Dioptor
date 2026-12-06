@@ -738,9 +738,10 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 
 var lensExpiryTimer=null,lastLensSampleAt=null;
 var LENS_SAMPLE_GAP_MS=5000;
+var arOutlierStreak255=0;
 function resetAutoSequence(){
   clearTimeout(lensExpiryTimer);
-  lensExpiryTimer=null;lastLensSampleAt=null;
+  lensExpiryTimer=null;lastLensSampleAt=null;arOutlierStreak255=0;
   
   S.autoSamples=[];
 }
@@ -766,6 +767,19 @@ function addAutoSample(vec,skew){
   vec._skew=skew;
   S.autoSamples.push(vec);
   if(S.autoSamples.length>AUTO_SAVE_SAMPLES) S.autoSamples.shift();
+}
+
+// AR only: preserve accepted samples after one isolated inconsistent power.
+function addCumulativeARSample255(vec,skew){
+  var prev=S.autoSamples.length?S.autoSamples[S.autoSamples.length-1]:null;
+  if(prev&&vecStep(prev,vec)>AUTO_SAVE_MAX_STEP){
+    arOutlierStreak255++;
+    if(arOutlierStreak255<2)return false;
+    resetAutoSequence();
+  }
+  arOutlierStreak255=0;
+  addAutoSample(vec,skew);
+  return true;
 }
 
 /* ---------- 광학 ---------- */
@@ -1861,7 +1875,10 @@ function arProcessSnapshot(d,W,H){
     if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
       holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
     }
-    addAutoSample(measured.vec,r.skew);
+    // Reject a single inconsistent sample without renewing the valid-sample timeout.
+    if(!addCumulativeARSample255(measured.vec,r.skew)){
+      holdLensSamples("일시적인 이상값 제외 · 같은 렌즈를 그대로 유지해 주세요");return;
+    }
     S.samples=S.autoSamples.slice();
     lastLensSampleAt=performance.now();
     clearTimeout(lensExpiryTimer);
