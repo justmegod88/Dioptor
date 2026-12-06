@@ -1518,10 +1518,10 @@ window.launchScannerClip255=function(){
    return false;
  }
  target.searchParams.set("arlaunch","1");
- const launcher=new URL("https://appclip.needle.tools/ar");
+ const launcher=new URL("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");
  launcher.searchParams.set("url",target.href);
  launcher.searchParams.set("returnTo",location.href);
- const retry=new URL("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");
+ const retry=new URL("https://appclip.needle.tools/ar");
  retry.searchParams.set("url",target.href);
  retry.searchParams.set("returnTo",location.href);
  window.ARFallbackURL255=retry.href;
