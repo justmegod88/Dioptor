@@ -1247,7 +1247,24 @@ function uniqueAffineInliers(f,ps,lim){
   }
   return Object.keys(byId).map(function(k){return byId[k].p;});
 }
-function fitAffineRobust(ps){
+// Compare candidate transforms before ranking their matches. Repeated letters
+// can otherwise win with a collapsed or mirrored map of the reference points.
+function plausibleMatch(f,background){
+  if(!f)return false;
+  var A=f.A;
+  if(A[0]*A[3]-A[1]*A[2]<=0)return false;
+  if(background){
+    var inverse=inv2(background.A);
+    if(!inverse)return false;
+    A=mul2(inverse,A);
+  }else{
+    var scale=Math.sqrt(A[0]*A[3]-A[1]*A[2]);
+    if(scale<.78||scale>1.28)return false;
+  }
+  var p=principal(A);
+  return p.m2>=.35 && p.m1<=2.6;
+}
+function fitAffineRobust(ps,background){
   if(ps.length<7)return null;
   var best=[];
   /* 반복 글자에서 생기는 잘못된 짝을 제거한다. 큰 흔들림 모드는 오매칭이
@@ -1263,17 +1280,19 @@ function fitAffineRobust(ps){
     var area=Math.abs((tri[1].x-tri[0].x)*(tri[2].y-tri[0].y)-
                       (tri[1].y-tri[0].y)*(tri[2].x-tri[0].x));
     if(area<90)continue;
-    var f=fitAffineRaw(tri);if(!f)continue;
+    var f=fitAffineRaw(tri);if(!plausibleMatch(f,background))continue;
     var ins=uniqueAffineInliers(f,ps,3.2);
     if(ins.length>best.length)best=ins;
   }
   if(best.length<7)return null;
   var fit=fitAffineRaw(best);
   for(it=0;it<2;it++){
+    if(!plausibleMatch(fit,background))return null;
     var es=best.map(function(p){return affineErr(fit,p);}),med=median(es),lim=Math.max(1.4,med*2.8);
     best=uniqueAffineInliers(fit,ps,lim);
     if(best.length<7)return null;fit=fitAffineRaw(best);
   }
+  if(!plausibleMatch(fit,background))return null;
   var sum=0;best.forEach(function(p){var e=affineErr(fit,p);sum+=e*e;});
   fit.n=best.length;fit.rms=Math.sqrt(sum/best.length);return fit;
 }
@@ -1286,26 +1305,22 @@ analyzeFrame=function(imgData,W,H){
   /* 직전 움직임으로 먼저 예측하고 실패하면 ±100px 광역 탐색으로 자동 복구한다. */
   var outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,S.motion);
   var C=fitAffineRobust(outPairs);
-  if(!C&&S.motion){outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,null);C=fitAffineRobust(outPairs);}
+  if((!C||C.n<9)&&S.motion){outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,null);C=fitAffineRobust(outPairs);}
   if(!C||C.n<9){
     S.motion=null;
     var outSharp=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
     return {ok:false,why:"noDotsOut",message:outSharp<.42?
       "렌즈 밖 선명도 "+Math.round(outSharp*100)+"% — 자동초점 재요청 중":
-      "기준 바깥 특징 "+S.reference.outPts.length+"개 중 "+outPairs.length+
-      "개 재인식 — 카메라를 잠시 멈춰 주세요"};
+      "렌즈 바깥에도 책 글자가 보이게 하고 잠시 고정해 주세요"};
   }
   S.motion=C;
   var inPairs=trackDots(ref,cur,W,H,S.reference.inPts,true,C);
-  var inside=fitAffineRobust(inPairs);
-  var matchedIds={};inPairs.forEach(function(p){matchedIds[p.id]=1;});
-  var matchedIn=Object.keys(matchedIds).length;
+  var inside=fitAffineRobust(inPairs,C);
   if(!inside||inside.n<8){
     var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
     return {ok:false,why:"noDotsIn",message:inSharp<.42?
       "렌즈 안 선명도 "+Math.round(inSharp*100)+"% — 자동초점 재요청 중":
-      "렌즈 안 특징 "+S.reference.inPts.length+"개 중 "+matchedIn+
-      "개 재인식 — 렌즈 중앙을 맞춰 주세요"};
+      "렌즈 안쪽 글자를 비교하는 중이에요 · 반사광을 피하고 잠시 고정해 주세요"};
   }
   var invC=inv2(C.A);if(!invC)return {ok:false,why:"illCond"};
   var L=mul2(invC,inside.A);
@@ -1636,7 +1651,7 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   needReference:"안경 없이 타깃을 먼저 촬영해 주세요",
   moved:"촬영 위치가 크게 바뀌었습니다 — 타깃을 다시 촬영해 주세요",
   tilt:"기울었습니다 — 화면과 평행하게",
-  range:"배율이 범위를 벗어났습니다 — 거리 확인",
+  range:"책 글자 비교가 불안정해요 · 안경과 휴대폰을 잠시 고정해 주세요",
   illCond:"점 변형 방향이 불안정합니다",
   tooClose:"거리가 너무 짧습니다",
   tooCoarse:"글자가 너무 큽니다 — 작은 글자가 많은 페이지를 사용하세요",
