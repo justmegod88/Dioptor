@@ -413,6 +413,22 @@ body.ar-camera255 .wrap{position:relative;z-index:1}
 body.ar-camera255 #arPreview255{object-fit:fill}
 body.ar-native-window255 #arStageCard255,body.ar-native-window255 #stage{background:transparent!important}
 body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
+
+#scanGuide255{z-index:95;background:rgba(12,35,60,.53);padding:16px}
+#scanGuide255 .guide-panel255{width:min(400px,100%);max-height:calc(100dvh - 38px);overflow:auto;background:#fff;border-radius:22px;padding:23px 20px 18px;box-shadow:0 20px 65px #102b5040;color:#163c62}
+#scanGuide255 .guide-eyebrow255{font-size:.67rem;font-weight:700;letter-spacing:.15em;color:#005eb8;margin:0 0 8px}
+#scanGuide255 h2{font-size:1.35rem;letter-spacing:-.04em;line-height:1.3;margin:0 0 8px;color:#173b5f}
+#scanGuide255 .guide-intro255{font-size:.8rem;line-height:1.6;color:#53708a;margin:0 0 14px;word-break:keep-all}
+#scanGuide255 .guide-steps255{display:grid;gap:0;margin:0 0 15px}
+#scanGuide255 .guide-step255{display:grid;grid-template-columns:32px 1fr;align-items:start;gap:11px;padding:11px 0;border-bottom:1px solid #e9eff6}
+#scanGuide255 .guide-step255:last-child{border-bottom:0}
+#scanGuide255 .guide-num255{display:grid;place-items:center;width:30px;height:30px;background:#e9f2fd;border-radius:10px;color:#005eb8;font-size:.84rem;font-weight:750}
+#scanGuide255 .guide-step255 b{display:block;font-size:.89rem;line-height:1.4;color:#173b5f;margin:1px 0 3px}
+#scanGuide255 .guide-step255 p{margin:0;font-size:.78rem;line-height:1.5;word-break:keep-all;color:#53708a}
+#scanGuide255 .guide-tip255{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#f0f6fc;color:#3d617f;font-size:.75rem;line-height:1.5;word-break:keep-all}
+#scanGuide255 .guide-actions255{display:grid;grid-template-columns:1fr 2.4fr;gap:9px}
+#scanGuide255 .guide-actions255 button{min-height:47px;border-radius:11px;font-size:.9rem;font-weight:700}
+#scanGuide255 .guide-actions255 .go{background:#005eb8;color:white}
 </style>
 <script>
 // Record App Clip launch signals before the external three.js module loads.
@@ -618,6 +634,22 @@ body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
   </div>
 </div>
 
+<!-- One-page quick instructions, before the first camera start. -->
+<div id="scanGuide255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanGuideTitle255">
+ <div class="guide-panel255">
+  <p class="guide-eyebrow255">ACUVUE SCANNER</p>
+  <h2 id="scanGuideTitle255">간단한 측정 방법</h2>
+  <p class="guide-intro255">안경을 벗고 작은 글자가 많은 책을 준비해 주세요.</p>
+  <div class="guide-steps255">
+   <div class="guide-step255"><span class="guide-num255">1</span><div><b id="guideStep1Title255">30~40cm에서 시작</b><p id="guideStep1Text255">책 전체를 비추고 휴대폰을 좌우로 살짝 움직여 주세요.</p></div></div>
+   <div class="guide-step255"><span class="guide-num255">2</span><div><b id="guideStep2Title255">천천히 20cm로 접근</b><p id="guideStep2Text255">거리값이 나오면 책은 고정하고 휴대폰만 가까이 이동하세요.</p></div></div>
+   <div class="guide-step255"><span class="guide-num255">3</span><div><b id="guideStep3Title255">타깃 자동 촬영</b><p id="guideStep3Text255">거리 숫자가 초록색이면 안경 없이 촬영 완료까지 고정하세요.</p></div></div>
+   <div class="guide-step255"><span class="guide-num255">4</span><div><b>안경을 중간에 배치</b><p>약 10cm 위치에서 렌즈를 보조선에 맞추고 우안·좌안을 차례로 측정하세요.</p></div></div>
+  </div>
+  <p class="guide-tip255">TIP · 밝은 곳에서 책 속 페이지를 사용하면 인식에 유리합니다.</p>
+  <div class="guide-actions255"><button id="scanGuideCancel255" class="btn" type="button">닫기</button><button id="scanGuideStart255" class="btn go" type="button">측정 시작</button></div>
+ </div>
+</div>
 <!-- Both-eye measurement completion -->
 <div id="scanComplete255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanCompleteTitle255">
   <div class="modal complete-panel">
@@ -1423,7 +1455,41 @@ function manualMode255(on){
  $("arModeLabel255").textContent=on?"수동 · 거리 직접 맞춤":"자동 AR · 기기별 연결";
  $("arNote255").textContent=on?"수동 모드: 카메라와 책 사이를 직접 20cm로 맞춰 주세요. 실제 거리 자동 확인은 하지 않습니다. 도수는 참고용입니다.":"AR 거리 및 도수는 검증 전입니다. iPhone은 Needle Go, Android는 ARCore 지원 Chrome이 필요합니다.";
 }
+var scanGuideSeen255=new URLSearchParams(location.search).get("arlaunch")==="1";
+var scanGuidePending255=null,scanGuideFocus255=null;
+function showScanGuide255(){
+ if(scanGuidePending255)return scanGuidePending255.promise;
+ var manual=!!window.ARManual255;
+ $("guideStep1Title255").textContent=manual?"작은 글자가 많은 책 준비":"30~40cm에서 시작";
+ $("guideStep1Text255").textContent=manual?"책을 평평하게 놓고 안경은 치워 주세요.":"책 전체를 비추고 휴대폰을 좌우로 살짝 움직여 주세요.";
+ $("guideStep2Title255").textContent=manual?"직접 20cm 맞추기":"천천히 20cm로 접근";
+ $("guideStep2Text255").textContent=manual?"휴대폰과 책을 평행하게 유지하며 직접 20cm로 맞춰 주세요.":"거리값이 나오면 책은 고정하고 휴대폰만 가까이 이동하세요.";
+ $("guideStep3Title255").textContent=manual?"타깃 촬영":"타깃 자동 촬영";
+ $("guideStep3Text255").textContent=manual?"안경 없이 타깃 촬영을 누르고 완료까지 고정하세요.":"거리 숫자가 초록색이면 안경 없이 촬영 완료까지 고정하세요.";
+ scanGuideFocus255=document.activeElement;
+ $("scanGuide255").classList.remove("hidden");
+ try{$("scanGuideStart255").focus({preventScroll:true});}catch(e){}
+ var resolve;var promise=new Promise(function(r){resolve=r;});scanGuidePending255={promise:promise,resolve:resolve};return promise;
+}
+function closeScanGuide255(proceed){
+ var p=scanGuidePending255;if(!p)return;
+ scanGuidePending255=null;$("scanGuide255").classList.add("hidden");
+ if(!proceed){p.resolve(false);try{scanGuideFocus255?.focus({preventScroll:true});}catch(e){}return;}
+ scanGuideSeen255=true;
+ // Start in the same click task: preserve WebXR transient user activation.
+ try{Promise.resolve(startCamDirect255()).then(p.resolve,function(){p.resolve(false);});}catch(e){p.resolve(false);}
+}
+$("scanGuideStart255").addEventListener("click",function(){closeScanGuide255(true);});
+$("scanGuideCancel255").addEventListener("click",function(){closeScanGuide255(false);});
+$("scanGuide255").addEventListener("keydown",function(e){
+ if(e.key==="Escape"){e.preventDefault();closeScanGuide255(false);}
+ else if(e.key==="Tab"){e.preventDefault();$(document.activeElement===$("scanGuideStart255")?"scanGuideCancel255":"scanGuideStart255").focus();}
+});
 function startCam(){
+ if(!scanGuideSeen255&&!S.stream)return showScanGuide255();
+ return startCamDirect255();
+}
+function startCamDirect255(){
  if(window.ARManual255)return startManualCam255();
  if(!window.ARStart255){setBanner("AR 모듈 준비 중 · 수동 방식도 선택 가능","warn");return Promise.resolve(false);}
  return startARCam255();
@@ -1698,11 +1764,11 @@ async function toggleVoice255(){
  if(!voiceSupported()){toast("이 브라우저는 음성 안내를 지원하지 않습니다.");return;}
  VO.on=true;VO.done=false;voiceButton();VO.launch=true;
  var seq=++VO.seq;
- speak255("start","음성 안내를 시작합니다. 카메라 접근을 허용해 주세요.",true);
+ speak255("start",scanGuideSeen255?"음성 안내를 시작합니다. 카메라 접근을 허용해 주세요.":"측정 방법을 확인하고 측정 시작을 눌러 주세요.",true);
  var ok=await startCam();
  if(seq!==VO.seq||!VO.on)return;
  VO.launch=false;
- if(!ok){VO.on=false;voiceButton();toast("카메라 권한을 허용한 후 다시 시작해 주세요.");return;}
+ if(!ok){VO.on=false;voiceButton();return;}
  scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","안경을 치우고 직접 이십 센티미터로 맞춰 주세요. 십 초 뒤 타깃을 촬영합니다.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
