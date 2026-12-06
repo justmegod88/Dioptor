@@ -1297,15 +1297,39 @@ function fitAffineRobust(ps,background){
   fit.n=best.length;fit.rms=Math.sqrt(sum/best.length);return fit;
 }
 
+// With a large lens, the outer analysis ring may still be inside the lens.
+// First try distinctive patches at the far edges, near their predicted positions.
+function trackNearby(ref,cur,W,H,points,pred,inside){
+  var pairs=[];
+  for(var i=0;i<points.length;i++){
+    var p=points[i];
+    if(!inside && p.x>W*.16 && p.x<W*.84 && p.y>H*.17 && p.y<H*.83)continue;
+    var expected=predictPoint(p,pred),px=Math.round(expected.x),py=Math.round(expected.y);
+    var best=.72,bx=null,by=null;
+    for(var dy=-6;dy<=6;dy++)for(var dx=-6;dx<=6;dx++){
+      var x=px+dx,y=py+dy,score=zncc(ref,cur,W,H,p.x,p.y,x,y,5);
+      if(score>best){best=score;bx=x;by=y;}
+    }
+    if(bx!==null)pairs.push({id:i,x:p.x,y:p.y,u:bx,v:by,corr:best});
+  }
+  var fit=fitAffineRobust(pairs,inside?pred:null);
+  if(!fit||fit.n<9||fit.n<pairs.length*.65||fit.rms>1.5)return null;
+  var xs=[],ys=[];
+  for(var p of pairs)if(affineErr(fit,p)<=2){xs.push(p.x);ys.push(p.y);}
+  var extent=inside ? .15 : .4;
+  if(Math.max(...xs)-Math.min(...xs)<W*extent || Math.max(...ys)-Math.min(...ys)<H*extent)return null;
+  return fit;
+}
+
 /* 같은 이름으로 기존 FFT 분석기를 대체한다. */
 analyzeFrame=function(imgData,W,H){
   if(!S.reference||S.reference.W!==W||S.reference.H!==H)
     return {ok:false,why:"needReference"};
   var cur=rgbaToGray(imgData,W,H),ref=S.reference.gray;
   /* 직전 움직임으로 먼저 예측하고 실패하면 ±100px 광역 탐색으로 자동 복구한다. */
-  var outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,S.motion);
-  var C=fitAffineRobust(outPairs);
-  if((!C||C.n<9)&&S.motion){outPairs=trackDots(ref,cur,W,H,S.reference.outPts,false,null);C=fitAffineRobust(outPairs);}
+  var C=trackNearby(ref,cur,W,H,S.reference.outPts,S.motion,false);
+  if(!C)C=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.outPts,false,S.motion));
+  if((!C||C.n<9)&&S.motion){C=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.outPts,false,null));}
   if(!C||C.n<9){
     S.motion=null;
     var outSharp=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
@@ -1314,8 +1338,8 @@ analyzeFrame=function(imgData,W,H){
       "렌즈 바깥에도 책 글자가 보이게 하고 잠시 고정해 주세요"};
   }
   S.motion=C;
-  var inPairs=trackDots(ref,cur,W,H,S.reference.inPts,true,C);
-  var inside=fitAffineRobust(inPairs,C);
+  var inside=trackNearby(ref,cur,W,H,S.reference.inPts,C,true);
+  if(!inside)inside=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.inPts,true,C),C);
   if(!inside||inside.n<8){
     var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
     return {ok:false,why:"noDotsIn",message:inSharp<.42?
@@ -1917,7 +1941,7 @@ function renderLive(gotOne){
     $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
     $("mFill").style.width="0%"; $("mRight").textContent="—";
     $("saveBtn").disabled=true;
-    if(gotOne) setBanner("측정 중… 그대로 유지","warn");
+    if(gotOne) setBanner("렌즈 측정 "+S.autoSamples.length+"/5 · 그대로 유지해 주세요","warn");
     return;
   }
   var rx=vecToRx(agg.vec);
