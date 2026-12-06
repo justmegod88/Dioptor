@@ -403,7 +403,7 @@
 #arPreview255{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #arDistance255{position:absolute;top:8px;left:8px;right:8px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;background:#0d263fe8;color:#e9f4ff;font-size:.76rem;line-height:1.4}
 #arDistance255 strong{font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}#arDistance255.good strong{color:#8cebc8}#arDistance255 small{display:block;color:#c3d9ed;font-size:.64rem}
-#arXR255{position:fixed;inset:0;pointer-events:none;z-index:-1}#arNote255{font-size:.72rem;color:#58748d;line-height:1.5;margin:6px 0}
+#arXR255{position:fixed;inset:0;pointer-events:none;z-index:-1}
 #arMode255{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:.72rem;color:#58748d}#arMode255 button{border:1px solid #cbdceb;border-radius:8px;padding:7px 9px;background:white;color:#0755b3;font-size:.72rem;cursor:pointer}
 /* Native AR may force html/body transparent. Paint an independent opaque
    background layer; reveal only the scanner viewport if no pixel preview exists. */
@@ -450,6 +450,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
 #scanGuide255 .guide-tip255{font-weight:550}
 @media(max-height:730px){#scanGuide255 .guide-photo255{max-height:108px}#scanGuide255 .guide-panel255{padding:13px 12px 12px}#scanGuide255 .guide-mini255 .guide-art255{max-height:60px}}
   body:not(.has-lens-scan) [data-scan-readout]{display:none!important}
+  #saveBtn:disabled{display:none}
 </style>
 <script>
 // Record App Clip launch signals before the external three.js module loads.
@@ -539,16 +540,16 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
                 font-family="-apple-system,sans-serif" opacity=".6">0°</text>
         </svg>
       </div>
-      <div id="arDistance255" class="hidden"><div>타깃 거리<small id="arHint255">평면 탐색</small></div><strong id="arValue255">— cm</strong></div><div class="empty" id="empty">
+      <div id="arDistance255" class="hidden"><div>책까지 거리</div><strong id="arValue255">— cm</strong></div><div class="empty" id="empty">
         <div class="intro-status">카메라 대기</div>
         <img class="intro-photo" src="data:image/webp;base64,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" alt="" draggable="false">
-        <div class="intro-copy"><b>글자가 있는 책이나 사물을<br>화면 가득 비춰주세요</b>책 전체를 비춘 뒤 AR 안내에 따라 20cm로 맞춰주세요. 타깃 촬영 후, 점선 안경테에 안내된 쪽 렌즈 한 알만 맞춰 주세요.</div>
+        <div class="intro-copy"><b>작은 글자가 많은 책을<br>준비해 주세요</b></div>
         <button class="intro-start" type="button">카메라 시작</button>
       </div>
       <div class="banner" id="banner">대기 중</div>
     </div>
 
-    <div class="refbox" id="refBox">
+    <div class="refbox hidden" id="refBox">
       <div>
         <b id="refTitle">안경 없이 타깃을 촬영해 주세요</b>
         <span id="refState">카메라를 켜고 안경 없이 타깃을 촬영하세요.</span>
@@ -556,7 +557,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><p id="arNote255">카메라와 타깃 사이의 거리를 자동으로 측정합니다.</p><div class="live" data-scan-readout>
+    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
       <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
@@ -565,7 +566,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
     <div class="meterrow" data-scan-readout><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
 
     <div class="row">
-      <button id="resetBtn" class="btn" type="button">스캔 초기화</button>
+      <button id="resetBtn" class="btn hidden" type="button">스캔 초기화</button>
       <button id="saveBtn" class="btn go" type="button" disabled>수동 저장</button>
     </div>
   </div>
@@ -628,24 +629,24 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <h3>준비</h3>
       <ol>
         <li>작은 글자가 많은 책·신문·무광 인쇄물을 <b>평평하게</b> 놓고 화면 전체에 글자가 보이게 합니다.</li>
-        <li>휴대폰 카메라와 책 표면을 <b>200mm</b> 간격으로 고정합니다.</li>
-        <li>카메라 시작 버튼을 눌러 카메라가 켜지면 <b>안경을 두지 않은 상태</b>로 ‘타깃 촬영’을 누릅니다.</li>
-        <li>타깃 촬영이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 정확히 중간인 <b>카메라에서 100mm</b> 위치에 수평으로 둡니다.</li>
+        <li>휴대폰 카메라와 책 표면을 <b>20cm</b> 간격으로 고정합니다.</li>
+        <li>안경 없이 책을 비추세요. 자동 모드는 20cm 부근에서 거리가 안정되면 타깃을 촬영합니다. 수동 모드에서는 ‘타깃 촬영’을 누르세요.</li>
+        <li>타깃 촬영이 완료되면 휴대폰과 책을 움직이지 말고, 안경을 중간인 <b>카메라에서 약 10cm</b> 위치에 수평으로 둡니다.</li>
       </ol>
       <h3>측정</h3>
       <ol>
         <li>우안/좌안을 선택합니다.</li>
         <li>점선 안경테에 안내된 쪽 렌즈 한 알만 넣고, 한쪽 렌즈의 가로 양끝을 좌우 보조선에 대략 맞춥니다. AR 화각을 사용할 수 있으면 가로폭 52mm인 한쪽 알이 약 10cm에서 보이는 크기로 안내합니다. 수동 방식이나 화각 정보가 없는 경우 보조선은 정렬용입니다.</li>
         <li>초록 안내가 뜨도록 그대로 유지하면 안정된 측정 5회 후 <b>자동 저장</b>됩니다.</li>
-        <li>반대쪽은 휴대폰을 움직이지 말고 안경만 옆으로 밀어 렌즈를 원 중앙에 맞춥니다. 공간이 부족하면 안경의 앞뒤는 유지하고 평면에서 180도 돌려도 됩니다.</li>
+        <li>반대쪽은 휴대폰을 움직이지 말고 안경만 옆으로 밀어 한쪽 렌즈를 점선 안경테 중앙에 맞춥니다. 공간이 부족하면 안경의 앞뒤는 유지하고 평면에서 180도 돌려도 됩니다.</li>
       </ol>
       <h3>정확도를 올리려면</h3>
       <ul>
-        <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 200mm이며
+        <li><b>거리를 정확히</b> — 가장 큰 오차원입니다. 기본 측정 거리는 20cm이며
             고정 높이 거치대로 ±5mm 안에 맞추는 것을 권장합니다.</li>
         <li><b>안경테를 초록 수평선에 맞추세요</b> — AXIS는 이 선을 0°로 잡습니다. 테가 기울면 그만큼 축이 틀립니다.</li>
         <li>휴대폰을 책 표면과 <b>평행</b>하게. 많이 기울면 프레임을 자동으로 버립니다.</li>
-        <li>렌즈 반사광을 피하고, 파란 원의 안쪽과 바깥쪽 모두에 작은 글자가 보여야 합니다.</li>
+        <li>렌즈 반사광을 피하고, 화면 중앙과 주변에 작은 글자가 보여야 합니다.</li>
         <li>안경을 <b>중간(50%)</b>에 두면 거리 오차의 영향이 최소가 됩니다.</li>
       </ul>
       <h3>원리</h3>
@@ -1335,13 +1336,16 @@ function robustVec(list){
 function setReferenceUI(){
   var box=$("refBox"), btn=$("refBtn");
   $("singleLensGuide").setAttribute("display",S.reference && !S.refMode ? "inline" : "none");
+  box.classList.toggle("hidden",!S.stream);
+  btn.classList.toggle("hidden",S.refMode || (!window.ARManual255 && !S.reference));
+  $("resetBtn").classList.toggle("hidden",!(S.reference||S.results.R||S.results.L));
   box.classList.toggle("ready",!!S.reference);
   if(!S.stream){
     $("refTitle").textContent="안경 없이 타깃을 촬영해 주세요";
     $("refState").textContent="카메라를 켜고 안경 없이 타깃을 촬영하세요.";
     btn.textContent="타깃 촬영"; btn.disabled=true;
   }else if(S.refMode){
-    $("refTitle").textContent="타깃 촬영 중";
+    $("refTitle").textContent=(window.ARManual255?"타깃 촬영 중 ":"타깃 자동 촬영 중 ")+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET;
     $("refState").textContent="안경을 치우고 휴대폰을 움직이지 마세요.";
     btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
@@ -1379,7 +1383,7 @@ function finishReference(){
   if(inPts.length<14||outPts.length<18){
     S.reference=null; setReferenceUI();
     setBanner("글자·모서리가 부족합니다 — 책을 화면 가득 비춰 주세요","bad");
-    toast("작은 글자가 원 안과 바깥에 모두 보이게 한 뒤 다시 잡아 주세요.");
+    toast("작은 글자가 화면 중앙과 주변에 모두 보이게 한 뒤 다시 잡아 주세요.");
     return;
   }
   S.reference={gray:avg,W:W,H:H,inPts:inPts,outPts:outPts,
@@ -1476,7 +1480,6 @@ function manualMode255(on){
  window.ARManual255=!!on;
  $("arModeBtn255").textContent=on?"자동 AR 방식":"수동 거리 방식";
  $("arModeLabel255").textContent=on?"수동 거리 측정":"자동 거리 측정";
- $("arNote255").textContent=on?"카메라와 타깃 사이의 거리를 직접 20cm로 맞추는 방식입니다.":"카메라와 타깃 사이의 거리를 자동으로 측정합니다.";
 }
 var scanGuideSeen255=new URLSearchParams(location.search).get("arlaunch")==="1";
 var scanGuidePending255=null,scanGuideFocus255=null;
@@ -1627,12 +1630,12 @@ function tick(){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");
+      setBanner("작은 글자를 화면 중앙과 주변에 충분히 보이게 맞춰 주세요","bad");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
-    setBanner("타깃 촬영 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
+    setBanner("그대로 유지해 주세요","warn");
     if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
     return;
   }
@@ -1704,12 +1707,12 @@ function arProcessSnapshot(d,W,H){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 원 안과 바깥에 충분히 보이게 맞춰 주세요","bad");
+      setBanner("작은 글자를 화면 중앙과 주변에 충분히 보이게 맞춰 주세요","bad");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
-    setBanner("타깃 촬영 중… "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET,"warn");
+    setBanner("그대로 유지해 주세요","warn");
     if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
     return;
   }
@@ -1985,7 +1988,7 @@ function saveEye(automatic){
     scrollScanner255("results");
     showScanComplete255();
   }
-  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"우안 측정 완료! 이제 왼쪽 렌즈를 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈를 원 안에 넣어 주세요.",true);}}
+  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"우안 측정 완료! 이제 왼쪽 렌즈를 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈를 점선 안경테 안에 넣어 주세요.",true);}}
 }
 function renderResults(){
   ["R","L"].forEach(function(e){
@@ -2184,7 +2187,7 @@ $("resetBtn").addEventListener("click",function(){
   if(voiceSupported())window.speechSynthesis.cancel();
   scanFinished255=false;resetAutoSequence();stopCam();
   S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
-  setEye("R");renderResults();renderEyeTabs();renderLive();
+  setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive();
   setBanner("대기 중","");
   scrollScanner255("top");
   toast("스캔과 우·좌안 저장 결과를 모두 삭제했습니다.");
@@ -2272,7 +2275,7 @@ window.visualViewport?.addEventListener("scroll",scheduleMask);
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(scheduleMask);observer.observe($("stage"));observer.observe(document.querySelector(".wrap"));}
 
 function display(cm,t,good=false){
- $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arHint255").textContent=t;$("arDistance255").classList.toggle("good",good&&previewOk);
+ $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arDistance255").classList.toggle("good",good&&previewOk);
  if(!previewOk)api().notice(err||"AR 카메라 영상 연결 중",err?"bad":"warn");
  else if(!good&&!api().state().complete&&!api().state().refMode)api().notice(t,"warn");
 }
@@ -2281,6 +2284,11 @@ function display(cm,t,good=false){
 // but do not throw away the entire capture on a transient stability failure.
 let refGapSince=0,refStartPose=null,refStartDir=null,currentPose=null,currentDir=null,refFrameRange=null;
 function distanceInBand(cm){return Number.isFinite(cm)&&Math.abs(cm-20)<=.5;}
+function distanceAction(cm){
+ if(!Number.isFinite(cm))return "책 전체를 화면에 비춰 주세요";
+ if(distanceInBand(cm))return "그대로 유지해 주세요";
+ return cm>20?"휴대폰을 책 쪽으로 조금 옮겨 주세요":"휴대폰을 조금 뒤로 옮겨 주세요";
+}
 function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
@@ -2297,7 +2305,7 @@ function captureReferenceGate(){
   if(now-refGapSince>2200||(freshRange()&&!referencePoseOK())){
    api().clearReferenceFrames();refStartPose=null;refStartDir=null;refFrameRange=null;
   }
-  api().notice("타깃 촬영 중 "+api().state().refN+"/5 · 20cm 유지","warn");
+  api().notice(distanceAction(latest),"warn");
  }else refGapSince=0;
 }
 function processARFrame(d,w,h){
@@ -2492,8 +2500,8 @@ function loop(t,frame){
    if(real&&mismatch!==null&&mismatch<=3)lastRealHit=t;
    trackHistory.push(dist*100);trackHistory=trackHistory.slice(-3);
    const cm=median(trackHistory),stable=trackHistory.length>=3&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
-   const msg=real&&(!lensPhase||mismatch<=3)?"거리 측정 중":"거리 추적 중";range(cm,stable);
-   display(cm,Math.abs(cm-20)<=.5&&stable?msg+" · 20cm 도달":msg+" · "+(cm>20?"조금 더 가까이":"조금 더 멀리"),Math.abs(cm-20)<=.5&&stable);
+   range(cm,stable);
+   display(cm,distanceAction(cm),distanceInBand(cm)&&stable);
    diag(info+" · 이동 "+(move*100).toFixed(1)+"cm · "+(real?"재검출":"교차점 없음 "+(elapsed/1000).toFixed(1)+"초")+(mismatch===null?"":" · 차이 "+mismatch.toFixed(1)+"cm"));
   }else if(real){
    range(null,false);const cm=real.local.axial;
