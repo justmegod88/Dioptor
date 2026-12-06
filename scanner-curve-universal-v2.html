@@ -1372,7 +1372,7 @@ function setReferenceUI(){
     btn.textContent="타깃 촬영"; btn.disabled=true;
   }else if(S.refMode){
     $("refTitle").textContent=(window.ARManual255?"타깃 촬영 중 ":"타깃 자동 촬영 중 ")+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET;
-    $("refState").textContent="안경을 치우고 휴대폰을 움직이지 마세요.";
+    $("refState").textContent="책 본문을 비추고 휴대폰을 고정해 주세요.";
     btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
     $("refTitle").textContent="타깃 촬영 완료";
@@ -1672,7 +1672,7 @@ function tick(){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 화면 중앙과 주변에 충분히 보이게 맞춰 주세요","bad");
+      setBanner("표지 대신 작은 글자가 많은 본문을 화면 가득 비춰 주세요","bad");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
@@ -1749,7 +1749,7 @@ function arProcessSnapshot(d,W,H){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("작은 글자를 화면 중앙과 주변에 충분히 보이게 맞춰 주세요","bad");
+      setBanner("표지 대신 작은 글자가 많은 본문을 화면 가득 비춰 주세요","bad");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
@@ -2317,7 +2317,7 @@ window.visualViewport?.addEventListener("scroll",scheduleMask);
 if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(scheduleMask);observer.observe($("stage"));observer.observe(document.querySelector(".wrap"));}
 
 function display(cm,t,good=false){
- $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arDistance255").classList.toggle("good",good&&previewOk);
+ $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arDistance255").classList.toggle("good",good&&ready());
  if(!previewOk)api().notice(err||"AR 카메라 영상 연결 중",err?"bad":"warn");
  else if(!good&&!api().state().complete&&!api().state().refMode)api().notice(t,"warn");
 }
@@ -2365,7 +2365,17 @@ function processARFrame(d,w,h){
 }
 $("arModeLabel255").textContent="자동 거리 측정";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
-function range(cm,stable){latest=cm;stableRange=!!stable;rangeAt=performance.now();const ok=ready();if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}if(ok&&paused){paused=false;api().refresh();}captureReferenceGate();}
+function range(cm,stable){
+ latest=cm;stableRange=!!stable;rangeAt=performance.now();
+ const ok=ready();
+ if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}
+ if(ok){
+  if(paused){paused=false;api().refresh();}
+  const st=api().state();
+  if(!st.complete&&!st.ref&&!st.refMode)api().startReference();
+ }
+ captureReferenceGate();
+}
 function cleanup(){
  sizeLensGuide();
  document.body.classList.remove("ar-camera255","ar-native-window255");
