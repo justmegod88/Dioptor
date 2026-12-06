@@ -591,8 +591,8 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
     </tbody></table>
     <p class="hint" style="color:#536e8c">각 주경선을 정점거리 12mm로 보정한 후 평균을 반올림합니다. 환산 난시 0.75D 이상은 안경원 방문을 권장합니다. 참고용 추정값입니다.</p>
   </section>
-  <section class="card rx-accordion" id="spectacleDetails" data-scan-readout>
-    <h2 class="rx-fixed-title">안경도수 상세 결과</h2>
+  <section class="card rx-accordion" id="spectacleDetails" tabindex="-1" aria-labelledby="spectacleResultsTitle" data-scan-readout>
+    <h2 id="spectacleResultsTitle" class="rx-fixed-title">안경도수 상세 결과</h2>
     <div class="rx-detail-body">
     <table class="rxtable">
       <thead><tr><th></th><th>SPH</th><th>CYL</th><th>AXIS</th><th>SE</th></tr></thead>
@@ -1497,7 +1497,7 @@ function scrollScanner255(where){
   function move(){
     if(seq!==scrollSequence255)return;
     var root=document.scrollingElement||document.documentElement;
-    var target=where==="scan"?$("stage"):where==="results"?$("clR").closest("section"):null;
+    var target=where==="scan"?$("stage"):null;
     var vv=window.visualViewport;
     var y=window.pageYOffset||root.scrollTop||0;
     var top=target?y+target.getBoundingClientRect().top-(vv?vv.offsetTop:0)-4:0;
@@ -2030,8 +2030,9 @@ function showScanComplete255(){
 function nextScanComplete255(){
   closeScanComplete255();
   if(SCAN_NEXT_URL_255){window.location.assign(SCAN_NEXT_URL_255);return;}
-  // Until the destination is supplied, return to the completed results.
-  scrollScanner255("results");
+  var results=$("spectacleDetails");
+  results.focus({preventScroll:true});
+  results.scrollIntoView({block:"start",behavior:"instant"});
 }
 function retryScanComplete255(){
   var useVoice=VO.on;
@@ -2063,7 +2064,7 @@ function saveEye(automatic){
   }else{
     scanFinished255=true;
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
-    scrollScanner255("results");
+    cancelScannerScroll255();
     showScanComplete255();
   }
   if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done","양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"우안 측정 완료! 이제 왼쪽 렌즈를 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈 중심을 화면 가운데에 맞춰 주세요.",true);}}
