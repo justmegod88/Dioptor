@@ -739,10 +739,11 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 
 
 var lensExpiryTimer=null,lastLensSampleAt=null;
-var LENS_SAMPLE_GAP_MS=2500;
+var LENS_SAMPLE_GAP_MS=6500; // iOS native capture and feature matching may span multiple seconds
+ var LENS_SAMPLE_WINDOW_MS=25000,firstLensSampleAt=null;
 function resetAutoSequence(){
   clearTimeout(lensExpiryTimer);
-  lensExpiryTimer=null;lastLensSampleAt=null;
+  lensExpiryTimer=null;lastLensSampleAt=null;firstLensSampleAt=null;
   
   S.autoSamples=[];
 }
@@ -1121,7 +1122,7 @@ function cornerScore(g,W,H,x,y){
   var tr=xx+yy,disc=Math.sqrt(Math.max(0,(xx-yy)*(xx-yy)+4*xy*xy));
   return (tr-disc)/2;
 }
-var innerRoiRatio255=.18;
+var innerRoiRatio255=.24;
 function featureRadius255(W,H,inside){return Math.min(W,H)*(inside?innerRoiRatio255:.24);}
 function edgeSharpness(g,W,H,inside){
   var cx=W*.5,cy=H*.5*(370/400),R=featureRadius255(W,H,inside),sum=0,n=0;
@@ -1340,7 +1341,7 @@ analyzeFrame=function(imgData,W,H){
     S.motion=null;
     var outSharp=edgeSharpness(cur,W,H,false)/(S.reference.sharpOut||1);
     return {ok:false,why:"noDotsOut",message:outSharp<.42?
-      "렌즈 밖 선명도 "+Math.round(outSharp*100)+"% — 자동초점 재요청 중":
+      "렌즈 밖 글자가 흐립니다 · 책과 휴대폰을 고정해 주세요":
       "렌즈 바깥에도 책 글자가 보이게 하고 잠시 고정해 주세요"};
   }
   S.motion=C;
@@ -1349,8 +1350,8 @@ analyzeFrame=function(imgData,W,H){
   if(!inside||inside.n<8){
     var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
     return {ok:false,why:"noDotsIn",message:inSharp<.42?
-      "렌즈 안 선명도 "+Math.round(inSharp*100)+"% — 자동초점 재요청 중":
-      "렌즈 안쪽 글자를 비교하는 중이에요 · 반사광을 피하고 잠시 고정해 주세요"};
+      "렌즈 안 글자가 흐립니다 · 안경을 고정하고 초점을 맞춰 주세요":
+      "렌즈 안쪽 글자 비교 중 · 안경 중심을 +에 맞추고 고정해 주세요"};
   }
   var invC=inv2(C.A);if(!invC)return {ok:false,why:"illCond"};
   var L=mul2(invC,inside.A);
@@ -1538,7 +1539,7 @@ function restartCompleted255(){
 }
 window.ARManual255=false;
 function manualMode255(on){
- window.ARManual255=!!on;innerRoiRatio255=.18;
+ window.ARManual255=!!on;innerRoiRatio255=.24;
  $("arModeBtn255").textContent=on?"자동 AR 방식":"수동 거리 방식";
  $("arModeLabel255").textContent=on?"수동 거리 측정":"자동 거리 측정";
 }
@@ -1778,8 +1779,9 @@ function tick(){
 /* AR snapshots use the original frame-processing engine; no camera stream is opened. */
 var ARSnapActive=false;
 function expireLensSamples(){
+  if(!S.autoSamples.length)return;
   resetAutoSequence();S.samples=[];renderLive(false);
-  if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 같은 렌즈를 다시 맞춰 주세요","warn");
+  if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 글자가 많은 책 본문에서 다시 맞춰 주세요","warn");
 }
 function holdLensSamples(reason){
   
@@ -1806,7 +1808,7 @@ function arProcessSnapshot(d,W,H){
     return;
   }
 
-  if(lastLensSampleAt!==null && performance.now()-lastLensSampleAt>=LENS_SAMPLE_GAP_MS)expireLensSamples();
+  if((lastLensSampleAt!==null && performance.now()-lastLensSampleAt>=LENS_SAMPLE_GAP_MS)||(firstLensSampleAt!==null&&performance.now()-firstLensSampleAt>=LENS_SAMPLE_WINDOW_MS))expireLensSamples();
   var r=analyzeFrame(d,W,H);
   if(r.ok){
     S.bad=0; S.last=r;
@@ -1854,6 +1856,7 @@ function arProcessSnapshot(d,W,H){
     addAutoSample(measured.vec,r.skew);
     S.samples=S.autoSamples.slice();
     lastLensSampleAt=performance.now();
+    if(S.autoSamples.length===1||firstLensSampleAt===null)firstLensSampleAt=lastLensSampleAt;
     clearTimeout(lensExpiryTimer);
     lensExpiryTimer=setTimeout(expireLensSamples,LENS_SAMPLE_GAP_MS);
   }else{
@@ -1876,7 +1879,7 @@ window.AROptics255={
    S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
- setLensGuideWidth:function(fraction){if(!S.reference&&!S.refMode){innerRoiRatio255=Number.isFinite(fraction)&&fraction>0&&fraction<1?Math.max(.12,Math.min(.24,fraction*.42)):.18;}},
+ setLensGuideWidth:function(fraction){if(!S.reference&&!S.refMode){innerRoiRatio255=Number.isFinite(fraction)&&fraction>0&&fraction<1?Math.max(.18,Math.min(.24,fraction*.42)):.24;}},
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
  frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
  pause:function(){$("saveBtn").disabled=true;setReferenceUI();},
