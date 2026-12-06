@@ -449,6 +449,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
 #scanGuide255 .guide-mini255 .guide-copy255 p{font-size:.69rem}
 #scanGuide255 .guide-tip255{font-weight:550}
 @media(max-height:730px){#scanGuide255 .guide-photo255{max-height:108px}#scanGuide255 .guide-panel255{padding:13px 12px 12px}#scanGuide255 .guide-mini255 .guide-art255{max-height:60px}}
+  body:not(.has-lens-scan) [data-scan-readout]{display:none!important}
 </style>
 <script>
 // Record App Clip launch signals before the external three.js module loads.
@@ -550,13 +551,13 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><p id="arNote255">카메라와 타깃 사이의 거리를 자동으로 측정합니다.</p><div class="live">
+    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><p id="arNote255">카메라와 타깃 사이의 거리를 자동으로 측정합니다.</p><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
       <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
     </div>
-    <div class="meterbar"><i id="mFill"></i></div>
-    <div class="meterrow"><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
+    <div class="meterbar" data-scan-readout><i id="mFill"></i></div>
+    <div class="meterrow" data-scan-readout><span id="mLeft">유효 스캔 0</span><span id="mRight">—</span></div>
 
     <div class="row">
       <button id="resetBtn" class="btn" type="button">스캔 초기화</button>
@@ -565,7 +566,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   </div>
 
   <!-- 4. 결과 -->
-  <section class="card" style="background:#fff">
+  <section data-scan-readout class="card" style="background:#fff">
     <h2 style="font-size:.95rem;color:#0755b3;margin:0 0 8px">구면 콘택트렌즈 도수</h2>
     <table class="rxtable"><thead><tr><th>구분</th><th>CL 환산 도수</th><th>환산 난시</th></tr></thead><tbody>
       <tr><td class="eye">우 OD</td><td id="clR">—</td><td id="clRc">—</td></tr>
@@ -573,7 +574,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
     </tbody></table>
     <p class="hint" style="color:#536e8c">각 주경선을 정점거리 12mm로 보정한 후 평균을 반올림합니다. 환산 난시 0.75D 이상은 안경원 방문을 권장합니다. 참고용 추정값입니다.</p>
   </section>
-  <section class="card rx-accordion" id="spectacleDetails">
+  <section class="card rx-accordion" id="spectacleDetails" data-scan-readout>
     <h2 class="rx-fixed-title">안경도수 상세 결과</h2>
     <div class="rx-detail-body">
     <table class="rxtable">
@@ -1460,7 +1461,7 @@ window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
   scanFinished255=false;VO.done=false;resetAutoSequence();
-  S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
+  document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
   S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.last=null;S.bad=0;
   setEye("R");renderResults();renderEyeTabs();setReferenceUI();
   setBanner("먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
@@ -1768,7 +1769,7 @@ window.AROptics255={
  begin:function(){
    ARSnapActive=true;scanFinished255=false;resetAutoSequence();$("arDistance255").classList.remove("hidden");$("empty").classList.add("hidden");
    S.stream={getTracks:function(){return [];},getVideoTracks:function(){return [];}};
-   S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
+   S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
@@ -1812,7 +1813,7 @@ async function toggleVoice255(){
  if(seq!==VO.seq||!VO.on)return;
  VO.launch=false;
  if(!ok){VO.on=false;voiceButton();return;}
- scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
+ scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","안경을 치우고 직접 이십 센티미터로 맞춰 주세요. 십 초 뒤 타깃을 촬영합니다.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
  speak255("prepare","안경을 치우고 책 전체를 비춘 뒤 이십 센티미터까지 천천히 접근해 주세요.",true);
@@ -1857,6 +1858,7 @@ function setBanner(msg,cls){
 
 function renderLive(gotOne){
   var n=S.samples.length;
+  if(n && gotOne) document.body.classList.add("has-lens-scan");
   $("mLeft").textContent="유효 스캔 "+n;
   var agg=robustVec(S.samples);
   if(!agg||n<2){
@@ -2176,7 +2178,7 @@ $("resetBtn").addEventListener("click",function(){
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
   if(voiceSupported())window.speechSynthesis.cancel();
   scanFinished255=false;resetAutoSequence();stopCam();
-  S.samples=[];S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
+  S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;
   setEye("R");renderResults();renderEyeTabs();renderLive();
   setBanner("대기 중","");
   scrollScanner255("top");
