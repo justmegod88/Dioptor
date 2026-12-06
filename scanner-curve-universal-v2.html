@@ -509,7 +509,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <div class="guide" id="guide" aria-hidden="true">
         <svg viewBox="0 0 300 400" preserveAspectRatio="none">
           <g id="singleLensGuide" display="none">
-            <g id="lensFrameShape" fill="none" stroke="#83dcff" stroke-linecap="round" stroke-linejoin="round">
+            <g id="lensFrameShape" transform="translate(300 0) scale(-1 1)" fill="none" stroke="#83dcff" stroke-linecap="round" stroke-linejoin="round">
               <path d="M54 183 Q52 142 62 133 Q79 118 151 118 Q215 117 233 131 Q249 143 246 169 Q245 204 230 225 Q213 250 165 252 Q98 256 72 235 Q55 219 54 183 Z" stroke-width="2.4" stroke-dasharray="6 4"/>
               <path d="M246 166 Q255 156 271 158" stroke-width="3"/>
             </g>
@@ -2005,7 +2005,7 @@ function setEye(e){
   S.eye=e; S.samples=[];
   $("eyeR").classList.toggle("on",e==="R");
   $("eyeL").classList.toggle("on",e==="L");
-  $("lensFrameShape").setAttribute("transform",e==="R"?"translate(0)":"translate(300 0) scale(-1 1)");
+  $("lensFrameShape").setAttribute("transform",e==="R"?"translate(300 0) scale(-1 1)":"translate(0)");
   $("lensFrameLabel").textContent=(e==="R"?"오른쪽":"왼쪽")+" 렌즈 한 알만";
   renderLive();
 }
