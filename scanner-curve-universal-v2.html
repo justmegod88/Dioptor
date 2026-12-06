@@ -719,8 +719,6 @@ var S={
   refSamples:[],
   refMode:false,
   autoSamples:[],
-  autoSaveTimer:null,
-  autoSavePending:false,
   autoSaveCooldownUntil:0
 };
 var MIN_LENS_POWER=.30;  // 이보다 작은 변화는 무안경/촬영 잡음으로 취급
@@ -734,17 +732,13 @@ var AUTO_SAVE_SWITCH_DELAY=3000; // 반대쪽 렌즈로 옮길 시간
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on");},2200);}
 
-function cancelAutoSave(){
-  if(S.autoSaveTimer){clearTimeout(S.autoSaveTimer);S.autoSaveTimer=null;}
-  S.autoSavePending=false;
-}
 
 var lensExpiryTimer=null,lastLensSampleAt=null;
 var LENS_SAMPLE_GAP_MS=2500;
 function resetAutoSequence(){
   clearTimeout(lensExpiryTimer);
   lensExpiryTimer=null;lastLensSampleAt=null;
-  cancelAutoSave();
+  
   S.autoSamples=[];
 }
 
@@ -1403,8 +1397,14 @@ function setReferenceUI(){
     $("refState").textContent="책 본문을 비추고 휴대폰을 고정해 주세요.";
     btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
-    $("refTitle").textContent="기준 이미지 저장 완료 · 5/5";
-    $("refState").textContent="안경을 휴대폰과 책의 중간에 넣고, 한쪽 알 중심을 +에 맞춰 주세요.";
+    var previous=S.eye==="R"?"L":"R", saved=S.results[previous];
+    if(saved&&!S.results[S.eye]){
+      $("refTitle").textContent=(previous==="R"?"우안":"좌안")+" 저장 완료 · SPH "+fmtP(q25(saved.sph))+" D · CYL "+fmtP(q25(saved.cyl))+" D";
+      $("refState").textContent=S.eye==="L"?"이제 왼쪽 렌즈 중심을 +에 맞춰 주세요.":"이제 오른쪽 렌즈 중심을 +에 맞춰 주세요.";
+    }else{
+      $("refTitle").textContent="기준 이미지 저장 완료 · 5/5";
+      $("refState").textContent="안경을 휴대폰과 책의 중간에 넣고, 한쪽 알 중심을 +에 맞춰 주세요.";
+    }
     btn.disabled=true;
   }else{
     $("refTitle").textContent="안경 없이 타깃을 촬영해 주세요";
@@ -1774,7 +1774,7 @@ function expireLensSamples(){
   if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 같은 렌즈를 다시 맞춰 주세요","warn");
 }
 function holdLensSamples(reason){
-  cancelAutoSave();
+  
   $("saveBtn").disabled=true;
   var count=S.autoSamples.length;
   setBanner((count?"렌즈 측정 "+count+"/5 보류 · ":"")+reason,"warn");
@@ -1870,7 +1870,7 @@ window.AROptics255={
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
  frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
- pause:function(){cancelAutoSave();$("saveBtn").disabled=true;setReferenceUI();},
+ pause:function(){$("saveBtn").disabled=true;setReferenceUI();},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
  refresh:function(){setReferenceUI();},
@@ -1958,7 +1958,7 @@ function renderLive(gotOne){
   $("mLeft").textContent="유효 스캔 "+n;
   var agg=robustVec(S.samples);
   if(!agg||n<2){
-    cancelAutoSave();
+    
     $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
     $("mFill").style.width="0%"; $("mRight").textContent="—";
     $("saveBtn").disabled=true;
@@ -1968,7 +1968,7 @@ function renderLive(gotOne){
   var rx=vecToRx(agg.vec);
   /* 여러 프레임 평균이 다시 0D 부근이면 숫자를 표시하지 않는다. */
   if(S.reference && Math.max(Math.abs(rx.sph),Math.abs(rx.sph+rx.cyl))<MIN_LENS_POWER){
-    cancelAutoSave();
+    
     S.samples=[];
     $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
     $("mFill").style.width="0%"; $("mRight").textContent="—";
@@ -1978,7 +1978,7 @@ function renderLive(gotOne){
   }
   /* 산포가 크면 숫자를 보여주지 않는다. 흔들리는 값을 자신 있게 띄우는 게 가장 나쁘다. */
   if(agg.spread>1.1){
-    cancelAutoSave();
+    
     $("lSph").textContent="—";$("lCyl").textContent="—";$("lAxis").textContent="—";
     $("mFill").style.width="0%";
     $("mRight").textContent="±"+agg.spread.toFixed(2)+"D 불안정";
@@ -2003,21 +2003,9 @@ function renderLive(gotOne){
   var canAuto=gotOne===true&&S.stream&&S.reference&&!S.refMode&&
     Date.now()>=S.autoSaveCooldownUntil;
   if(auto.ready&&canAuto){
-    setBanner("안정 측정 5/5 — 자동 저장 중","ok");
-    if(!S.autoSavePending){
-      S.autoSavePending=true;
-      S.autoSaveTimer=setTimeout(function(){
-        S.autoSaveTimer=null;
-        var check=autoSaveState();
-        if(!S.autoSavePending||!S.stream||!S.reference||S.refMode||!check.ready){
-          S.autoSavePending=false; renderLive(false); return;
-        }
-        S.autoSavePending=false;
-        saveEye(true);
-      },420);
-    }
+    saveEye(true);
   }else{
-    cancelAutoSave();
+    
     if(n>=5&&agg.spread<.45){
       if(Date.now()<S.autoSaveCooldownUntil)
         setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
@@ -2054,7 +2042,8 @@ function retryScanComplete255(){
   else startCam();
 }
 function saveEye(automatic){
-  if(scanFinished255||(!window.ARManual255&&!window.ARCanSave255?.()))return;
+  if(scanFinished255)return;
+  if(automatic!==true&&!window.ARManual255&&!window.ARCanSave255?.())return;
   automatic=automatic===true;
   var source=automatic?S.autoSamples.slice(-AUTO_SAVE_SAMPLES):S.samples;
   var agg=robustVec(source); if(!agg) return;
@@ -2069,7 +2058,8 @@ function saveEye(automatic){
   /* 자동으로 반대쪽으로 */
   if(!S.results[S.eye==="R"?"L":"R"]){
     setEye(S.eye==="R"?"L":"R");
-    if(automatic) setBanner((savedEye==="R"?"우안":"좌안")+" 저장 완료 — 안경만 옆으로 옮겨 주세요","ok");
+    setReferenceUI();
+    setBanner(savedEye==="R"?"우안 저장 완료 · 왼쪽 렌즈를 +에 맞춰 주세요":"좌안 저장 완료 · 오른쪽 렌즈를 +에 맞춰 주세요","ok");
   }else{
     scanFinished255=true;
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
