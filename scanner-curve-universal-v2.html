@@ -415,17 +415,17 @@ body.ar-native-window255 #arStageCard255,body.ar-native-window255 #stage{backgro
 body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
 
 #scanGuide255{z-index:95;background:rgba(12,35,60,.53);padding:16px}
-#scanGuide255 .guide-panel255{width:min(400px,100%);max-height:calc(100dvh - 38px);overflow:auto;background:#fff;border-radius:22px;padding:23px 20px 18px;box-shadow:0 20px 65px #102b5040;color:#163c62}
-#scanGuide255 .guide-eyebrow255{font-size:.67rem;font-weight:700;letter-spacing:.15em;color:#005eb8;margin:0 0 8px}
-#scanGuide255 h2{font-size:1.35rem;letter-spacing:-.04em;line-height:1.3;margin:0 0 8px;color:#173b5f}
-#scanGuide255 .guide-intro255{font-size:.8rem;line-height:1.6;color:#53708a;margin:0 0 14px;word-break:keep-all}
-#scanGuide255 .guide-steps255{display:grid;gap:0;margin:0 0 15px}
-#scanGuide255 .guide-step255{display:grid;grid-template-columns:32px 1fr;align-items:start;gap:11px;padding:11px 0;border-bottom:1px solid #e9eff6}
-#scanGuide255 .guide-step255:last-child{border-bottom:0}
-#scanGuide255 .guide-num255{display:grid;place-items:center;width:30px;height:30px;background:#e9f2fd;border-radius:10px;color:#005eb8;font-size:.84rem;font-weight:750}
-#scanGuide255 .guide-step255 b{display:block;font-size:.89rem;line-height:1.4;color:#173b5f;margin:1px 0 3px}
-#scanGuide255 .guide-step255 p{margin:0;font-size:.78rem;line-height:1.5;word-break:keep-all;color:#53708a}
-#scanGuide255 .guide-tip255{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:#f0f6fc;color:#3d617f;font-size:.75rem;line-height:1.5;word-break:keep-all}
+#scanGuide255 .guide-panel255{width:min(410px,100%);max-height:calc(100dvh - 38px);overflow:auto;background:#fff;border-radius:23px;padding:23px 18px 18px;box-shadow:0 20px 65px #102b5040;color:#163c62}
+#scanGuide255 .guide-eyebrow255{font-size:.65rem;font-weight:700;letter-spacing:.17em;color:#005eb8;margin:0 0 8px;text-align:center}
+#scanGuide255 h2{font-size:1.44rem;letter-spacing:-.05em;line-height:1.25;margin:0 0 7px;color:#173b5f;text-align:center}
+#scanGuide255 .guide-intro255{font-size:.77rem;line-height:1.5;color:#607991;text-align:center;margin:0 0 17px;word-break:keep-all}
+#scanGuide255 .guide-steps255{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:0 0 14px}
+#scanGuide255 .guide-step255{position:relative;display:flex;flex-direction:column;align-items:center;background:#f1f6fc;border-radius:14px;padding:10px 6px 11px;text-align:center;min-width:0}
+#scanGuide255 .guide-num255{position:absolute;top:9px;left:10px;font-size:.61rem;color:#005eb8;font-weight:750;letter-spacing:.07em}
+#scanGuide255 .guide-art255{width:100%;height:auto;max-height:100px;display:block;margin:1px 0 4px;overflow:visible}
+#scanGuide255 .guide-step255 b{font-size:clamp(.76rem,3.65vw,.91rem);line-height:1.25;color:#153b62;margin:2px 0 4px;letter-spacing:-.04em;word-break:keep-all}
+#scanGuide255 .guide-step255 p{margin:0;font-size:clamp(.63rem,2.9vw,.72rem);line-height:1.4;color:#58738e;word-break:keep-all}
+#scanGuide255 .guide-tip255{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 15px;color:#617a91;font-size:.73rem;line-height:1.4;word-break:keep-all}
 #scanGuide255 .guide-actions255{display:grid;grid-template-columns:1fr 2.4fr;gap:9px}
 #scanGuide255 .guide-actions255 button{min-height:47px;border-radius:11px;font-size:.9rem;font-weight:700}
 #scanGuide255 .guide-actions255 .go{background:#005eb8;color:white}
@@ -634,19 +634,19 @@ body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
   </div>
 </div>
 
-<!-- One-page quick instructions, before the first camera start. -->
+<!-- One-page illustrated camera-start guide. -->
 <div id="scanGuide255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanGuideTitle255">
  <div class="guide-panel255">
   <p class="guide-eyebrow255">ACUVUE SCANNER</p>
-  <h2 id="scanGuideTitle255">간단한 측정 방법</h2>
-  <p class="guide-intro255">안경을 벗고 작은 글자가 많은 책을 준비해 주세요.</p>
+  <h2 id="scanGuideTitle255">측정 가이드</h2>
+  <p class="guide-intro255">안경을 벗고 책을 준비해 주세요.</p>
   <div class="guide-steps255">
-   <div class="guide-step255"><span class="guide-num255">1</span><div><b id="guideStep1Title255">30~40cm에서 시작</b><p id="guideStep1Text255">책 전체를 비추고 휴대폰을 좌우로 살짝 움직여 주세요.</p></div></div>
-   <div class="guide-step255"><span class="guide-num255">2</span><div><b id="guideStep2Title255">천천히 20cm로 접근</b><p id="guideStep2Text255">거리값이 나오면 책은 고정하고 휴대폰만 가까이 이동하세요.</p></div></div>
-   <div class="guide-step255"><span class="guide-num255">3</span><div><b id="guideStep3Title255">타깃 자동 촬영</b><p id="guideStep3Text255">거리 숫자가 초록색이면 안경 없이 촬영 완료까지 고정하세요.</p></div></div>
-   <div class="guide-step255"><span class="guide-num255">4</span><div><b>안경을 중간에 배치</b><p>약 10cm 위치에서 렌즈를 보조선에 맞추고 우안·좌안을 차례로 측정하세요.</p></div></div>
+   <div class="guide-step255"><span class="guide-num255">01</span><svg class="guide-art255" viewBox="0 0 150 94" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(16 32)"><rect width="17" height="43" rx="4" fill="#cfe0f3" stroke="#005eb8" stroke-width="1.5"/><rect x="3" y="4" width="11" height="12" rx="2" fill="#f9fcff"/><circle cx="6.5" cy="7.5" r="2" fill="#005eb8"/><circle cx="10.5" cy="12" r="2" fill="#005eb8"/></g><g transform="translate(91 33)"><path d="M0 0Q12-3 23 2V40Q12 35 0 38ZM23 2Q34-3 46 0V38Q34 35 23 40Z" fill="white" stroke="#4689c6" stroke-width="1.4" stroke-linejoin="round"/><path d="M23 2V40" stroke="#4689c6" stroke-width="1.2"/><path d="M5 8L18 9M5 14L18 15M5 20L18 21M5 26L18 27M28 9L41 8M28 15L41 14M28 21L41 20M28 27L41 26" stroke="#a8bed4" stroke-width="1.8" stroke-linecap="round"/></g><path d="M41 50H83" stroke="#7ba7d4" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M25 25V13M21 17L25 13L29 17M25 25V29M21 25L25 29L29 25" fill="none" stroke="#005eb8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text id="guideDistance1Art255" x="63" y="43" text-anchor="middle" font-size="12" font-weight="750" fill="#005eb8">30–40</text><text id="guideUnit1Art255" x="63" y="62" text-anchor="middle" font-size="9" fill="#58738e">cm</text></svg><b id="guideStep1Title255">30~40cm에서 시작</b><p id="guideStep1Text255">좌우로 살짝 이동</p></div>
+   <div class="guide-step255"><span class="guide-num255">02</span><svg class="guide-art255" viewBox="0 0 150 94" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(36 32)"><rect width="17" height="43" rx="4" fill="#cfe0f3" stroke="#005eb8" stroke-width="1.5"/><rect x="3" y="4" width="11" height="12" rx="2" fill="#f9fcff"/><circle cx="6.5" cy="7.5" r="2" fill="#005eb8"/><circle cx="10.5" cy="12" r="2" fill="#005eb8"/></g><g transform="translate(91 33)"><path d="M0 0Q12-3 23 2V40Q12 35 0 38ZM23 2Q34-3 46 0V38Q34 35 23 40Z" fill="white" stroke="#4689c6" stroke-width="1.4" stroke-linejoin="round"/><path d="M23 2V40" stroke="#4689c6" stroke-width="1.2"/><path d="M5 8L18 9M5 14L18 15M5 20L18 21M5 26L18 27M28 9L41 8M28 15L41 14M28 21L41 20M28 27L41 26" stroke="#a8bed4" stroke-width="1.8" stroke-linecap="round"/></g><path d="M13 53H31M26 48L31 53L26 58" fill="none" stroke="#005eb8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M59 49H84" stroke="#7ba7d4" stroke-width="1.4" stroke-dasharray="3 3"/><rect x="45" y="9" width="60" height="21" rx="7" fill="#dcebf9"/><text x="75" y="23" text-anchor="middle" font-size="12" font-weight="750" fill="#005eb8">20 cm</text></svg><b id="guideStep2Title255">20cm로 접근</b><p id="guideStep2Text255">책 고정 · 휴대폰만 이동</p></div>
+   <div class="guide-step255"><span class="guide-num255">03</span><svg class="guide-art255" viewBox="0 0 150 94" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="25" y="16" width="100" height="66" rx="10" fill="#123653"/><rect x="32" y="23" width="86" height="52" rx="5" fill="#f4f9ff"/><path d="M43 36V30H50M100 30H107V36M43 62V68H50M100 68H107V62" fill="none" stroke="#7cadd9" stroke-width="1.6" stroke-linecap="round"/><text id="guideCaptureArt255" x="75" y="47" text-anchor="middle" font-size="17" font-weight="750" fill="#00866f">20.0</text><text id="guideCaptureUnit255" x="75" y="60" text-anchor="middle" font-size="9.5" fill="#54788f">cm</text><circle cx="115" cy="72" r="12" fill="#00866f" stroke="#fff" stroke-width="2"/><path d="M109 72L113 76L121 68" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="guideStep3Title255">타깃 자동 촬영</b><p id="guideStep3Text255">초록색 숫자에서 고정</p></div>
+   <div class="guide-step255"><span class="guide-num255">04</span><svg class="guide-art255" viewBox="0 0 150 94" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><g transform="translate(12 26)"><rect width="17" height="43" rx="4" fill="#cfe0f3" stroke="#005eb8" stroke-width="1.5"/><rect x="3" y="4" width="11" height="12" rx="2" fill="#f9fcff"/><circle cx="6.5" cy="7.5" r="2" fill="#005eb8"/><circle cx="10.5" cy="12" r="2" fill="#005eb8"/></g><g transform="translate(98 27)"><path d="M0 0Q12-3 23 2V40Q12 35 0 38ZM23 2Q34-3 46 0V38Q34 35 23 40Z" fill="white" stroke="#4689c6" stroke-width="1.4" stroke-linejoin="round"/><path d="M23 2V40" stroke="#4689c6" stroke-width="1.2"/><path d="M5 8L18 9M5 14L18 15M5 20L18 21M5 26L18 27M28 9L41 8M28 15L41 14M28 21L41 20M28 27L41 26" stroke="#a8bed4" stroke-width="1.8" stroke-linecap="round"/></g><g transform="translate(68 46) rotate(-8)"><rect x="-16" y="-9" width="15" height="17" rx="5" fill="#dceefc" stroke="#005eb8" stroke-width="2"/><rect x="3" y="-9" width="15" height="17" rx="5" fill="#dceefc" stroke="#005eb8" stroke-width="2"/><path d="M-1-4Q1-8 3-4M-16-5L-22-11M18-5L24-11" fill="none" stroke="#005eb8" stroke-width="1.8" stroke-linecap="round"/></g><path d="M31 78H67M70 78H96M31 75V81M68 75V81M96 75V81" fill="none" stroke="#83a4c4" stroke-width="1.1"/><text x="49" y="90" text-anchor="middle" font-size="9" font-weight="700" fill="#005eb8">10cm</text><text x="83" y="90" text-anchor="middle" font-size="9" font-weight="700" fill="#005eb8">10cm</text></svg><b>안경을 중간에 배치</b><p>렌즈를 보조선에 정렬</p></div>
   </div>
-  <p class="guide-tip255">TIP · 밝은 곳에서 책 속 페이지를 사용하면 인식에 유리합니다.</p>
+  <p class="guide-tip255"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7b97b2" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5" stroke-linecap="round"/></svg>밝은 조명 · 작은 글자가 많은 페이지</p>
   <div class="guide-actions255"><button id="scanGuideCancel255" class="btn" type="button">닫기</button><button id="scanGuideStart255" class="btn go" type="button">측정 시작</button></div>
  </div>
 </div>
@@ -1460,12 +1460,16 @@ var scanGuidePending255=null,scanGuideFocus255=null;
 function showScanGuide255(){
  if(scanGuidePending255)return scanGuidePending255.promise;
  var manual=!!window.ARManual255;
- $("guideStep1Title255").textContent=manual?"작은 글자가 많은 책 준비":"30~40cm에서 시작";
- $("guideStep1Text255").textContent=manual?"책을 평평하게 놓고 안경은 치워 주세요.":"책 전체를 비추고 휴대폰을 좌우로 살짝 움직여 주세요.";
- $("guideStep2Title255").textContent=manual?"직접 20cm 맞추기":"천천히 20cm로 접근";
- $("guideStep2Text255").textContent=manual?"휴대폰과 책을 평행하게 유지하며 직접 20cm로 맞춰 주세요.":"거리값이 나오면 책은 고정하고 휴대폰만 가까이 이동하세요.";
+ $("guideStep1Title255").textContent=manual?"책 준비":"30~40cm에서 시작";
+ $("guideStep1Text255").textContent=manual?"작은 글자 · 안경 없이":"좌우로 살짝 이동";
+ $("guideStep2Title255").textContent=manual?"직접 20cm 맞추기":"20cm로 접근";
+ $("guideStep2Text255").textContent=manual?"책과 휴대폰은 평행":"책 고정 · 휴대폰만 이동";
  $("guideStep3Title255").textContent=manual?"타깃 촬영":"타깃 자동 촬영";
- $("guideStep3Text255").textContent=manual?"안경 없이 타깃 촬영을 누르고 완료까지 고정하세요.":"거리 숫자가 초록색이면 안경 없이 촬영 완료까지 고정하세요.";
+ $("guideStep3Text255").textContent=manual?"촬영 버튼을 누르고 고정":"초록색 숫자에서 고정";
+ $("guideDistance1Art255").textContent=manual?"":"30–40";
+ $("guideUnit1Art255").textContent=manual?"":"cm";
+ $("guideCaptureArt255").textContent=manual?"촬영":"20.0";
+ $("guideCaptureUnit255").textContent=manual?"":"cm";
  scanGuideFocus255=document.activeElement;
  $("scanGuide255").classList.remove("hidden");
  try{$("scanGuideStart255").focus({preventScroll:true});}catch(e){}
