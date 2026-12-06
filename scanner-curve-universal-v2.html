@@ -2384,26 +2384,28 @@ function referencePoseOK(){
  return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
 }
 function captureReferenceGate(){
- const st=api().state();
- if(!st.refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;return;}
+ if(!api().state().refMode){
+  refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;
+  return true;
+ }
+ const inRange=freshRange();
+ if(inRange&&referencePoseOK()){refGapSince=0;return true;}
  const now=performance.now();
- if(!freshRange()||!referencePoseOK()){
-  if(!refGapSince)refGapSince=now;
-  // Keep the capture state, but discard stale or spatially inconsistent images.
-  if(now-refGapSince>2200||(freshRange()&&!referencePoseOK())){
-   api().clearReferenceFrames();refStartPose=null;refStartDir=null;refFrameRange=null;
-  }
-  api().notice(distanceAction(latest),"warn");
- }else refGapSince=0;
+ if(!refGapSince)refGapSince=now;
+ if(now-refGapSince>2200){
+  api().clearReferenceFrames();
+  refStartPose=null;refStartDir=null;refFrameRange=null;refGapSince=0;
+ }
+ api().notice(inRange?"타깃 촬영 중 · 휴대폰을 잠시 고정해 주세요":distanceAction(latest),"warn");
+ return false;
 }
 function processARFrame(d,w,h){
- captureReferenceGate();
+ if(!captureReferenceGate())return;
  if(!ready()){if(!paused){paused=true;api().pause();}return;}
  if(paused){paused=false;api().refresh();}
  let st=api().state();
  if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
  if(st.refMode){
-  if(!referencePoseOK()){api().clearReferenceFrames();refStartPose=null;refStartDir=null;refFrameRange=null;}
   if(!refStartPose&&currentPose&&currentDir){refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;}
  }
  lastProcessed=performance.now();api().frame(d,w,h);
