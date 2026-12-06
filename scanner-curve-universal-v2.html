@@ -2082,7 +2082,7 @@ function saveEye(automatic){
   renderResults(); renderEyeTabs();
   toast((S.eye==="R"?"우안":"좌안")+(automatic?" 자동 저장됨 (":" 저장됨 (")+agg.n+"표본)");
   if(automatic&&navigator.vibrate) navigator.vibrate(80);
-  S.autoSaveCooldownUntil=automatic?Date.now()+(VO.on?7000:AUTO_SAVE_SWITCH_DELAY):0;
+  S.autoSaveCooldownUntil=automatic?Date.now()+AUTO_SAVE_SWITCH_DELAY:0;
   S.samples=[]; renderLive();
   /* 자동으로 반대쪽으로 */
   if(!S.results[S.eye==="R"?"L":"R"]){
