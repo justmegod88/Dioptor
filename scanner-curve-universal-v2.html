@@ -404,7 +404,16 @@
 #arDistance255{position:absolute;top:8px;left:8px;right:8px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;background:#0d263fe8;color:#e9f4ff;font-size:.76rem;line-height:1.4}
 #arDistance255 strong{font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}#arDistance255.good strong{color:#8cebc8}#arDistance255 small{display:block;color:#c3d9ed;font-size:.64rem}
 #arXR255{position:fixed;inset:0;pointer-events:none;z-index:-1}#arNote255{font-size:.72rem;color:#58748d;line-height:1.5;margin:6px 0}
-#arMode255{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:.72rem;color:#58748d}#arMode255 button{border:1px solid #cbdceb;border-radius:8px;padding:7px 9px;background:white;color:#0755b3;font-size:.72rem;cursor:pointer}</style>
+#arMode255{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:.72rem;color:#58748d}#arMode255 button{border:1px solid #cbdceb;border-radius:8px;padding:7px 9px;background:white;color:#0755b3;font-size:.72rem;cursor:pointer}
+/* Native AR may force html/body transparent. Paint an independent opaque
+   background layer; reveal only the scanner viewport if no pixel preview exists. */
+#arBackplate255{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;display:none}
+body.ar-camera255 #arBackplate255{display:block}
+body.ar-camera255 .wrap{position:relative;z-index:1}
+body.ar-camera255 #arPreview255{object-fit:fill}
+body.ar-native-window255 #arStageCard255,body.ar-native-window255 #stage{background:transparent!important}
+body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
+</style>
 <script>
 // Record App Clip launch signals before the external three.js module loads.
 (function(){
@@ -418,6 +427,7 @@
 })();
 </script></head>
 <body>
+<svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
 <div class="wrap">
 
   <header>
@@ -456,7 +466,7 @@
   </div></div>
 
   <!-- 3. 촬영 -->
-  <div class="card">
+  <div class="card" id="arStageCard255">
     <div class="stage" id="stage">
       <video id="vid" playsinline muted class="hidden"></video><canvas id="arPreview255" class="view hidden"></canvas>
       <div class="guide" id="guide" aria-hidden="true">
@@ -2111,6 +2121,36 @@ let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
+let maskRAF=0;
+function paintARMask(){
+ maskRAF=0;
+ if(!document.body.classList.contains("ar-camera255"))return;
+ const svg=$("arBackplate255"),b=svg.getBoundingClientRect(),W=b.width,H=b.height;
+ if(W<=0||H<=0)return;
+ svg.setAttribute("viewBox","0 0 "+W+" "+H);
+ let d="M0 0 H"+W+" V"+H+" H0 Z";
+ if(document.body.classList.contains("ar-native-window255")){
+  const r=$("stage").getBoundingClientRect();
+  const x=Math.max(0,r.left-b.left+1),y=Math.max(0,r.top-b.top+1),x2=Math.min(W,r.right-b.left-1),y2=Math.min(H,r.bottom-b.top-1);
+  if(x2>x&&y2>y){
+   const rad=Math.min(16,(x2-x)/2,(y2-y)/2);
+   d+=" M"+(x+rad)+" "+y+" H"+(x2-rad)+" Q"+x2+" "+y+" "+x2+" "+(y+rad)+" V"+(y2-rad)+" Q"+x2+" "+y2+" "+(x2-rad)+" "+y2+" H"+(x+rad)+" Q"+x+" "+y2+" "+x+" "+(y2-rad)+" V"+(y+rad)+" Q"+x+" "+y+" "+(x+rad)+" "+y+" Z";
+  }
+ }
+ $("arBackPath255").setAttribute("d",d);
+}
+function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
+function setPreviewVisible(ok){
+ document.body.classList.toggle("ar-native-window255",!ok);
+ $("arPreview255").classList.toggle("hidden",!ok);
+ paintARMask();
+}
+window.addEventListener("scroll",scheduleMask,{passive:true});
+window.addEventListener("resize",scheduleMask);
+window.visualViewport?.addEventListener("resize",scheduleMask);
+window.visualViewport?.addEventListener("scroll",scheduleMask);
+if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(scheduleMask);observer.observe($("stage"));observer.observe(document.querySelector(".wrap"));}
+
 function display(cm,t,good=false){
  $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arHint255").textContent=t;$("arDistance255").classList.toggle("good",good&&previewOk);
  if(!previewOk)api().notice(err||"AR 카메라 영상 연결 중",err?"bad":"warn");
@@ -2121,6 +2161,7 @@ $("arModeLabel255").textContent=isIOS?"자동 AR · iPhone":isAndroid?"자동 AR
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
 function range(cm,stable){latest=cm;stableRange=!!stable;rangeAt=performance.now();const ok=ready();if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}if(ok&&paused){paused=false;api().refresh();}}
 function cleanup(){
+ document.body.classList.remove("ar-camera255","ar-native-window255");
  epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
@@ -2154,7 +2195,7 @@ window.ARStart255=async function(){
   await add("평면",{space:viewerSpace});await add("특징점",{space:viewerSpace,entityTypes:["point"]});if(!sources.length)await add("혼합",{space:viewerSpace,entityTypes:["plane","point"]});if(!sources.length)throw Error("hit-test 미지원");
   if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR 카메라 미지원");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR 취소");if(!ss.domOverlayState)throw Error("기존 Scanner 화면 오버레이 미지원");
   frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
-  api().begin();starting=false;display(null,"책 전체를 비춰 주세요");
+  api().begin();document.body.classList.add("ar-camera255");setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
   $("arModeLabel255").textContent=nativeAndroid?"자동 AR · Android ARCore":"자동 AR · iPhone ARKit";
   window.ARLaunchGranted255=false;
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR 카메라 오류 · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture();}}catch(e){range(null,false);api().notice("AR 오류: "+String(e.message||e).slice(0,80),"bad");}});return true;
@@ -2163,7 +2204,7 @@ window.ARStart255=async function(){
 function blankLayer(){const key=innerWidth+"x"+innerHeight;if(blank&&blankKey===key)return blank;const c=document.createElement("canvas"),k=Math.min(2,1080/Math.max(innerWidth,innerHeight));c.width=Math.max(1,Math.round(innerWidth*k));c.height=Math.max(1,Math.round(innerHeight*k));blankKey=key;return blank=c.toDataURL("image/png");}
 async function capture(){
  if(!session||busy||api().state().complete)return;
- if(typeof window.NeedleGoNativeScreenshot!=="function"){err="현재 App Clip 카메라 이미지 반환 미지원 · 거리만 확인 가능";previewOk=false;range(null,false);api().notice(err,"bad");return;}
+ if(typeof window.NeedleGoNativeScreenshot!=="function"){err="현재 App Clip 카메라 이미지 반환 미지원 · 거리만 확인 가능";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"bad");return;}
  busy=true;const id=epoch;let timer;
  try{
   const res=await Promise.race([window.NeedleGoNativeScreenshot({image:blankLayer(),action:"return",mimeType:"image/png"}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("카메라 이미지 응답 시간 초과")),5000);})]);
@@ -2177,11 +2218,11 @@ async function capture(){
   const d=g.getImageData(0,0,w,h).data;let n=0,sum=0,sum2=0,opaque=0;
   for(let i=0;i<d.length;i+=32){const v=(d[i]+d[i+1]+d[i+2])/3;sum+=v;sum2+=v*v;n++;if(d[i+3]>240)opaque++;}
   if(opaque/n<.95||Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
-  const key=im.naturalWidth+"x"+im.naturalHeight;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;cv.classList.remove("hidden");
+  const key=im.naturalWidth+"x"+im.naturalHeight;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
   if(!ready()){if(!paused){paused=true;api().pause();}return;}
   if(paused){paused=false;api().refresh();}
   const st=api().state();if(!st.ref&&!st.refMode)api().startReference();lastProcessed=performance.now();api().frame(d,w,h);
- }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;range(null,false);api().notice("카메라 영상 연결 실패 · "+err,"bad");}}
+ }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("카메라 영상 연결 실패 · "+err,"bad");}}
  finally{clearTimeout(timer);if(id===epoch)busy=false;}
 }
 
@@ -2191,7 +2232,7 @@ function captureAndroid(frame){
  if(!session||!androidBinding||!frame||api().state().complete)return;
  try{
   const pose=frame.getViewerPose(localSpace),view=pose?.views?.find(v=>v.camera);
-  if(!view){err="ARCore 카메라 영상 대기 중";previewOk=false;range(latest,stableRange);return;}
+  if(!view){err="ARCore 카메라 영상 대기 중";previewOk=false;setPreviewVisible(false);range(latest,stableRange);return;}
   const c=view.camera,gl=androidGL,W=c.width,H=c.height;
   if(!Number.isInteger(W)||!Number.isInteger(H)||W<200||H<200||W*H>12000000)throw Error("카메라 해상도 미지원");
   if((W>H)!==(innerWidth>innerHeight))throw Error("카메라 방향 불일치 · 세로 방향을 유지해 주세요");
@@ -2212,11 +2253,11 @@ function captureAndroid(frame){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const yy=sh-1-Math.min(sh-1,Math.floor((y+.5)*sh/h)),xx=Math.min(sw-1,Math.floor((x+.5)*sw/w)),i=(yy*sw+xx)*4,j=(y*w+x)*4;d[j]=androidPixels[i];d[j+1]=androidPixels[i+1];d[j+2]=androidPixels[i+2];d[j+3]=255;if((j&31)===0){const z=(d[j]+d[j+1]+d[j+2])/3;sum+=z;sum2+=z*z;n++;}}
   if(Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
   g.putImageData(im,0,0);
-  const key=W+"x"+H;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;cv.classList.remove("hidden");
+  const key=W+"x"+H;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
   if(!ready()){if(!paused){paused=true;api().pause();}return;}
   if(paused){paused=false;api().refresh();}
   const st=api().state();if(!st.ref&&!st.refMode)api().startReference();lastProcessed=performance.now();api().frame(d,w,h);
- }catch(e){err=String(e.message||e);previewOk=false;range(latest,stableRange);api().notice("Android 영상 연결 실패 · "+err+" · 수동 모드 선택 가능","bad");}
+ }catch(e){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(latest,stableRange);api().notice("Android 영상 연결 실패 · "+err+" · 수동 모드 선택 가능","bad");}
 }
 function renderARScene(){if(!nativeAndroid)renderer.render(scene,camera);}
 function pointOf(pose){const p=pose?.transform?.position;return p&&[p.x,p.y,p.z].every(Number.isFinite)?new THREE.Vector3(p.x,p.y,p.z):null;}
