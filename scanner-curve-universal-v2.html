@@ -737,7 +737,7 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 
 
 var lensExpiryTimer=null,lastLensSampleAt=null;
-var LENS_SAMPLE_GAP_MS=2500;
+var LENS_SAMPLE_GAP_MS=5000;
 function resetAutoSequence(){
   clearTimeout(lensExpiryTimer);
   lensExpiryTimer=null;lastLensSampleAt=null;
