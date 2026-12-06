@@ -627,7 +627,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <p style="margin-top:0">비교할 타깃을 선택하면 다른 기기로 전송할 수 있습니다.</p>
       <button id="shareDot" class="target-choice" type="button"><canvas id="dotPreview" width="180" height="100"></canvas><span><b>랜덤 도트</b><small>비주기적 점 패턴</small><small>선택 후 전송</small></span></button>
       <button id="shareLogo" class="target-choice" type="button"><span class="logo-preview">ACUVUE</span><span><b>아큐브 로고</b><small>기존 브랜드 타깃</small><small>선택 후 전송</small></span></button>
-      <p class="hint">타깃을 바꾸면 안경 없이 타깃을 다시 촬영하세요.</p>
+      <p class="hint">다른 타깃을 사용하려면 스캔을 초기화한 뒤 안경 없이 촬영하세요.</p>
     </div>
   </div>
 </div>
@@ -1363,7 +1363,7 @@ function setReferenceUI(){
   var box=$("refBox"), btn=$("refBtn");
   $("singleLensGuide").setAttribute("display",S.reference && !S.refMode ? "inline" : "none");
   box.classList.toggle("hidden",!S.stream);
-  btn.classList.toggle("hidden",S.refMode || (!window.ARManual255 && !S.reference));
+  btn.classList.toggle("hidden",S.refMode || !!S.reference || !window.ARManual255);
   $("resetBtn").classList.toggle("hidden",!(S.reference||S.results.R||S.results.L));
   box.classList.toggle("ready",!!S.reference);
   if(!S.stream){
@@ -1375,9 +1375,9 @@ function setReferenceUI(){
     $("refState").textContent="책 본문을 비추고 휴대폰을 고정해 주세요.";
     btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
-    $("refTitle").textContent="타깃 촬영 완료";
+    $("refTitle").textContent="기준 이미지 저장 완료 · 5/5";
     $("refState").textContent="안경을 휴대폰과 책의 중간에 넣고, 한쪽 알 중심을 +에 맞춰 주세요.";
-    btn.textContent="타깃 재촬영"; btn.disabled=!window.ARManual255&&!window.ARReady255?.();
+    btn.disabled=true;
   }else{
     $("refTitle").textContent="안경 없이 타깃을 촬영해 주세요";
     $("refState").textContent=window.ARManual255?"직접 20cm에 맞춘 뒤 타깃 촬영을 눌러 주세요.":"안경 없이 20cm에 맞추면 자동 촬영합니다.";
@@ -1387,7 +1387,7 @@ function setReferenceUI(){
 
 function startReference(){
   if(!S.stream){toast("먼저 카메라를 켜 주세요.");return;}
-  if(S.refMode)return;
+  if(S.refMode||S.reference)return;
   if(!window.ARManual255&&!window.ARReady255?.()){toast("20cm 거리 안정 후 촬영할 수 있습니다.");return;}
   restartCompleted255();
   resetAutoSequence();
@@ -1407,10 +1407,9 @@ function finishReference(){
   }
   var inPts=selectDotFeatures(avg,W,H,true),outPts=selectDotFeatures(avg,W,H,false);
   if(inPts.length<14||outPts.length<18){
-    S.reference=null; setReferenceUI();
-    setBanner("글자·모서리가 부족합니다 — 책을 화면 가득 비춰 주세요","bad");
-    toast("작은 글자가 화면 중앙과 주변에 모두 보이게 한 뒤 다시 잡아 주세요.");
-    return;
+    // Small hand movements can blur the average. Each accepted frame already passed both checks.
+    avg=list[list.length-1].gray;
+    inPts=selectDotFeatures(avg,W,H,true);outPts=selectDotFeatures(avg,W,H,false);
   }
   S.reference={gray:avg,W:W,H:H,inPts:inPts,outPts:outPts,
                sharpIn:edgeSharpness(avg,W,H,true),
@@ -1649,7 +1648,7 @@ var WHY={noGrid:"글자·무늬가 안 보입니다 — 조명을 밝게",
   noDotsIn:"렌즈 안쪽 글자를 기준 사진과 연결하지 못했습니다",
   noDotsOut:"기준 촬영 이후 화면이 크게 움직였습니다 — 잠시 멈춰 주세요",
   needReference:"안경 없이 타깃을 먼저 촬영해 주세요",
-  moved:"촬영 위치가 크게 바뀌었습니다 — 타깃을 다시 촬영해 주세요",
+  moved:"같은 책의 같은 부분을 비춰 주세요 · 기준 이미지 유지 중",
   tilt:"기울었습니다 — 화면과 평행하게",
   range:"책 글자 비교가 불안정해요 · 안경과 휴대폰을 잠시 고정해 주세요",
   illCond:"점 변형 방향이 불안정합니다",
@@ -1698,7 +1697,7 @@ function tick(){
     var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
     if(pitchShift>.20){
       resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("촬영 위치가 바뀌었습니다 — 타깃을 다시 촬영해 주세요","bad");
+      setBanner("같은 책의 같은 부분을 비춰 주세요 · 기준 이미지 유지 중","bad");
       return;
     }
 
@@ -1776,7 +1775,7 @@ function arProcessSnapshot(d,W,H){
     var pitchShift=Math.abs(r.outPitchPx-S.reference.outPitchPx)/S.reference.outPitchPx;
     if(pitchShift>.20){
       resetAutoSequence(); S.samples=[]; renderLive(false);
-      setBanner("촬영 위치가 바뀌었습니다 — 타깃을 다시 촬영해 주세요","bad");
+      setBanner("같은 책의 같은 부분을 비춰 주세요 · 기준 이미지 유지 중","bad");
       return;
     }
 
@@ -1830,7 +1829,7 @@ window.AROptics255={
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
  refresh:function(){setReferenceUI();},
- invalidate:function(){resetAutoSequence();S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;setReferenceUI();renderLive(false);},
+ invalidate:function(){resetAutoSequence();S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;setReferenceUI();renderLive(false);},
  end:function(){resetAutoSequence();ARSnapActive=false;S.stream=null;S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;$("arPreview255").classList.add("hidden");$("arDistance255").classList.add("hidden");$("empty").classList.remove("hidden");setReferenceUI();renderLive(false);},
  reset:function(){resetAutoSequence();S.stream=null;ARSnapActive=false;S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;},
  state:function(){return {ref:!!S.reference,refMode:S.refMode,refN:S.refSamples.length,eye:S.eye,complete:scanFinished255,n:S.samples.length,banner:$("banner").textContent,live:[$("lSph").textContent,$("lCyl").textContent,$("lAxis").textContent],results:{R:S.results.R,L:S.results.L},cl:{R:$("clR").textContent,L:$("clL").textContent},clNote:{R:$("clRc").textContent,L:$("clLc").textContent}};}
@@ -2428,7 +2427,10 @@ function sizeLensGuide(projectionX, sourceWidth, cropWidth){
 }
 function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
  const key=sourceWidth+"x"+sourceHeight;
- if(shape && shape!==key){api().invalidate();lastProcessed=0;}
+ if(shape && shape!==key){
+  api().invalidate();lastProcessed=0;
+  if(api().state().ref){err="기준 사진을 찍을 때의 화면 방향으로 돌려 주세요";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"warn");return;}
+ }
  shape=key;err="";previewOk=true;
  sizeLensGuide(projectionX,sourceWidth,cropWidth);
  setPreviewVisible(true);
@@ -2561,7 +2563,7 @@ function loop(t,frame){
    diag(info+" · 이동 "+(move*100).toFixed(1)+"cm · "+(real?"재검출":"교차점 없음 "+(elapsed/1000).toFixed(1)+"초")+(mismatch===null?"":" · 차이 "+mismatch.toFixed(1)+"cm"));
   }else if(real){
    range(null,false);const cm=real.local.axial;
-   if(cm>=24&&cm<=65){
+   if((cm>=24&&cm<=65)||(api().state().ref&&distanceInBand(cm))){
     const prev=acq[acq.length-1];
     if(prev&&(t-prev.t>650||prev.point.distanceTo(real.world)>.022||prev.dir.dot(dir)<.99))acq=[];
     acq.push({point:real.world.clone(),origin:center.clone(),dir:dir.clone(),t});acq=acq.slice(-4);
@@ -2570,7 +2572,7 @@ function loop(t,frame){
      anchor={point,normal:dir.clone(),origin:center.clone()};lastRealHit=t;trackHistory=[];
     }
    }else acq=[];
-   display(cm,anchor?"자동 기준 확보 · 천천히 가까이 이동":"책 전체를 비춰 잠시 고정 ("+acq.length+"/4)");
+   display(cm,api().state().ref?"같은 책의 같은 부분을 비춰 주세요":anchor?"자동 기준 확보 · 천천히 가까이 이동":"책 전체를 비춰 잠시 고정 ("+acq.length+"/4)");
    diag(info+" · view "+cm.toFixed(1)+"/"+real.local.side.toFixed(1)+"cm · 자동 기준 "+(anchor?"완료":"탐색"));
   }else{
    range(null,false);acq=[];
