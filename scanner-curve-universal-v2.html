@@ -1288,7 +1288,7 @@ function setReferenceUI(){
   }else if(S.refMode){
     $("refTitle").textContent="타깃 촬영 중";
     $("refState").textContent="안경을 치우고 휴대폰을 움직이지 마세요.";
-    btn.textContent=Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+" / "+REF_SAMPLE_TARGET; btn.disabled=true;
+    btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
     $("refTitle").textContent="타깃 촬영 완료";
     $("refState").textContent="휴대폰과 타깃은 고정하고 안경만 옆으로 움직여 주세요.";
@@ -1302,6 +1302,7 @@ function setReferenceUI(){
 
 function startReference(){
   if(!S.stream){toast("먼저 카메라를 켜 주세요.");return;}
+  if(S.refMode)return;
   if(!window.ARManual255&&!window.ARReady255?.()){toast("20cm 거리 안정 후 촬영할 수 있습니다.");return;}
   restartCompleted255();
   resetAutoSequence();
@@ -1663,7 +1664,8 @@ window.AROptics255={
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
  frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
- pause:function(){resetAutoSequence();S.samples=[];if(S.refMode){S.refMode=false;S.refSamples=[];}setReferenceUI();renderLive(false);},
+ pause:function(){resetAutoSequence();S.samples=[];if(!S.refMode){setReferenceUI();renderLive(false);}},
+ clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
  refresh:function(){setReferenceUI();},
  invalidate:function(){resetAutoSequence();S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;setReferenceUI();renderLive(false);},
@@ -2154,15 +2156,51 @@ if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(schedul
 function display(cm,t,good=false){
  $("arDistance255").classList.remove("hidden");$("arValue255").textContent=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";$("arHint255").textContent=t;$("arDistance255").classList.toggle("good",good&&previewOk);
  if(!previewOk)api().notice(err||"AR 카메라 영상 연결 중",err?"bad":"warn");
- else if(!good&&!api().state().complete)api().notice(t,"warn");
+ else if(!good&&!api().state().complete&&!api().state().refMode)api().notice(t,"warn");
 }
-function ready(){return !!session&&previewOk&&!err&&stableRange&&Number.isFinite(latest)&&Math.abs(latest-20)<=.5&&performance.now()-rangeAt<400;}
+// Start with the original strict stable-distance check. During the five-frame
+// reference capture, accept only fresh samples within the same distance band,
+// but do not throw away the entire capture on a transient stability failure.
+let refGapSince=0,refStartPose=null,refStartDir=null,currentPose=null,currentDir=null,refFrameRange=null;
+function distanceInBand(cm){return Number.isFinite(cm)&&Math.abs(cm-20)<=.5;}
+function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
+function ready(){return freshRange()&&(api().state().refMode||stableRange);}
+function referencePoseOK(){
+ if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
+ return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
+}
+function captureReferenceGate(){
+ const st=api().state();
+ if(!st.refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;return;}
+ const now=performance.now();
+ if(!freshRange()||!referencePoseOK()){
+  if(!refGapSince)refGapSince=now;
+  // Keep the capture state, but discard stale or spatially inconsistent images.
+  if(now-refGapSince>2200||(freshRange()&&!referencePoseOK())){
+   api().clearReferenceFrames();refStartPose=null;refStartDir=null;refFrameRange=null;
+  }
+  api().notice("타깃 촬영 중 "+api().state().refN+"/5 · 20cm 유지","warn");
+ }else refGapSince=0;
+}
+function processARFrame(d,w,h){
+ captureReferenceGate();
+ if(!ready()){if(!paused){paused=true;api().pause();}return;}
+ if(paused){paused=false;api().refresh();}
+ let st=api().state();
+ if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
+ if(st.refMode){
+  if(!referencePoseOK()){api().clearReferenceFrames();refStartPose=null;refStartDir=null;refFrameRange=null;}
+  if(!refStartPose&&currentPose&&currentDir){refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;}
+ }
+ lastProcessed=performance.now();api().frame(d,w,h);
+ if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
+}
 $("arModeLabel255").textContent=isIOS?"자동 AR · iPhone":isAndroid?"자동 AR · Android":"자동 AR · WebXR";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
-function range(cm,stable){latest=cm;stableRange=!!stable;rangeAt=performance.now();const ok=ready();if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}if(ok&&paused){paused=false;api().refresh();}}
+function range(cm,stable){latest=cm;stableRange=!!stable;rangeAt=performance.now();const ok=ready();if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}if(ok&&paused){paused=false;api().refresh();}captureReferenceGate();}
 function cleanup(){
  document.body.classList.remove("ar-camera255","ar-native-window255");
- epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;
+ epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
 }
@@ -2219,9 +2257,7 @@ async function capture(){
   for(let i=0;i<d.length;i+=32){const v=(d[i]+d[i+1]+d[i+2])/3;sum+=v;sum2+=v*v;n++;if(d[i+3]>240)opaque++;}
   if(opaque/n<.95||Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
   const key=im.naturalWidth+"x"+im.naturalHeight;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
-  if(!ready()){if(!paused){paused=true;api().pause();}return;}
-  if(paused){paused=false;api().refresh();}
-  const st=api().state();if(!st.ref&&!st.refMode)api().startReference();lastProcessed=performance.now();api().frame(d,w,h);
+  processARFrame(d,w,h);
  }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("카메라 영상 연결 실패 · "+err,"bad");}}
  finally{clearTimeout(timer);if(id===epoch)busy=false;}
 }
@@ -2254,9 +2290,7 @@ function captureAndroid(frame){
   if(Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("빈 카메라 영상 또는 저조도");
   g.putImageData(im,0,0);
   const key=W+"x"+H;if(shape&&shape!==key){api().invalidate();lastProcessed=0;}shape=key;err="";previewOk=true;setPreviewVisible(true);
-  if(!ready()){if(!paused){paused=true;api().pause();}return;}
-  if(paused){paused=false;api().refresh();}
-  const st=api().state();if(!st.ref&&!st.refMode)api().startReference();lastProcessed=performance.now();api().frame(d,w,h);
+  processARFrame(d,w,h);
  }catch(e){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(latest,stableRange);api().notice("Android 영상 연결 실패 · "+err+" · 수동 모드 선택 가능","bad");}
 }
 function renderARScene(){if(!nativeAndroid)renderer.render(scene,camera);}
@@ -2272,7 +2306,7 @@ function trackPlane(origin,dir,point,normal){
  const distance=point.clone().sub(origin).dot(normal)/den;
  return Number.isFinite(distance)&&distance>.06&&distance<.85?distance:null;
 }
-function resetTrack(){anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
+function resetTrack(){anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
  if(!session||!localSpace)return;
  frameCount++;
@@ -2316,7 +2350,7 @@ function loop(t,frame){
   const real=eligible[0]||null;
   if(!center||!dir){resetTrack();display(null,"카메라 좌표 없음");diag(info);renderARScene();return;}
   if(lastPose&&center.distanceTo(lastPose)>.09){resetTrack();display(null,"카메라 위치 급변 · 다시 인식");diag(info);renderARScene();return;}
-  lastPose=center.clone();
+  lastPose=center.clone();currentPose=center.clone();currentDir=dir.clone();
   if(anchor){
    const dist=trackPlane(center,dir,anchor.point,anchor.normal),move=center.distanceTo(anchor.origin),cross=dist===null?null:center.clone().addScaledVector(dir,dist);
    const lateral=cross?cross.distanceTo(anchor.point):Infinity,elapsed=t-lastRealHit;
