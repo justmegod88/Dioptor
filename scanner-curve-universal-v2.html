@@ -451,6 +451,9 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
 #scanGuide255 .guide-tip255{font-weight:550}
 @media(max-height:730px){#scanGuide255 .guide-photo255{max-height:108px}#scanGuide255 .guide-panel255{padding:13px 12px 12px}#scanGuide255 .guide-mini255 .guide-art255{max-height:60px}}
   body:not(.has-lens-scan) [data-scan-readout]{display:none!important}
+  body.scan-result-compact255 #stage{display:none!important}
+  body.scan-result-compact255 #arStageCard255 .live,body.scan-result-compact255 #arStageCard255 .meterbar,body.scan-result-compact255 #arStageCard255 .meterrow{display:none!important}
+  #clResults255,#spectacleDetails{scroll-margin-top:8px;outline:none}
   #saveBtn:disabled{display:none}
 </style>
 <script>
@@ -583,7 +586,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   </div>
 
   <!-- 4. 결과 -->
-  <section data-scan-readout class="card" style="background:#fff">
+  <section id="clResults255" tabindex="-1" data-scan-readout class="card" style="background:#fff">
     <h2 style="font-size:.95rem;color:#0755b3;margin:0 0 8px">구면 콘택트렌즈 도수</h2>
     <table class="rxtable"><thead><tr><th>구분</th><th>CL 환산 도수</th><th>환산 난시</th></tr></thead><tbody>
       <tr><td class="eye">우 OD</td><td id="clR">—</td><td id="clRc">—</td></tr>
@@ -1497,7 +1500,7 @@ function scrollScanner255(where){
   function move(){
     if(seq!==scrollSequence255)return;
     var root=document.scrollingElement||document.documentElement;
-    var target=where==="scan"?$("stage"):null;
+    var target=where==="scan"?$("stage"):where==="results"?$("clResults255"):null;
     var vv=window.visualViewport;
     var y=window.pageYOffset||root.scrollTop||0;
     var top=target?y+target.getBoundingClientRect().top-(vv?vv.offsetTop:0)-4:0;
@@ -1516,12 +1519,26 @@ function scrollScanner255(where){
   move();
   setTimeout(move,150);
   setTimeout(move,450);
+  if(where==="results"){
+    setTimeout(move,700);
+    setTimeout(function(){
+      if(seq!==scrollSequence255||!scanFinished255)return;
+      var target=$("clResults255"),vv=window.visualViewport;
+      var bottom=(vv?vv.offsetTop+vv.height:window.innerHeight);
+      if(target.getBoundingClientRect().top>bottom-120){
+        document.body.classList.add("scan-result-compact255");
+        move();
+        setTimeout(move,120);
+      }
+    },900);
+  }
 }
 function cancelScannerScroll255(){++scrollSequence255;}
 window.addEventListener("touchstart",cancelScannerScroll255,{passive:true});
 window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
+  document.body.classList.remove("scan-result-compact255");
   scanFinished255=false;VO.done=false;resetAutoSequence();
   document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
   S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.last=null;S.bad=0;
@@ -1863,6 +1880,7 @@ function arProcessSnapshot(d,W,H){
 }
 window.AROptics255={
  begin:function(){
+   document.body.classList.remove("scan-result-compact255");
    ARSnapActive=true;scanFinished255=false;resetAutoSequence();$("arDistance255").classList.remove("hidden");$("empty").classList.add("hidden");
    S.stream={getTracks:function(){return [];},getVideoTracks:function(){return [];}};
    S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
@@ -2030,9 +2048,11 @@ function showScanComplete255(){
 function nextScanComplete255(){
   closeScanComplete255();
   if(SCAN_NEXT_URL_255){window.location.assign(SCAN_NEXT_URL_255);return;}
-  var results=$("spectacleDetails");
-  results.focus({preventScroll:true});
-  results.scrollIntoView({block:"start",behavior:"instant"});
+  if(!S.results.R||!S.results.L)return;
+  document.body.classList.add("has-lens-scan");
+  renderResults();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  scrollScanner255("results");
 }
 function retryScanComplete255(){
   var useVoice=VO.on;
@@ -2262,6 +2282,7 @@ $("scanComplete255").addEventListener("keydown",function(e){
 });
 $("resetBtn").addEventListener("click",function(){
   closeScanComplete255();
+  document.body.classList.remove("scan-result-compact255");
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
   if(voiceSupported())window.speechSynthesis.cancel();
   scanFinished255=false;resetAutoSequence();stopCam();
