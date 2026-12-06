@@ -1129,7 +1129,7 @@ function edgeSharpness(g,W,H,inside){
 }
 function selectDotFeatures(g,W,H,inside){
   var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*.24;
-  var list=[],step=8,margin=18;
+  var list=[],step=inside?3:8,margin=18;
   for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
     var rr=Math.hypot(x-cx,y-cy)/R;
     /* 책 모드: 안쪽은 렌즈 중심부, 바깥쪽은 원 밖의 화면 전체에서 찾는다.
@@ -1672,7 +1672,8 @@ function tick(){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("표지 대신 작은 글자가 많은 본문을 화면 가득 비춰 주세요","bad");
+      $("refState").textContent=inTest.length<14?"가운데 +에 작은 글자가 오도록 책을 옮겨 주세요.":"화면 가장자리에도 글자가 보이게 해 주세요.";
+      setBanner("거리 유지 · 작은 글자가 많은 본문을 비춰 주세요","warn");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
@@ -1749,7 +1750,8 @@ function arProcessSnapshot(d,W,H){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      setBanner("표지 대신 작은 글자가 많은 본문을 화면 가득 비춰 주세요","bad");
+      $("refState").textContent=inTest.length<14?"가운데 +에 작은 글자가 오도록 책을 옮겨 주세요.":"화면 가장자리에도 글자가 보이게 해 주세요.";
+      setBanner("거리 유지 · 작은 글자가 많은 본문을 비춰 주세요","warn");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
