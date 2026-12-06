@@ -739,7 +739,11 @@ function cancelAutoSave(){
   S.autoSavePending=false;
 }
 
+var lensExpiryTimer=null,lastLensSampleAt=null;
+var LENS_SAMPLE_GAP_MS=2500;
 function resetAutoSequence(){
+  clearTimeout(lensExpiryTimer);
+  lensExpiryTimer=null;lastLensSampleAt=null;
   cancelAutoSave();
   S.autoSamples=[];
 }
@@ -1765,6 +1769,16 @@ function tick(){
 
 /* AR snapshots use the original frame-processing engine; no camera stream is opened. */
 var ARSnapActive=false;
+function expireLensSamples(){
+  resetAutoSequence();S.samples=[];renderLive(false);
+  if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 같은 렌즈를 다시 맞춰 주세요","warn");
+}
+function holdLensSamples(reason){
+  cancelAutoSave();
+  $("saveBtn").disabled=true;
+  var count=S.autoSamples.length;
+  setBanner((count?"렌즈 측정 "+count+"/5 보류 · ":"")+reason,"warn");
+}
 function arProcessSnapshot(d,W,H){
  if(!ARSnapActive||scanFinished255||!window.ARReady255?.())return;
    /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
@@ -1784,6 +1798,7 @@ function arProcessSnapshot(d,W,H){
     return;
   }
 
+  if(lastLensSampleAt!==null && performance.now()-lastLensSampleAt>=LENS_SAMPLE_GAP_MS)expireLensSamples();
   var r=analyzeFrame(d,W,H);
   if(r.ok){
     S.bad=0; S.last=r;
@@ -1825,16 +1840,22 @@ function arProcessSnapshot(d,W,H){
       setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
       return;
     }
-    measured.vec._skew=r.skew;
-    S.samples.push(measured.vec);
-    if(S.samples.length>60) S.samples.shift();
+    if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
+      holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
+    }
     addAutoSample(measured.vec,r.skew);
+    S.samples=S.autoSamples.slice();
+    lastLensSampleAt=performance.now();
+    clearTimeout(lensExpiryTimer);
+    lensExpiryTimer=setTimeout(expireLensSamples,LENS_SAMPLE_GAP_MS);
   }else{
-    resetAutoSequence();
-    /* 랜덤 점을 계속 못 잡으면 예전 표본이 남지 않도록 비운다. */
+    if(r.why==="noDotsIn"||r.why==="noDotsOut"){
+      S.bad=(S.bad||0)+1;
+      if(S.bad>=2)requestAutoFocus(true);
+      holdLensSamples(r.message||"글자 확인 중");return;
+    }
+    resetAutoSequence();S.samples=[];
     S.bad=(S.bad||0)+1;
-    if((r.why==="noDotsIn"||r.why==="noDotsOut")&&S.bad>=2)requestAutoFocus(true);
-    if(S.bad>30 && S.samples.length){ S.samples=[]; }
     setBanner(r.message||WHY[r.why]||"정렬 중…", "bad");
   }
   renderLive(r.ok);
@@ -1849,7 +1870,7 @@ window.AROptics255={
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
  frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
- pause:function(){resetAutoSequence();S.samples=[];if(!S.refMode){setReferenceUI();renderLive(false);}},
+ pause:function(){cancelAutoSave();$("saveBtn").disabled=true;setReferenceUI();},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
  refresh:function(){setReferenceUI();},
