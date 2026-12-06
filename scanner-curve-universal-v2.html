@@ -1505,8 +1505,29 @@ function startCam(){
  if(!scanGuideSeen255&&!S.stream)return showScanGuide255();
  return startCamDirect255();
 }
+window.launchScannerClip255=function(){
+ const target=new URL(location.href);
+ if(target.searchParams.get("arlaunch")==="1"){
+   setBanner("ARKit 연결 준비 중 · 카메라 시작을 다시 눌러 주세요","warn");
+   return false;
+ }
+ target.searchParams.set("arlaunch","1");
+ const launcher=new URL("https://appclip.needle.tools/ar");
+ launcher.searchParams.set("url",target.href);
+ launcher.searchParams.set("returnTo",location.href);
+ const retry=new URL("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");
+ retry.searchParams.set("url",target.href);
+ retry.searchParams.set("returnTo",location.href);
+ window.ARFallbackURL255=retry.href;
+ document.body.classList.add("ar-direct-attempt255");
+ setBanner("iPhone AR 환경으로 연결합니다","warn");
+ location.assign(launcher.href);
+ return false;
+};
 function startCamDirect255(){
  if(window.ARManual255)return startManualCam255();
+ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ if(ios&&!navigator.xr)return Promise.resolve(window.launchScannerClip255());
  if(!window.ARStart255){setBanner("AR 모듈 준비 중 · 수동 방식도 선택 가능","warn");return Promise.resolve(false);}
  return startARCam255();
 }
@@ -2293,18 +2314,7 @@ window.ARStart255=async function(){
  if(starting)return false;
  if(!navigator.xr||(isIOS&&!launchRequested&&xrSupported===false)){
  if(isIOS||launchRequested){
-  const u=new URL(location.href);
-  if(u.searchParams.get("arlaunch")==="1"){
-   api().notice("ARKit 연결 준비 중 · 카메라 시작을 다시 눌러 주세요","warn");return false;
-  }
-  u.searchParams.set("arlaunch","1");
-  api().notice("iPhone AR 환경으로 연결합니다");
-  const back=new URL(u.href);back.searchParams.delete("arlaunch");
-  const direct=new URL("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");direct.searchParams.set("url",u.href);direct.searchParams.set("returnTo",back.href);
-  window.ARFallbackURL255="https://appclip.needle.tools/ar?url="+encodeURIComponent(u.href)+"&returnTo="+encodeURIComponent(back.href);
-  document.body.classList.add("ar-direct-attempt255");
-  location.assign(direct.href);
-  return false;
+  return window.launchScannerClip255();
  }
  return window.ARUseManual255();
 }
