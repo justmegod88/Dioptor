@@ -453,7 +453,9 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   body:not(.has-lens-scan) [data-scan-readout]{display:none!important}
   body.scan-result-compact255 #stage{display:none!important}
   body.scan-result-compact255 #arStageCard255 .live,body.scan-result-compact255 #arStageCard255 .meterbar,body.scan-result-compact255 #arStageCard255 .meterrow{display:none!important}
-  #clResults255,#spectacleDetails{scroll-margin-top:8px;outline:none}
+  /* Hide scan-only instructions on the completed result screen; keep controls in DOM. */
+   body.scan-results-view255 #refBox,body.scan-results-view255 #arMode255{display:none!important}
+   #clResults255,#spectacleDetails{scroll-margin-top:8px;outline:none}
   #saveBtn:disabled{display:none}
 </style>
 <script>
@@ -1416,11 +1418,11 @@ function setReferenceUI(){
   }else if(S.reference){
     var previous=S.eye==="R"?"L":"R", saved=S.results[previous];
     if(saved&&!S.results[S.eye]){
-      $("refTitle").textContent=(previous==="R"?"우안":"좌안")+" 저장 완료 · SPH "+fmtP(q25(saved.sph))+" D · CYL "+fmtP(q25(saved.cyl))+" D";
+      $("refTitle").textContent=(previous==="R"?"오른쪽":"왼쪽")+" 렌즈 측정 완료";
       $("refState").textContent=S.eye==="L"?"이제 왼쪽 렌즈 중심을 +에 맞춰 주세요.":"이제 오른쪽 렌즈 중심을 +에 맞춰 주세요.";
     }else{
-      $("refTitle").textContent="기준 이미지 저장 완료 · 5/5";
-      $("refState").textContent="안경을 휴대폰과 책의 중간에 넣고, 한쪽 알 중심을 +에 맞춰 주세요.";
+      $("refTitle").textContent="안경을 맞춰 주세요";
+      $("refState").textContent="안경을 휴대폰과 책의 중간에 놓고, 렌즈 중심을 +에 맞춰 주세요.";
     }
     btn.disabled=true;
   }else{
@@ -1552,7 +1554,7 @@ window.addEventListener("touchstart",cancelScannerScroll255,{passive:true});
 window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
-  document.body.classList.remove("scan-result-compact255");
+  document.body.classList.remove("scan-result-compact255","scan-results-view255");
   scanFinished255=false;VO.done=false;resetAutoSequence();
   document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
   S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];S.last=null;S.bad=0;
@@ -1898,7 +1900,7 @@ function arProcessSnapshot(d,W,H){
 }
 window.AROptics255={
  begin:function(){
-   document.body.classList.remove("scan-result-compact255");
+   document.body.classList.remove("scan-result-compact255","scan-results-view255");
    ARSnapActive=true;scanFinished255=false;resetAutoSequence();$("arDistance255").classList.remove("hidden");$("empty").classList.add("hidden");
    S.stream={getTracks:function(){return [];},getVideoTracks:function(){return [];}};
    S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
@@ -1945,7 +1947,7 @@ async function toggleVoice255(){
  if(seq!==VO.seq||!VO.on)return;
  VO.launch=false;
  if(!ok){VO.on=false;voiceButton();return;}
- scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
+ scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan","scan-results-view255","scan-result-compact255");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","안경을 치우고 직접 이십 센티미터로 맞춰 주세요. 십 초 뒤 타깃을 촬영합니다.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
  speak255("prepare","안경을 치우고 작은 글자가 많은 책을 삼십에서 사십 센티미터 거리에서 비춰 주세요. 좌우로 살짝 움직인 뒤 휴대폰을 책에 천천히 가까이 가져가 주세요. 이십 센티미터에서 초록색 숫자가 표시되면 그대로 고정해 주세요.",true);
@@ -2073,7 +2075,7 @@ function nextScanComplete255(){
   closeScanComplete255();
   if(SCAN_NEXT_URL_255){window.location.assign(SCAN_NEXT_URL_255);return;}
   if(!S.results.R||!S.results.L)return;
-  document.body.classList.add("has-lens-scan");
+  document.body.classList.add("has-lens-scan","scan-results-view255");
   renderResults();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   scrollScanner255("results");
@@ -2307,7 +2309,7 @@ $("scanComplete255").addEventListener("keydown",function(e){
 });
 $("resetBtn").addEventListener("click",function(){
   closeScanComplete255();
-  document.body.classList.remove("scan-result-compact255");
+  document.body.classList.remove("scan-result-compact255","scan-results-view255");
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
   if(voiceSupported())window.speechSynthesis.cancel();
   scanFinished255=false;resetAutoSequence();stopCam();
