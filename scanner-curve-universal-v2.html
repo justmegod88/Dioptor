@@ -521,10 +521,20 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
                 <path d="M239 169 H246 V201 H239"/>
               </g>
             </g>
+            <g id="midpointHint" fill="none" stroke-linecap="round">
+              <rect x="73" y="112" width="154" height="34" rx="8" fill="#102537" opacity=".94"/>
+              <path d="M104 134H196 M150 129V138" stroke="#77dfdf" stroke-width="1.5"/>
+              <g fill="white" font-size="9" text-anchor="middle">
+                <text x="95" y="126">휴대폰</text><text x="150" y="126" fill="#77efec">안경</text><text x="205" y="126">책</text>
+                <text x="122" y="143" font-size="7">10cm</text><text x="178" y="143" font-size="7">10cm</text>
+              </g>
+              <path d="M140 185h20 M150 175v20" stroke="#102537" stroke-width="4.4"/>
+              <path d="M140 185h20 M150 175v20" stroke="#76fff1" stroke-width="2"/>
+            </g>
             <g id="lensGuideCaption">
-              <text id="lensGuideMode" x="150" y="87" text-anchor="middle" fill="white" stroke="#102537" stroke-width="2" paint-order="stroke" font-size="7">책과 휴대폰 중간 · 렌즈 중심을 +에</text>
-              <rect x="94" y="91" width="112" height="18" rx="9" fill="#102537" opacity=".85"/>
-              <text id="lensFrameLabel" x="150" y="103.6" text-anchor="middle" fill="white" font-size="9" font-weight="600">오른쪽 렌즈 한 알만</text>
+              <rect x="68" y="76" width="164" height="33" rx="8" fill="#102537" opacity=".94"/>
+              <text id="lensFrameLabel" x="150" y="90" text-anchor="middle" fill="white" font-size="10" font-weight="700">오른쪽 렌즈 한 알만</text>
+              <text id="lensGuideMode" x="150" y="103" text-anchor="middle" fill="#acf5f3" font-size="9">한쪽 알 중심을 +에 맞춰 주세요</text>
             </g>
           </g>
           <rect x="18" y="52" width="264" height="266" fill="none"
@@ -1351,7 +1361,7 @@ function setReferenceUI(){
     btn.textContent="촬영 중 "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
   }else if(S.reference){
     $("refTitle").textContent="타깃 촬영 완료";
-    $("refState").textContent="휴대폰과 타깃은 고정하고 안경만 옆으로 움직여 주세요.";
+    $("refState").textContent="안경을 휴대폰과 책의 중간에 넣고, 한쪽 알 중심을 +에 맞춰 주세요.";
     btn.textContent="타깃 재촬영"; btn.disabled=!window.ARManual255&&!window.ARReady255?.();
   }else{
     $("refTitle").textContent="안경 없이 타깃을 촬영해 주세요";
@@ -2300,10 +2310,10 @@ function display(cm,t,good=false){
 // reference capture, accept only fresh samples within the same distance band,
 // but do not throw away the entire capture on a transient stability failure.
 let refGapSince=0,refStartPose=null,refStartDir=null,currentPose=null,currentDir=null,refFrameRange=null;
-function distanceInBand(cm){return Number.isFinite(cm)&&Math.abs(cm-20)<=.5;}
+function distanceInBand(cm){return Number.isFinite(cm)&&Math.abs(Number(cm.toFixed(1))-20)<=.5;}
 function distanceAction(cm){
  if(!Number.isFinite(cm))return "책 전체를 화면에 비춰 주세요";
- if(distanceInBand(cm))return "그대로 유지해 주세요";
+ if(distanceInBand(cm))return "거리를 맞췄어요 · 휴대폰을 잠시 고정해 주세요";
  return cm>20?"휴대폰을 책 쪽으로 조금 옮겨 주세요":"휴대폰을 조금 뒤로 옮겨 주세요";
 }
 function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
@@ -2382,11 +2392,12 @@ function sizeLensGuide(projectionX, sourceWidth, cropWidth){
  const width=300 * projectionX / 2 * (52 / 100) * (sourceWidth / cropWidth);
  // A rim wider than the preview cannot be matched. Use alignment-only mode.
  const usable=Number.isFinite(width) && width>0 && width<300 && cropWidth<=sourceWidth;
+ $("midpointHint").setAttribute("display",usable ? "none" : "inline");
  rim.setAttribute("display",usable ? "inline" : "none");
  const scale=usable ? width / 192 : 1;
  rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
  caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
- $("lensGuideMode").textContent=usable?"52mm 기준 · 약 10cm":"책과 휴대폰 중간 · 렌즈 중심을 +에";
+ $("lensGuideMode").textContent=usable?"52mm 기준 · 약 10cm":"한쪽 알 중심을 +에 맞춰 주세요";
 }
 function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
  const key=sourceWidth+"x"+sourceHeight;
