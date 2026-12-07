@@ -413,18 +413,25 @@ body.ar-camera255 .wrap{position:relative;z-index:1}
 body.ar-camera255 #arPreview255{object-fit:fill}
 body.ar-native-window255 #arStageCard255,body.ar-native-window255 #stage{background:transparent!important}
 body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
-/* Native preview experiment: center crop remains identical to the analysis crop. */
+/* Live native crop stays centered; original controls remain available. */
 html.ar-native-live255,body.ar-native-live255{background:transparent!important}
-body.ar-native-live255 .wrap{visibility:hidden}
-body.ar-native-live255 #stage{visibility:visible;position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--live-w255);height:var(--live-h255);max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:14px;z-index:12;background:transparent!important}
-#arLiveToolbar255{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:13;align-items:center;justify-content:space-between;gap:8px;color:#0755b3;pointer-events:auto}
-body.ar-native-live255 #arLiveToolbar255{display:flex}
-#arLiveToolbar255 .live-brand255{font-weight:700;font-size:.94rem;line-height:1.2}
-#arLiveToolbar255 small{display:block;font-size:.68rem;color:#58748d;font-weight:500;margin-top:3px}
-#arLiveToolbar255 button{border:1px solid #cbdceb;background:#fff;border-radius:12px;padding:9px 11px;color:#0755b3;font-size:.76rem;font-weight:650;cursor:pointer;white-space:nowrap}
-#arLiveSwitch255{display:none}
-body.ar-live-capable255:not(.ar-native-live255):not(.scan-results-view255) #arLiveSwitch255{display:inline-block}
-
+body.ar-native-live255 .wrap{position:fixed;inset:0;width:100%;max-width:none;margin:0;padding:0;overflow:hidden;visibility:visible}
+body.ar-native-live255 .wrap>header{position:fixed;left:0;right:0;top:0;width:100%;height:calc(var(--live-top255) - 48px);min-height:0;max-height:none;margin:0;padding:5px 16px 7px;gap:0 6px;align-content:center;z-index:13;border:0}
+body.ar-native-live255 header .scanner-hero{margin-top:4px;padding-left:9px}
+body.ar-native-live255 header .scanner-name{font-size:clamp(1.35rem,6vw,1.8rem)}
+body.ar-native-live255 header .brand-logo{width:clamp(90px,30vw,122px)}
+body.ar-native-live255 .scanner-heading{position:fixed;left:0;right:0;top:calc(var(--live-top255) - 46px);height:44px;margin:0;padding:0;z-index:13;align-items:center}
+body.ar-native-live255 .scanner-heading .eye-sel{grid-template-rows:36px}
+body.ar-native-live255 .scanner-heading .eye-btn{height:36px;min-height:36px}
+body.ar-native-live255 #arStageCard255{position:static;margin:0;padding:0;border:0;background:transparent!important;box-shadow:none}
+body.ar-native-live255 #stage{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--live-w255);height:var(--live-h255);max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:14px;z-index:12;background:transparent!important}
+#arLiveControls255{display:contents}
+body.ar-native-live255 #arLiveControls255{display:block;position:fixed;left:10px;right:10px;top:calc(var(--live-top255) + var(--live-h255) + 5px);bottom:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 2px max(8px,env(safe-area-inset-bottom));z-index:13}
+body.ar-native-live255 #refBox,body.ar-native-live255 #refBox.ready{margin-top:0;padding:8px 10px;gap:6px}
+body.ar-native-live255 #refBox #refTitle{margin-bottom:2px}
+body.ar-native-live255 #arMode255{margin:5px 0}
+body.ar-native-live255 #arLiveControls255 .row .btn{min-height:36px;padding:6px 10px}
+body.ar-native-live255 #clResults255,body.ar-native-live255 #spectacleDetails{display:none!important}
 
 #scanGuide255{z-index:95;background:rgba(12,35,60,.56);padding:12px}
 #scanGuide255 .guide-panel255{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 26px);overflow:auto;background:linear-gradient(155deg,#f8fbff,#e7f0fb);border-radius:24px;padding:19px 15px 14px;box-shadow:0 24px 65px #102b5050;color:#123b65}
@@ -483,7 +490,6 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
 })();
 </script></head>
 <body>
-<div id="arLiveToolbar255"><div class="live-brand255">ACUVUE Scanner<small>실시간 AR 영상 · 테스트</small></div><button type="button" id="arLiveFallback255">기존 영상으로</button></div>
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
 <div class="wrap">
 
@@ -578,6 +584,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <div class="banner" id="banner">대기 중</div>
     </div>
 
+    <div id="arLiveControls255">
     <div class="refbox hidden" id="refBox">
       <div>
         <b id="refTitle">안경 없이 타깃을 촬영해 주세요</b>
@@ -586,7 +593,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLiveSwitch255">실시간 영상</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
+    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
       <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
@@ -597,6 +604,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
     <div class="row">
       <button id="resetBtn" class="btn hidden" type="button">스캔 초기화</button>
       <button id="saveBtn" class="btn go" type="button" disabled>수동 저장</button>
+    </div>
     </div>
   </div>
 
@@ -1528,7 +1536,7 @@ function scrollScanner255(where){
   if(where==="scan"&&document.body.classList.contains("ar-native-live255"))return;
   var seq=++scrollSequence255;
   function move(){
-    if(seq!==scrollSequence255)return;
+    if(seq!==scrollSequence255||(where==="scan"&&document.body.classList.contains("ar-native-live255")))return;
     var root=document.scrollingElement||document.documentElement;
     var target=where==="scan"?$("stage"):where==="results"?$("clResults255"):null;
     var vv=window.visualViewport;
@@ -2387,10 +2395,11 @@ let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=fals
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
 let maskRAF=0;
-let nativeLiveWanted255=true,nativeSource255=null;
+const nativeLiveWanted255=new URLSearchParams(location.search).get("preview")!=="snapshot";
+let nativeSource255=null;
 function liveCropRect255(W,H,sw,sh,crop){
  if(![W,H,sw,sh,crop].every(x=>Number.isFinite(x)&&x>0))return null;
- if(H<W*1.25+110||Math.abs((sw/sh)/(W/H)-1)>.01)return null;
+ if(H<W*1.25+212||Math.abs((sw/sh)/(W/H)-1)>.01)return null;
  const width=W*crop/sw,height=H*(crop*480/384)/sh;
  if(width>W+.01||height>H+.01||width<180||height<225)return null;
  return {width,height,left:(W-width)/2,top:(H-height)/2};
@@ -2405,8 +2414,9 @@ function nativeLiveRect255(){
 function applyNativeLive255(rect){
  const stage=$("stage");
  if(rect){
-  stage.style.setProperty("--live-w255",rect.width+"px");
-  stage.style.setProperty("--live-h255",rect.height+"px");
+  document.body.style.setProperty("--live-w255",rect.width+"px");
+  document.body.style.setProperty("--live-h255",rect.height+"px");
+  document.body.style.setProperty("--live-top255",rect.top+"px");
  }
  document.documentElement.classList.toggle("ar-native-live255",!!rect);
  document.body.classList.toggle("ar-native-live255",!!rect);
@@ -2445,16 +2455,6 @@ function setPreviewVisible(ok){
  $("arPreview255").classList.toggle("hidden",!ok||nativeLive);
  paintARMask();
 }
-$("arLiveFallback255").addEventListener("click",()=>{
- nativeLiveWanted255=false;
- setPreviewVisible(previewOk);
-});
-$("arLiveSwitch255").addEventListener("click",()=>{
- nativeLiveWanted255=true;
- setPreviewVisible(previewOk);
- if(!document.body.classList.contains("ar-native-live255"))
-  api().notice("현재 화면에서는 기존 영상으로 측정합니다","warn");
-});
 window.ARLiveFinish255=()=>{setPreviewVisible(previewOk);};
 function refreshLiveGeometry255(){
  if(document.body.classList.contains("ar-native-live255"))setPreviewVisible(previewOk);
@@ -2558,7 +2558,7 @@ window.ARStart255=async function(){
   await add("평면",{space:viewerSpace});await add("특징점",{space:viewerSpace,entityTypes:["point"]});if(!sources.length)await add("혼합",{space:viewerSpace,entityTypes:["plane","point"]});if(!sources.length)throw Error("hit-test 미지원");
   if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR 카메라 미지원");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR 취소");if(!ss.domOverlayState)throw Error("기존 Scanner 화면 오버레이 미지원");
   frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
-  nativeSource255=null;nativeLiveWanted255=true;
+  nativeSource255=null;
    api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
   $("arModeLabel255").textContent="자동 거리 측정";
   window.ARLaunchGranted255=false;
