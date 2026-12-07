@@ -1839,8 +1839,8 @@ function arProcessSnapshot(d,W,H){
     var gray=rgbaToGray(d,W,H);
     var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
-      $("refState").textContent=inTest.length<14?"Move the book so small print is centered on the +.":"Keep text visible near the screen edges as well.";
-      setBanner("Maintain distance · Aim at a page with small print","warn");
+      $("refState").textContent=inTest.length<14?"Center more small print in the +.":"Keep more text visible near the edges.";
+      setBanner("Need more text · Center "+inTest.length+"/14 · Edges "+outTest.length+"/18","warn");
       return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
@@ -1978,7 +1978,7 @@ function voiceBanner255(msg){
  if(msg.indexOf("Target captured")===0){speak255("refDone","Target capture is complete. Keep the phone and book still. Place your glasses halfway between them, about ten centimeters from the phone, and align the center of the right lens with the center of the screen.",true);return;}
  if(msg.indexOf("Remove your glasses and hold")===0){speak255("ref","Capturing the target. Keep the glasses out of view and hold still.",true);return;}
  if(msg.indexOf("Not enough text or corners")===0){speak255("retry","Remove your glasses and make sure enough small print is visible.",true);return;}
- if(/small print/i.test(msg)){speak255("text","Aim at a page with small print. Hold the phone still.",false);return;}
+ if(/small print|need more text/i.test(msg)){speak255("text","Aim at a page with small print. Hold the phone still.",false);return;}
  if(/closer to the book|move closer slowly/i.test(msg)){speak255("closer","Move your phone slightly closer to the book.",false);return;}
  if(/farther away|move back slightly/i.test(msg)){speak255("farther","Move your phone slightly farther from the book.",false);return;}
  if(/distance set|capturing target/i.test(msg)){speak255("distanceReady","Keep your phone still.",false);return;}
@@ -2498,6 +2498,7 @@ function updateDistanceState255(cm){
   else if(!stableRange)status="Checking distance stability";
   else status="Preparing capture";
  }
+ if(previewOk&&!err&&api().state().refMode&&freshRange()&&!referencePoseOK())status="Hold original position";
  if(node.textContent!==status)node.textContent=status;
  node.classList.toggle("hidden",!status);
  return green;
@@ -2539,7 +2540,7 @@ function captureReferenceGate(){
   api().clearReferenceFrames();
   refStartPose=null;refStartDir=null;refFrameRange=null;refGapSince=0;
  }
- api().notice(inRange?"Capturing target · Hold the phone still":distanceAction(latest),"warn");
+ api().notice(inRange?"Target paused · Hold the phone in its original position":distanceAction(latest),"warn");
  return false;
 }
 function processARFrame(d,w,h){
@@ -2548,11 +2549,18 @@ function processARFrame(d,w,h){
  if(paused){paused=false;api().refresh();}
  let st=api().state();
  if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
- if(st.refMode){
-  if(!refStartPose&&currentPose&&currentDir){refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;}
- }
+ // Bind reference pose to the first ACCEPTED image, not a rejected attempt.
+ // Until a frame passes feature validation, there is no accumulated image to align with.
+ const firstCandidate=st.refMode&&st.refN===0&&currentPose&&currentDir;
+ const candidatePose=firstCandidate?currentPose.clone():null;
+ const candidateDir=firstCandidate?currentDir.clone():null;
+ const candidateRange=latest;
  lastProcessed=performance.now();api().frame(d,w,h);
- if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
+ const after=api().state();
+ if(after.refMode&&st.refN===0&&after.refN>0&&candidatePose&&candidateDir){
+  refStartPose=candidatePose;refStartDir=candidateDir;refFrameRange=candidateRange;
+ }
+ if(!after.refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
 }
 $("arModeLabel255").textContent="Auto distance";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
