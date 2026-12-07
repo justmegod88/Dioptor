@@ -2671,9 +2671,9 @@ function loop(t,frame){
    diag(info+" · 이동 "+(move*100).toFixed(1)+"cm · "+(real?"재검출":"교차점 없음 "+(elapsed/1000).toFixed(1)+"초")+(mismatch===null?"":" · 차이 "+mismatch.toFixed(1)+"cm"));
   }else if(real){
    range(null,false);const cm=real.local.axial;
-   // Also permit initial plane acquisition at the actual scan distance,
-   // but only with four consistent real plane hits; never bypass ready().
-   const nearStart=!api().state().ref&&distanceInBand(cm);
+   // Initial near-field plane acquisition: 15 to under 24 cm.
+   // Four consistent real hits are still required; actual capture stays at 20 cm.
+   const nearStart=!api().state().ref&&cm>=15&&cm<24;
    if((cm>=24&&cm<=65)||(api().state().ref&&distanceInBand(cm))||nearStart){
     const prev=acq[acq.length-1];
     if(prev&&(t-prev.t>650||prev.point.distanceTo(real.world)>.022||prev.dir.dot(dir)<.99||prev.nearStart!==nearStart))acq=[];
@@ -2681,7 +2681,8 @@ function loop(t,frame){
     let nearStable=true;
     if(nearStart&&acq.length>=4){
      const distances=acq.map(x=>trackPlane(center,dir,x.point,dir));
-     nearStable=distances.every(x=>x!==null&&distanceInBand(x*100))&&
+     nearStable=distances.every(x=>x!==null&&Number.isFinite(x)&&
+       (distanceInBand(cm)?distanceInBand(x*100):(x*100>=15&&x*100<24)))&&
        Math.max(...distances)-Math.min(...distances)<=.007&&
        Math.max(...acq.map(x=>x.cm))-Math.min(...acq.map(x=>x.cm))<=.7;
     }
@@ -2690,7 +2691,7 @@ function loop(t,frame){
      anchor={point,normal:dir.clone(),origin:center.clone()};lastRealHit=t;trackHistory=[];
     }
    }else acq=[];
-   display(cm,api().state().ref?"같은 책의 같은 부분을 비춰 주세요":nearStart?"휴대폰을 잠시 고정해 주세요":anchor?"자동 기준 확보 · 천천히 가까이 이동":"책 전체를 비춰 잠시 고정 ("+acq.length+"/4)");
+   display(cm,api().state().ref?"같은 책의 같은 부분을 비춰 주세요":nearStart?(anchor?distanceAction(cm):"휴대폰을 잠시 고정해 주세요"):anchor?"자동 기준 확보 · 천천히 가까이 이동":"책 전체를 비춰 잠시 고정 ("+acq.length+"/4)");
    diag(info+" · view "+cm.toFixed(1)+"/"+real.local.side.toFixed(1)+"cm · 자동 기준 "+(anchor?"완료":"탐색"));
   }else{
    range(null,false);acq=[];
