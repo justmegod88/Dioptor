@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005eb8">
 <meta name="color-scheme" content="light">
-<title>ACUVUE Scanner | Universal AR 2</title>
+<title>ACUVUE Scanner | Version 1</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -413,6 +413,18 @@ body.ar-camera255 .wrap{position:relative;z-index:1}
 body.ar-camera255 #arPreview255{object-fit:fill}
 body.ar-native-window255 #arStageCard255,body.ar-native-window255 #stage{background:transparent!important}
 body.ar-camera255:not(.ar-native-window255) #stage{background:#06101b!important}
+/* Native preview experiment: center crop remains identical to the analysis crop. */
+html.ar-native-live255,body.ar-native-live255{background:transparent!important}
+body.ar-native-live255 .wrap{visibility:hidden}
+body.ar-native-live255 #stage{visibility:visible;position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--live-w255);height:var(--live-h255);max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:14px;z-index:12;background:transparent!important}
+#arLiveToolbar255{display:none;position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:13;align-items:center;justify-content:space-between;gap:8px;color:#0755b3;pointer-events:auto}
+body.ar-native-live255 #arLiveToolbar255{display:flex}
+#arLiveToolbar255 .live-brand255{font-weight:700;font-size:.94rem;line-height:1.2}
+#arLiveToolbar255 small{display:block;font-size:.68rem;color:#58748d;font-weight:500;margin-top:3px}
+#arLiveToolbar255 button{border:1px solid #cbdceb;background:#fff;border-radius:12px;padding:9px 11px;color:#0755b3;font-size:.76rem;font-weight:650;cursor:pointer;white-space:nowrap}
+#arLiveSwitch255{display:none}
+body.ar-live-capable255:not(.ar-native-live255):not(.scan-results-view255) #arLiveSwitch255{display:inline-block}
+
 
 #scanGuide255{z-index:95;background:rgba(12,35,60,.56);padding:12px}
 #scanGuide255 .guide-panel255{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 26px);overflow:auto;background:linear-gradient(155deg,#f8fbff,#e7f0fb);border-radius:24px;padding:19px 15px 14px;box-shadow:0 24px 65px #102b5050;color:#123b65}
@@ -471,6 +483,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
 })();
 </script></head>
 <body>
+<div id="arLiveToolbar255"><div class="live-brand255">ACUVUE Scanner<small>실시간 AR 영상 · 테스트</small></div><button type="button" id="arLiveFallback255">기존 영상으로</button></div>
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
 <div class="wrap">
 
@@ -573,7 +586,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
+    <div id="arMode255"><span id="arModeLabel255">자동 거리 측정</span><button type="button" id="arModeBtn255">수동 거리 방식</button><button type="button" id="arLiveSwitch255">실시간 영상</button><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
       <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
@@ -1512,6 +1525,7 @@ var cameraOpening255=null;
 var scanFinished255=false, scrollSequence255=0;
 /* UX only: preserve actual camera dimensions, crop, guides and optical calculations. */
 function scrollScanner255(where){
+  if(where==="scan"&&document.body.classList.contains("ar-native-live255"))return;
   var seq=++scrollSequence255;
   function move(){
     if(seq!==scrollSequence255)return;
@@ -2110,6 +2124,7 @@ function saveEye(automatic){
     setBanner(savedEye==="R"?"우안 저장 완료 · 왼쪽 렌즈를 +에 맞춰 주세요":"좌안 저장 완료 · 오른쪽 렌즈를 +에 맞춰 주세요","ok");
   }else{
     scanFinished255=true;
+    window.ARLiveFinish255?.();
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
     cancelScannerScroll255();
     showScanComplete255();
@@ -2372,6 +2387,39 @@ let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=fals
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
 let maskRAF=0;
+let nativeLiveWanted255=true,nativeSource255=null;
+function liveCropRect255(W,H,sw,sh,crop){
+ if(![W,H,sw,sh,crop].every(x=>Number.isFinite(x)&&x>0))return null;
+ if(H<W*1.25+110||Math.abs((sw/sh)/(W/H)-1)>.01)return null;
+ const width=W*crop/sw,height=H*(crop*480/384)/sh;
+ if(width>W+.01||height>H+.01||width<180||height<225)return null;
+ return {width,height,left:(W-width)/2,top:(H-height)/2};
+}
+function nativeLiveRect255(){
+ if(!isIOS||nativeAndroid||!nativeLiveWanted255||!nativeSource255||!session||api().state().complete)return null;
+ const vv=window.visualViewport;
+ if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetLeft)>1||Math.abs(vv.offsetTop)>1||Math.abs(vv.width-innerWidth)>2||Math.abs(vv.height-innerHeight)>2))return null;
+ const {sw,sh,crop}=nativeSource255;
+ return liveCropRect255(innerWidth,innerHeight,sw,sh,crop);
+}
+function applyNativeLive255(rect){
+ const stage=$("stage");
+ if(rect){
+  stage.style.setProperty("--live-w255",rect.width+"px");
+  stage.style.setProperty("--live-h255",rect.height+"px");
+ }
+ document.documentElement.classList.toggle("ar-native-live255",!!rect);
+ document.body.classList.toggle("ar-native-live255",!!rect);
+ if(rect){
+  const b=stage.getBoundingClientRect();
+  if(Math.abs(b.left-rect.left)>1.5||Math.abs(b.top-rect.top)>1.5||Math.abs(b.width-rect.width)>1.5||Math.abs(b.height-rect.height)>1.5){
+   document.documentElement.classList.remove("ar-native-live255");
+   document.body.classList.remove("ar-native-live255");
+   return false;
+  }
+ }
+ return !!rect;
+}
 function paintARMask(){
  maskRAF=0;
  if(!document.body.classList.contains("ar-camera255"))return;
@@ -2392,10 +2440,27 @@ function paintARMask(){
 function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
 function setPreviewVisible(ok){
  if(!ok)sizeLensGuide();
- document.body.classList.toggle("ar-native-window255",!ok);
- $("arPreview255").classList.toggle("hidden",!ok);
+ const nativeLive=applyNativeLive255(ok?nativeLiveRect255():null);
+ document.body.classList.toggle("ar-native-window255",!ok||nativeLive);
+ $("arPreview255").classList.toggle("hidden",!ok||nativeLive);
  paintARMask();
 }
+$("arLiveFallback255").addEventListener("click",()=>{
+ nativeLiveWanted255=false;
+ setPreviewVisible(previewOk);
+});
+$("arLiveSwitch255").addEventListener("click",()=>{
+ nativeLiveWanted255=true;
+ setPreviewVisible(previewOk);
+ if(!document.body.classList.contains("ar-native-live255"))
+  api().notice("현재 화면에서는 기존 영상으로 측정합니다","warn");
+});
+window.ARLiveFinish255=()=>{setPreviewVisible(previewOk);};
+function refreshLiveGeometry255(){
+ if(document.body.classList.contains("ar-native-live255"))setPreviewVisible(previewOk);
+}
+window.addEventListener("resize",refreshLiveGeometry255);
+window.visualViewport?.addEventListener("resize",refreshLiveGeometry255);
 window.addEventListener("scroll",scheduleMask,{passive:true});
 window.addEventListener("resize",scheduleMask);
 window.visualViewport?.addEventListener("resize",scheduleMask);
@@ -2466,7 +2531,8 @@ function range(cm,stable){
 }
 function cleanup(){
  sizeLensGuide();
- document.body.classList.remove("ar-camera255","ar-native-window255");
+ applyNativeLive255(null);nativeSource255=null;
+ document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
  epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
@@ -2492,7 +2558,8 @@ window.ARStart255=async function(){
   await add("평면",{space:viewerSpace});await add("특징점",{space:viewerSpace,entityTypes:["point"]});if(!sources.length)await add("혼합",{space:viewerSpace,entityTypes:["plane","point"]});if(!sources.length)throw Error("hit-test 미지원");
   if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR 카메라 미지원");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR 취소");if(!ss.domOverlayState)throw Error("기존 Scanner 화면 오버레이 미지원");
   frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
-  api().begin();document.body.classList.add("ar-camera255");setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
+  nativeSource255=null;nativeLiveWanted255=true;
+   api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
   $("arModeLabel255").textContent="자동 거리 측정";
   window.ARLaunchGranted255=false;
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR 카메라 오류 · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR 오류: "+String(e.message||e).slice(0,80),"bad");}});return true;
@@ -2519,6 +2586,7 @@ function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
   if(api().state().ref){err="기준 사진을 찍을 때의 화면 방향으로 돌려 주세요";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"warn");return;}
  }
  shape=key;err="";previewOk=true;
+ nativeSource255={sw:sourceWidth,sh:sourceHeight,crop:cropWidth};
  sizeLensGuide(projectionX,sourceWidth,cropWidth);
  setPreviewVisible(true);
  processARFrame(data,w,h);
