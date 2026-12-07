@@ -1594,6 +1594,7 @@ window.addEventListener("touchstart",cancelScannerScroll255,{passive:true});
 window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
+  closeScanComplete255();
   document.body.classList.remove("scan-result-compact255","scan-results-view255");
   scanFinished255=false;VO.done=false;resetAutoSequence();
   document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.samples=[];S.autoSaveCooldownUntil=0;
@@ -1945,6 +1946,7 @@ function arProcessSnapshot(d,W,H){
 window.AROptics255={
  begin:function(){
    document.body.classList.remove("scan-result-compact255","scan-results-view255");
+   closeScanComplete255();
    ARSnapActive=true;scanFinished255=false;resetAutoSequence();$("arDistance255").classList.remove("hidden");$("empty").classList.add("hidden");
    S.stream={getTracks:function(){return [];},getVideoTracks:function(){return [];}};
    S.reference=null;S.refSamples=[];S.refMode=false;S.motion=null;S.samples=[];document.body.classList.remove("has-lens-scan");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;S.last=null;S.bad=0;
@@ -1991,6 +1993,7 @@ async function toggleVoice255(){
  if(seq!==VO.seq||!VO.on)return;
  VO.launch=false;
  if(!ok){VO.on=false;voiceButton();return;}
+ closeScanComplete255();
  scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan","scan-results-view255","scan-result-compact255");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","안경을 치우고 직접 이십 센티미터로 맞춰 주세요. 십 초 뒤 타깃을 촬영합니다.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
@@ -2106,24 +2109,44 @@ function renderLive(gotOne){
 
 /* ---------- 저장/결과 ---------- */
 /* Completion flow. Set this URL when the next destination becomes available. */
+// Set the destination here when the product-selection URL is provided.
 var SCAN_NEXT_URL_255="";
+var SCAN_COMPLETE_DELAY_255=3000;
+var scanCompleteTimer255=null,scanCompleteGeneration255=0;
 function closeScanComplete255(){
+  ++scanCompleteGeneration255;
+  clearTimeout(scanCompleteTimer255);scanCompleteTimer255=null;
   $("scanComplete255").classList.add("hidden");
 }
 function showScanComplete255(){
-  if(!S.results.R||!S.results.L)return;
+  if(!scanFinished255||!S.results.R||!S.results.L)return;
   $("scanComplete255").classList.remove("hidden");
   try{$("scanNext255").focus({preventScroll:true});}catch(e){}
+  if(VO.on)speak255("done",SCAN_NEXT_URL_255?"측정이 완료되었습니다. 다음 버튼을 눌러 주세요.":"측정이 완료되었습니다.",true);
 }
-function nextScanComplete255(){
+function revealScanResults255(){
   closeScanComplete255();
-  if(SCAN_NEXT_URL_255){window.location.assign(SCAN_NEXT_URL_255);return;}
-  if(!S.results.R||!S.results.L)return;
-  document.body.classList.add("has-lens-scan","scan-results-view255");
+  if(!scanFinished255||!S.results.R||!S.results.L)return;
+  var generation=scanCompleteGeneration255;
+  document.body.classList.add("has-lens-scan","scan-results-view255","scan-result-compact255");
   renderResults();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   scrollScanner255("results");
-  speak255("results","아래 화면에서 콘택트렌즈 환산 도수와 안경 도수 상세 결과를 확인할 수 있습니다.",true);
+  // Start the three-second hold after the result layout has had a paint opportunity.
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    if(generation!==scanCompleteGeneration255||!scanFinished255||!S.results.R||!S.results.L)return;
+    scanCompleteTimer255=setTimeout(function(){
+      scanCompleteTimer255=null;
+      if(generation!==scanCompleteGeneration255||!scanFinished255||!S.results.R||!S.results.L)return;
+      showScanComplete255();
+    },SCAN_COMPLETE_DELAY_255);
+  });});
+}
+function nextScanComplete255(){
+  if(!scanFinished255||!S.results.R||!S.results.L){closeScanComplete255();return;}
+  closeScanComplete255();
+  // Until a destination is configured, leave the already-visible results in place.
+  if(SCAN_NEXT_URL_255)window.location.assign(SCAN_NEXT_URL_255);
 }
 function retryScanComplete255(){
   var useVoice=VO.on;
@@ -2157,9 +2180,9 @@ function saveEye(automatic){
     window.ARLiveFinish255?.();
     setBanner(automatic?"양안 자동 저장 완료":"양안 저장 완료","ok");
     cancelScannerScroll255();
-    showScanComplete255();
+    revealScanResults255();
   }
-  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;speak255("done",SCAN_NEXT_URL_255?"양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 다음 버튼을 눌러 주세요.":"양쪽 렌즈 측정이 모두 끝났습니다. 안경을 다시 착용하고 다음 버튼을 눌러 측정 결과를 확인해 주세요.",true);}else{speak255("saved"+savedEye,savedEye==="R"?"오른쪽 렌즈 측정이 완료되었습니다. 휴대폰은 그대로 고정하고 안경만 옆으로 옮겨 왼쪽 렌즈 중심을 화면 가운데에 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈 중심을 화면 가운데에 맞춰 주세요.",true);}}
+  if(VO.on){if(S.results.R&&S.results.L){VO.done=true;}else{speak255("saved"+savedEye,savedEye==="R"?"오른쪽 렌즈 측정이 완료되었습니다. 휴대폰은 그대로 고정하고 안경만 옆으로 옮겨 왼쪽 렌즈 중심을 화면 가운데에 맞춰 주세요.":"왼쪽 렌즈 측정 완료. 휴대폰은 움직이지 말고 안경만 옆으로 옮겨 오른쪽 렌즈 중심을 화면 가운데에 맞춰 주세요.",true);}}
 }
 function renderResults(){
   ["R","L"].forEach(function(e){
