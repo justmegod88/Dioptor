@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#eef4fb;color:#17365b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:440px;margin:0 auto;padding:24px 18px}header{background:#005eb8;color:white;border-radius:18px;padding:21px 22px;margin-bottom:18px}header span{font-size:16px;font-weight:750}header h1{font-weight:350;font-size:31px;margin:8px 0 0}section{background:white;border:1px solid #d7e5f3;border-radius:18px;padding:23px 19px}h2{font-size:20px;letter-spacing:-.035em;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#536e88;margin:10px 0 18px}a.primary,button{display:block;width:100%;padding:15px 12px;border:0;border-radius:12px;text-align:center;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}a.primary{background:#005eb8;color:white}button{background:#e8f2fc;color:#005eb8;margin-top:10px}input{width:100%;border:1px solid #d7e5f3;border-radius:8px;padding:11px 8px;color:#536e88;margin-top:10px;font-size:13px}#status{min-height:22px;margin:8px 0;font-size:13px}a.secondary{font-size:13px;color:#005eb8;display:block;text-align:center;margin-top:12px}small{color:#536e88;display:block;line-height:1.5;margin-top:14px}
 </style></head><body><main><header><span>ACUVUE</span><h1>Scanner</h1></header><section>
-<h2 id="title">Chrome으로 스캐너 열기</h2><p id="description">안드로이드의 AR 측정을 위해 Google Chrome에서 실행해 주세요.</p>
+<h2 id="title">Chrome으로 스캐너 열기</h2><p id="description">안드로이드 AR 측정을 위해 Google Chrome으로 자동 연결합니다.</p>
 <a id="open" class="primary" href="https://justmegod88.github.io/Dioptor/scanner-android-groups.html?v=3905eab">Chrome으로 열기</a>
 <button id="copy" type="button">스캐너 링크 복사</button>
 <input id="url" aria-label="스캐너 실행 주소" readonly>
@@ -32,6 +32,14 @@
  if(params.get("failed")==="1")status.textContent="Chrome 연결이 차단되었어요. 링크를 복사해 Chrome에서 열어 주세요.";
  document.getElementById("copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(target.href);status.textContent="복사했어요. Chrome 주소창에 붙여 넣어 주세요.";}catch(e){input.focus();input.select();input.setSelectionRange(0,input.value.length);status.textContent="선택된 주소를 복사해 주세요.";}});
  input.addEventListener("click",()=>input.select());
- if(android&&chrome&&params.get("failed")!=="1")location.replace(target.href);
+ if(android&&chrome) {
+  location.replace(target.href);
+ }else if(android&&params.get("failed")!=="1"){
+  status.textContent="Chrome을 자동으로 여는 중입니다.";
+  // One automatic attempt; keep a real clickable intent if the browser blocks it.
+  // The fallback URL carries failed=1 to prevent any redirect loop.
+  try{location.href=intent;}catch(e){status.textContent="Chrome으로 열기 버튼을 눌러 주세요.";}
+  setTimeout(function(){if(document.visibilityState==="visible")status.textContent="자동 연결이 되지 않으면 Chrome으로 열기 버튼을 눌러 주세요.";},1800);
+ }
 })();
 </script></body></html>
