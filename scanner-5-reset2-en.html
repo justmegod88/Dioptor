@@ -598,6 +598,7 @@ header #voiceBtn{width:86px;min-width:86px;flex-basis:86px}header .share-mini{wh
       <button id="refBtn" class="btn" type="button" disabled>Capture target</button>
     </div>
 
+    <div id="arTargetTrace255" class="hidden" aria-live="off" style="font-size:.68rem;color:#526e88;line-height:1.4;padding:4px 2px;overflow-wrap:anywhere"></div>
     <div id="arMode255"><span id="arModeLabel255">Auto distance</span><button type="button" id="arModeBtn255">Manual mode</button><button type="button" id="arLaunchFallback255">Reconnect AR</button></div><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
@@ -2415,6 +2416,11 @@ let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
 // Fresh analysis images are distinct from the native live preview after reload.
 let lastValidPreviewAt255=-Infinity;
+const TARGET_BUILD255="T1207-4";
+let targetTrace255={requests:0,images:0,attempts:0,phase:"Starting",detail:""};
+function resetTargetTrace255(){targetTrace255={requests:0,images:0,attempts:0,phase:"Starting",detail:""};paintTargetTrace255();}
+function paintTargetTrace255(){const el=$("arTargetTrace255");if(!el)return;const st=api().state();el.classList.toggle("hidden",!session||st.ref||st.complete);const msg=TARGET_BUILD255+" · Requests "+targetTrace255.requests+" / Images "+targetTrace255.images+" / Checks "+targetTrace255.attempts+" · "+targetTrace255.phase+(targetTrace255.detail?" · "+targetTrace255.detail:"");if(el.textContent!==msg)el.textContent=msg;}
+function targetPhase255(phase,detail=""){if(api().state().ref||api().state().complete)return;targetTrace255.phase=phase;targetTrace255.detail=detail;paintTargetTrace255();}
 function previewFresh255(){return previewOk&&!err&&performance.now()-lastValidPreviewAt255<2500;}
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
@@ -2539,7 +2545,10 @@ function captureReferenceGate(){
   return true;
  }
  const inRange=freshRange();
- if(inRange&&referencePoseOK()){refGapSince=0;return true;}
+ if(inRange&&referencePoseOK()){
+  if(refGapSince){api().notice("Distance set · Hold still for the next image","warn");targetPhase255("Ready","Waiting for the next analysis image");}
+  refGapSince=0;return true;
+ }
  const now=performance.now();
  if(!refGapSince)refGapSince=now;
  if(now-refGapSince>2200){
@@ -2550,8 +2559,8 @@ function captureReferenceGate(){
  return false;
 }
 function processARFrame(d,w,h){
- if(!captureReferenceGate())return;
- if(!ready()){if(!paused){paused=true;api().pause();}return;}
+ if(!captureReferenceGate()){targetPhase255("Paused",!previewFresh255()?"Camera image unavailable":!freshRange()?"Distance not ready":"Position changed");return;}
+ if(!ready()){if(!paused){paused=true;api().pause();}targetPhase255("Waiting","Stable 20 cm required");return;}
  if(paused){paused=false;api().refresh();}
  let st=api().state();
  if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
@@ -2561,8 +2570,12 @@ function processARFrame(d,w,h){
  const candidatePose=firstCandidate?currentPose.clone():null;
  const candidateDir=firstCandidate?currentDir.clone():null;
  const candidateRange=latest;
- lastProcessed=performance.now();api().frame(d,w,h);
+ lastProcessed=performance.now();
+ if(st.refMode){targetTrace255.attempts++;targetPhase255("Checking text");}
+ api().frame(d,w,h);
  const after=api().state();
+ if(st.refMode&&after.refMode){targetPhase255(after.refN>st.refN?"Accepted":"Rejected",after.banner);}
+ else if(st.refMode&&!after.refMode){paintTargetTrace255();}
  if(after.refMode&&st.refN===0&&after.refN>0&&candidatePose&&candidateDir){
   refStartPose=candidatePose;refStartDir=candidateDir;refFrameRange=candidateRange;
  }
@@ -2575,11 +2588,17 @@ function range(cm,stable){
  const ok=ready();
  if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}
  if(ok){
+  const resumed=paused;
   if(paused){paused=false;api().refresh();}
   const st=api().state();
   if(!st.complete&&!st.ref&&!st.refMode)api().startReference();
+  if(resumed&&api().state().refMode&&referencePoseOK()){
+   api().notice("Distance set · Hold still for the next image","warn");
+   targetPhase255("Ready","Waiting for the next analysis image");
+  }
  }
  captureReferenceGate();
+ paintTargetTrace255();
 }
 function cleanup(){
  sizeLensGuide();
@@ -2587,7 +2606,7 @@ function cleanup(){
  document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
  epoch++;busy=false;starting=false;previewOk=false;lastValidPreviewAt255=-Infinity;rangeAt=0;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
- if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
+ if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();paintTargetTrace255();
 }
 window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
 window.ARStart255=async function(){
@@ -2611,7 +2630,7 @@ window.ARStart255=async function(){
   if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR camera unavailable");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR canceled");if(!ss.domOverlayState)throw Error("Scanner overlay unavailable");
   frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;lastValidPreviewAt255=-Infinity;rangeAt=0;shape="";paused=true;err="";latest=null;stableRange=false;
   nativeSource255=null;
-   api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
+   api().begin();resetTargetTrace255();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
   $("arModeLabel255").textContent="Auto distance";
   window.ARLaunchGranted255=false;
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR camera error · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR error: "+String(e.message||e).slice(0,80),"bad");}});return true;
@@ -2637,7 +2656,7 @@ function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
   api().invalidate();lastProcessed=0;
   if(api().state().ref){err="Return to the original screen orientation";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"warn");return;}
  }
- shape=key;err="";previewOk=true;lastValidPreviewAt255=performance.now();
+ shape=key;err="";previewOk=true;lastValidPreviewAt255=performance.now();targetTrace255.images++;paintTargetTrace255();
  nativeSource255={sw:sourceWidth,sh:sourceHeight,crop:cropWidth};
  sizeLensGuide(projectionX,sourceWidth,cropWidth);
  setPreviewVisible(true);
@@ -2648,7 +2667,7 @@ function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
 async function capture(projectionX){
  if(!session||busy||api().state().complete)return;
  if(typeof window.NeedleGoNativeScreenshot!=="function"){err="This App Clip cannot return camera images · Distance only";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"bad");return;}
- busy=true;const id=epoch;let timer;
+ busy=true;const id=epoch;let timer;targetTrace255.requests++;paintTargetTrace255();
  try{
   // One deadline covers both native image retrieval and decoding, so busy cannot stay locked on a stalled decode.
   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Camera image request or decoding timed out")),5000);});
@@ -2664,7 +2683,7 @@ async function capture(projectionX){
   for(let i=0;i<d.length;i+=32){const v=(d[i]+d[i+1]+d[i+2])/3;sum+=v;sum2+=v*v;n++;if(d[i+3]>240)opaque++;}
   if(opaque/n<.95||Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("Blank camera image or low light");
   acceptPreview(d,w,h,im.naturalWidth,im.naturalHeight,sw,projectionX);
- }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("Camera image connection failed · "+err,"bad");}}
+ }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("Camera image connection failed · "+err,"bad");targetPhase255("Image error",err);}}
  finally{clearTimeout(timer);if(id===epoch)busy=false;}
 }
 
