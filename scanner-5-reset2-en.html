@@ -2413,6 +2413,9 @@ const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1"
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
+// Fresh analysis images are distinct from the native live preview after reload.
+let lastValidPreviewAt255=-Infinity;
+function previewFresh255(){return previewOk&&!err&&performance.now()-lastValidPreviewAt255<2500;}
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
 let maskRAF=0;
@@ -2494,7 +2497,7 @@ function updateDistanceState255(cm){
  $("arDistance255").classList.toggle("good",green);
  const node=$("arDistanceState255");
  let status="";
- if(!previewOk||err)status="Connecting analysis video";
+ if(!previewFresh255())status=err?"Camera image unavailable":"Waiting for analysis image";
  else if(distanceInBand(cm)&&!green){
   if(!anchor)status="Checking target plane ("+acq.length+"/4)";
   else if(performance.now()-rangeAt>=800)status="Updating distance";
@@ -2511,7 +2514,7 @@ function display(cm,t,good=false){
  const value=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";
  if($("arValue255").textContent!==value)$("arValue255").textContent=value;
  updateDistanceState255(cm);
- if(!previewOk)api().notice(err||"Connecting AR camera",err?"bad":"warn");
+ if(!previewFresh255())api().notice(err||"Waiting for a fresh camera image",err?"bad":"warn");
  else if(!good&&!api().state().complete&&!api().state().refMode)api().notice(t,"warn");
 }
 // Start with the original strict stable-distance check. During the five-frame
@@ -2524,7 +2527,7 @@ function distanceAction(cm){
  if(distanceInBand(cm))return "Distance set · Hold the phone still";
  return cm>20?"Move the phone closer to the book":"Move the phone slightly farther away";
 }
-function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
+function freshRange(){return !!session&&previewFresh255()&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
  if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
@@ -2543,7 +2546,7 @@ function captureReferenceGate(){
   api().clearReferenceFrames();
   refStartPose=null;refStartDir=null;refFrameRange=null;refGapSince=0;
  }
- api().notice(inRange?"Target paused · Hold the phone in its original position":distanceAction(latest),"warn");
+ api().notice(!previewFresh255()?"Waiting for a fresh camera image":inRange?"Target paused · Hold the phone in its original position":distanceAction(latest),"warn");
  return false;
 }
 function processARFrame(d,w,h){
@@ -2582,7 +2585,7 @@ function cleanup(){
  sizeLensGuide();
  applyNativeLive255(null);nativeSource255=null;
  document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
- epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
+ epoch++;busy=false;starting=false;previewOk=false;lastValidPreviewAt255=-Infinity;rangeAt=0;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
 }
@@ -2606,7 +2609,7 @@ window.ARStart255=async function(){
   async function add(label,opts){try{const source=await ss.requestHitTestSource(opts);sources.push({label,source});sourceNotes.push(label+" OK");}catch(e){sourceNotes.push(label+" unsupported");}}
   await add("Plane",{space:viewerSpace});await add("Feature point",{space:viewerSpace,entityTypes:["point"]});if(!sources.length)await add("Combined",{space:viewerSpace,entityTypes:["plane","point"]});if(!sources.length)throw Error("Hit test unavailable");
   if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR camera unavailable");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR canceled");if(!ss.domOverlayState)throw Error("Scanner overlay unavailable");
-  frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
+  frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;lastValidPreviewAt255=-Infinity;rangeAt=0;shape="";paused=true;err="";latest=null;stableRange=false;
   nativeSource255=null;
    api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
   $("arModeLabel255").textContent="Auto distance";
@@ -2634,7 +2637,7 @@ function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
   api().invalidate();lastProcessed=0;
   if(api().state().ref){err="Return to the original screen orientation";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"warn");return;}
  }
- shape=key;err="";previewOk=true;
+ shape=key;err="";previewOk=true;lastValidPreviewAt255=performance.now();
  nativeSource255={sw:sourceWidth,sh:sourceHeight,crop:cropWidth};
  sizeLensGuide(projectionX,sourceWidth,cropWidth);
  setPreviewVisible(true);
@@ -2647,10 +2650,12 @@ async function capture(projectionX){
  if(typeof window.NeedleGoNativeScreenshot!=="function"){err="This App Clip cannot return camera images · Distance only";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"bad");return;}
  busy=true;const id=epoch;let timer;
  try{
-  const res=await Promise.race([window.NeedleGoNativeScreenshot({image:blankLayer(),action:"return",mimeType:"image/png"}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Camera image request timed out")),5000);})]);
+  // One deadline covers both native image retrieval and decoding, so busy cannot stay locked on a stalled decode.
+  const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Camera image request or decoding timed out")),5000);});
+  const res=await Promise.race([window.NeedleGoNativeScreenshot({image:blankLayer(),action:"return",mimeType:"image/png"}),deadline]);
   if(id!==epoch||!session)return;
   if(typeof res?.image!=="string"||!/^data:image\/(png|jpeg|jpg);base64,/i.test(res.image))throw Error("No camera image returned");
-  const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("Image decoding failed"));im.src=res.image;});if(id!==epoch||!session)return;
+  const im=new Image();try{await Promise.race([new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("Image decoding failed"));im.src=res.image;}),deadline]);}finally{im.onload=null;im.onerror=null;}if(id!==epoch||!session)return;
   const ratio=im.naturalWidth/im.naturalHeight;if(im.naturalWidth<200||im.naturalHeight<200||Math.abs(ratio/(innerWidth/innerHeight)-1)>.05)throw Error("Camera resolution or aspect ratio mismatch");
   const w=384,h=480,sw=Math.min(im.naturalWidth,im.naturalHeight*w/h),sh=sw*h/w,cv=$("arPreview255");
   if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
