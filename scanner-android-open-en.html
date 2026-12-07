@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#005eb8"><title>ACUVUE Scanner | Open in Chrome</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#eef4fb;color:#17365b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:440px;margin:0 auto;padding:24px 18px}header{background:#005eb8;color:white;border-radius:18px;padding:21px 22px;margin-bottom:18px}header span{font-size:16px;font-weight:750}header h1{font-weight:350;font-size:31px;margin:8px 0 0}section{background:white;border:1px solid #d7e5f3;border-radius:18px;padding:23px 19px}h2{font-size:20px;letter-spacing:-.035em;margin:0 0 12px}p{font-size:14px;line-height:1.6;color:#536e88;margin:10px 0 18px}a.primary,button{display:block;width:100%;padding:15px 12px;border:0;border-radius:12px;text-align:center;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none}a.primary{background:#005eb8;color:white}button{background:#e8f2fc;color:#005eb8;margin-top:10px}input{width:100%;border:1px solid #d7e5f3;border-radius:8px;padding:11px 8px;color:#536e88;margin-top:10px;font-size:13px}#status{min-height:22px;margin:8px 0;font-size:13px}a.secondary{font-size:13px;color:#005eb8;display:block;text-align:center;margin-top:12px}small{color:#536e88;display:block;line-height:1.5;margin-top:14px}
+</style></head><body><main><header><span>ACUVUE</span><h1>Scanner</h1></header><section>
+<h2 id="title">Open scanner in Chrome</h2><p id="description">Opening Google Chrome for Android AR scanning.</p>
+<a id="open" class="primary" href="https://justmegod88.github.io/Dioptor/scanner-android-groups-en.html?v=3ae1e41">Open in Chrome</a>
+<button id="copy" type="button">Copy scanner link</button>
+<input id="url" aria-label="Scanner URL" readonly>
+<p id="status" role="status"></p>
+<a id="direct" class="secondary" href="https://justmegod88.github.io/Dioptor/scanner-android-groups-en.html?v=3ae1e41">Open in current browser</a>
+<small>If Chrome does not open automatically, copy the link and paste it into Chrome. AR availability depends on your device and browser.</small>
+<noscript><p>Enable JavaScript or use the link to open in your current browser.</p></noscript>
+</section></main>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ const v=params.get("version")==="1"?"1":"2";
+ const files={"1":"scanner-android-reset2-en.html?v=dd08f9d","2":"scanner-android-groups-en.html?v=3ae1e41"};
+ const target=new URL(files[v],location.href);
+ if(params.get("manual")==="1")target.searchParams.set("manual","1");
+ const ua=navigator.userAgent||"";
+ const android=/Android/i.test(ua);
+ const chrome=android&&/Chrome\/[\d.]+/i.test(ua)&&!/(SamsungBrowser|EdgA|OPR|Opera|Whale|NAVER|KAKAOTALK|Instagram|FBAN|FBAV|; wv\)|\bwv\b|Version\/4\.0|UCBrowser|DuckDuckGo|YaBrowser|MiuiBrowser|Vivaldi|Brave|GSA)/i.test(ua);
+ const fallback=new URL(location.href);fallback.searchParams.set("failed","1");
+ const intent="intent://"+target.host+target.pathname+target.search+"#Intent;scheme=https;action=android.intent.action.VIEW;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(fallback.href)+";end";
+ const open=document.getElementById("open"),input=document.getElementById("url"),status=document.getElementById("status");
+ input.value=target.href;document.getElementById("direct").href=target.href;
+ open.href=android&&!chrome?intent:target.href;
+ document.getElementById("title").textContent="Scanner "+v+" · Open in Chrome";
+ if(!android){open.textContent="Open scanner";document.getElementById("description").textContent="This link is for Android testing.";}
+ if(params.get("failed")==="1")status.textContent="Chrome launch was blocked. Copy the link and open it in Chrome.";
+ document.getElementById("copy").addEventListener("click",async function(){try{await navigator.clipboard.writeText(target.href);status.textContent="Link copied. Paste it into Chrome.";}catch(e){input.focus();input.select();input.setSelectionRange(0,input.value.length);status.textContent="Copy the selected URL.";}});
+ input.addEventListener("click",()=>input.select());
+ if(android&&chrome) {
+  location.replace(target.href);
+ }else if(android&&params.get("failed")!=="1"){
+  status.textContent="Opening Chrome automatically.";
+  // One automatic attempt; keep a real clickable intent if the browser blocks it.
+  // The fallback URL carries failed=1 to prevent any redirect loop.
+  try{location.href=intent;}catch(e){status.textContent="Tap Open in Chrome.";}
+  setTimeout(function(){if(document.visibilityState==="visible")status.textContent="If Chrome does not open automatically, tap Open in Chrome.";},1800);
+ }
+})();
+</script></body></html>
