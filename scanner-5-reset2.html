@@ -538,7 +538,7 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
             </g>
             <g id="lensGuideCaption">
               <rect x="68" y="76" width="164" height="33" rx="8" fill="#102537" opacity=".94"/>
-              <text id="lensFrameLabel" x="150" y="90" text-anchor="middle" fill="white" font-size="10" font-weight="700">오른쪽 렌즈 한 알만</text>
+              <text id="lensFrameLabel" x="150" y="90" text-anchor="middle" fill="white" font-size="10" font-weight="700">오른쪽 렌즈만</text>
               <text id="lensGuideMode" x="150" y="103" text-anchor="middle" fill="#acf5f3" font-size="9">한쪽 알 중심을 +에 맞춰 주세요</text>
             </g>
           </g>
@@ -2140,7 +2140,7 @@ function setEye(e){
   $("eyeR").classList.toggle("on",e==="R");
   $("eyeL").classList.toggle("on",e==="L");
   $("lensFrameShape").setAttribute("transform",e==="R"?"translate(300 0) scale(-1 1)":"translate(0)");
-  $("lensFrameLabel").textContent=(e==="R"?"오른쪽":"왼쪽")+" 렌즈 한 알만";
+  $("lensFrameLabel").textContent=(e==="R"?"오른쪽":"왼쪽")+" 렌즈만";
   renderLive();
 }
 
