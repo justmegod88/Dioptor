@@ -1584,6 +1584,7 @@ function restartCompleted255(){
   setBanner("먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
 }
 window.ARManual255=false;
+if(new URLSearchParams(location.search).get("manual")==="1")manualMode255(true);
 function manualMode255(on){
  window.ARManual255=!!on;
  $("arModeBtn255").textContent=on?"자동 AR 방식":"수동 거리 방식";
@@ -2563,8 +2564,9 @@ function cleanup(){
  applyNativeLive255(null);nativeSource255=null;
  document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
  epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
+ if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
- if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;destroyAndroidReadback255();if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
+ destroyAndroidReadback255();if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
 }
 window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
 window.ARStart255=async function(){
@@ -2671,7 +2673,7 @@ function androidCaptureFailure255(message){
  api().notice("Android AR 영상 연결 확인 중 · "+message+(androidFailures255>=6?" · 수동 거리 방식을 선택해 주세요":""),"warn");
  if(androidFailures255>=6&&!api().state().ref&&!api().state().refMode&&!api().state().complete){
   const failedSession=session;androidFailures255=-1000;
-  setTimeout(async()=>{if(session!==failedSession||!nativeAndroid)return;window.ARStop255();try{await failedSession.end();}catch(e){}await window.ARUseManual255("AR 영상 미지원 · 직접 20cm를 맞춰 주세요");},0);
+  setTimeout(async()=>{if(session!==failedSession||!nativeAndroid)return;try{await failedSession.end();}catch(e){}if(session===failedSession)cleanup();if(session)return;await window.ARUseManual255("AR 영상 미지원 · 직접 20cm를 맞춰 주세요");},0);
  }
 }
 function captureAndroid(frame){
