@@ -2555,7 +2555,7 @@ function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
  if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
- return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
+ return currentPose.distanceTo(refStartPose)<=.005&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
 }
 function captureReferenceGate(){
  if(!api().state().refMode){
@@ -2563,6 +2563,8 @@ function captureReferenceGate(){
   return true;
  }
  const inRange=freshRange();
+ // Do not lock the pose before a valid reference image has been accepted.
+ if(api().state().refN===0){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
  if(inRange&&referencePoseOK()){refGapSince=0;return true;}
  const now=performance.now();
  if(!refGapSince)refGapSince=now;
@@ -2579,11 +2581,15 @@ function processARFrame(d,w,h){
  if(paused){paused=false;api().refresh();}
  let st=api().state();
  if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
- if(st.refMode){
-  if(!refStartPose&&currentPose&&currentDir){refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;}
- }
+ // A rejected first image must not set the baseline for later images.
+ const firstReference=st.refMode&&st.refN===0;
+ if(firstReference&&(!currentPose||!currentDir))return;
  lastProcessed=performance.now();api().frame(d,w,h);
- if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
+ const after=api().state();
+ if(firstReference&&after.refMode&&after.refN>0){
+  refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;
+ }
+ if(!after.refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
 }
 $("arModeLabel255").textContent="Auto distance";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
