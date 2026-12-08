@@ -1656,6 +1656,7 @@ $("scanGuide255").addEventListener("keydown",function(e){
  else if(e.key==="Tab"){e.preventDefault();const start=$("scanGuideClip255").classList.contains("hidden")?$("scanGuideStart255"):$("scanGuideClip255");(document.activeElement===start?$("scanGuideCancel255"):start).focus();}
 });
 function startCam(){
+ if(scanFinished255)return Promise.resolve(false);
  if(!scanGuideSeen255&&!S.stream)return showScanGuide255();
  return startCamDirect255();
 }
@@ -1669,6 +1670,7 @@ function scannerClipURL255(base){
  return link.href;
 }
 window.launchScannerClip255=function(){
+ if(scanFinished255)return false;
  if(new URL(location.href).searchParams.get("arlaunch")==="1"){
    setBanner("Connecting to ARKit · Tap Start camera again","warn");
    return false;
@@ -1680,6 +1682,7 @@ window.launchScannerClip255=function(){
  return false;
 };
 function startCamDirect255(){
+ if(scanFinished255)return Promise.resolve(false);
  if(window.ARManual255)return startManualCam255();
  if(scannerIOS255&&!navigator.xr)return Promise.resolve(window.launchScannerClip255());
  if(!window.ARStart255){setBanner("AR is loading · Manual mode is also available","warn");return Promise.resolve(false);}
@@ -1979,6 +1982,7 @@ function scheduleReference(seq,delay){
  VO.timer=setTimeout(function(){VO.timer=null;if(!VO.on||seq!==VO.seq||!S.stream){VO.preparing=false;return;}VO.preparing=false;startReference();},delay);
 }
 async function toggleVoice255(){
+ if(scanFinished255){VO.on=!VO.on&&voiceSupported();cancelVoicePrep();VO.launch=false;VO.done=true;if(voiceSupported())window.speechSynthesis.cancel();voiceButton();return;}
  if(VO.on){VO.on=false;cancelVoicePrep();VO.launch=false;VO.done=false;if(voiceSupported())window.speechSynthesis.cancel();voiceButton();return;}
  if(!voiceSupported()){toast("This browser does not support voice guidance.");return;}
  VO.on=true;VO.done=false;voiceButton();VO.launch=true;
@@ -2160,7 +2164,9 @@ function saveEye(automatic){
     setBanner(savedEye==="R"?"Right lens saved · Align left lens with the +":"Left lens saved · Align right lens with the +","ok");
   }else{
     scanFinished255=true;
+    // Leave camera/AR mode after both results have been saved. stopCam preserves S.results.
     window.ARLiveFinish255?.();
+    stopCam();
     setBanner(automatic?"Both lenses auto-saved":"Both lenses saved","ok");
     cancelScannerScroll255();
     revealScanResults255();
@@ -2422,6 +2428,7 @@ const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1"
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
+let autoStartDisabled255=false,appClipStartTimer255=null,endingSession255=null;
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
 let maskRAF=0;
@@ -2480,13 +2487,18 @@ function paintARMask(){
 }
 function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
 function setPreviewVisible(ok){
+ if(api().state().complete){applyNativeLive255(null);document.body.classList.remove("ar-native-window255");$("arPreview255").classList.add("hidden");return;}
  if(!ok)sizeLensGuide();
  const nativeLive=applyNativeLive255(ok?nativeLiveRect255():null);
  document.body.classList.toggle("ar-native-window255",!ok||nativeLive);
  $("arPreview255").classList.toggle("hidden",!ok||nativeLive);
  paintARMask();
 }
-window.ARLiveFinish255=()=>{setPreviewVisible(previewOk);};
+function disableAutoAR255(){
+ autoStartDisabled255=true;window.ARLaunchGranted255=false;
+ if(appClipStartTimer255!==null){clearInterval(appClipStartTimer255);appClipStartTimer255=null;}
+}
+window.ARLiveFinish255=()=>{disableAutoAR255();applyNativeLive255(null);document.body.classList.remove("ar-native-window255");$("arPreview255").classList.add("hidden");};
 function refreshLiveGeometry255(){
  if(document.body.classList.contains("ar-native-live255"))setPreviewVisible(previewOk);
 }
@@ -2618,8 +2630,14 @@ function cleanup(){
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
 }
-window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
+window.ARStop255=()=>{
+ disableAutoAR255();
+ if(session){const old=session;cleanup();try{endingSession255=Promise.resolve(old.end()).catch(()=>{}).finally(()=>{endingSession255=null;});}catch(e){endingSession255=null;}}
+ else if(starting){epoch++;starting=false;}
+};
 window.ARStart255=async function(){
+ if(api().state().complete)return false;
+ if(endingSession255){api().notice("Camera is closing · Tap Start camera again","warn");return false;}
  if(session)return true;
  if(starting)return false;
  if(!navigator.xr||(isIOS&&!launchRequested&&xrSupported===false)){
@@ -2642,7 +2660,7 @@ window.ARStart255=async function(){
   nativeSource255=null;
    api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
   $("arModeLabel255").textContent="Auto distance";
-  window.ARLaunchGranted255=false;
+  disableAutoAR255();
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR camera error · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR error: "+String(e.message||e).slice(0,80),"bad");}});return true;
  }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();api().notice("AR launch failed · Manual mode available: "+String(e.message||e).slice(0,80),"bad");return false;}
 };
@@ -2740,7 +2758,7 @@ function trackPlane(origin,dir,point,normal){
 }
 function resetTrack(){manualTargetUntil255=0;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
- if(!session||!localSpace)return;
+ if(!session||!localSpace||api().state().complete)return;
  frameCount++;
  if(!frame){range(null,false);renderARScene();return;}
  let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("Camera position error");}
@@ -2859,13 +2877,13 @@ function loop(t,frame){
  async function probeXR(){try{xrSupported=!!(await navigator.xr?.isSessionSupported("immersive-ar"));}catch(e){xrSupported=false;}}
  probeXR().then(()=>{window.scannerXRSupported255=xrSupported;window.dispatchEvent(new Event("scanner-xr-probed"));});
  async function tryAppClipStart(){
-   if(window.ARManual255||session||starting||checking||!navigator.xr)return;
+   if(autoStartDisabled255||api().state().complete||window.ARManual255||session||starting||checking||!navigator.xr)return;
    if(!launchRequested&&!window.ARLaunchGranted255)return;
    if(autoTried&&attemptGrant===grantVersion)return;
    checking=true;
    try{
     if(!(await navigator.xr.isSessionSupported("immersive-ar")))return;
-    if(session||starting||window.ARManual255)return;
+    if(autoStartDisabled255||api().state().complete||session||starting||window.ARManual255)return;
     autoTried=true;attemptGrant=grantVersion;
     api().notice("Connecting ARKit camera automatically","warn");
     const ok=await window.ARStart255();
@@ -2873,11 +2891,11 @@ function loop(t,frame){
    }catch(e){api().notice("Check ARKit connection · Tap Start camera","warn");}
    finally{checking=false;}
  }
- window.addEventListener("scanner-ar-granted",()=>{grantVersion++;tryAppClipStart();});
+ window.addEventListener("scanner-ar-granted",()=>{if(autoStartDisabled255||api().state().complete||session){window.ARLaunchGranted255=false;return;}grantVersion++;tryAppClipStart();});
  if(launchRequested||window.ARLaunchGranted255){
    api().notice("Connecting ARKit · Starting camera","warn");
    let attempts=0;
-   const startTimer=setInterval(()=>{tryAppClipStart();if(session||++attempts>=60)clearInterval(startTimer);},250);
+   appClipStartTimer255=setInterval(()=>{if(autoStartDisabled255||session||api().state().complete||++attempts>=60){clearInterval(appClipStartTimer255);appClipStartTimer255=null;return;}tryAppClipStart();},250);
    tryAppClipStart();
  }
 
