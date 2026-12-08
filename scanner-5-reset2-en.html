@@ -400,6 +400,8 @@
   #scanComplete255 .complete-actions .btn{min-height:49px;border-radius:12px;font-size:.96rem;font-weight:700}
   #scanComplete255 .complete-actions .btn.go{background:#005eb8;color:white;border-color:#005eb8}
   #scanComplete255 .complete-actions .btn:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
+  #resultNext255{display:block;width:100%;min-height:49px;margin-top:14px;border-radius:12px;background:#005eb8;color:#fff;border:1px solid #005eb8;font-size:.96rem;font-weight:700}
+  #resultNext255:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
 #arPreview255{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #arDistance255{position:absolute;top:8px;left:8px;right:8px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;background:#0d263fe8;color:#e9f4ff;font-size:.76rem;line-height:1.4}
 #arDistance255 strong{font-size:1.3rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}#arDistance255.good strong{color:#8cebc8}#arDistance255 small{display:block;color:#c3d9ed;font-size:.64rem}
@@ -647,6 +649,7 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
     </table>
     <div class="disc"><span>⚠</span><span>Approximate estimates only. Not a substitute for lensometry or an eye examination. Not for prescribing or sales.</span></div>
   </div>
+  <button id="resultNext255" class="btn go hidden" type="button">Next</button>
   </section>
 </div>
 
@@ -2100,11 +2103,7 @@ function renderLive(gotOne){
 /* Completion flow. Set this URL when the next destination becomes available. */
 // Set the destination here when the product-selection URL is provided.
 var SCAN_NEXT_URL_255="";
-var SCAN_COMPLETE_DELAY_255=6000;
-var scanCompleteTimer255=null,scanCompleteGeneration255=0;
 function closeScanComplete255(){
-  ++scanCompleteGeneration255;
-  clearTimeout(scanCompleteTimer255);scanCompleteTimer255=null;
   $("scanComplete255").classList.add("hidden");
 }
 function showScanComplete255(){
@@ -2116,20 +2115,12 @@ function showScanComplete255(){
 function revealScanResults255(){
   closeScanComplete255();
   if(!scanFinished255||!S.results.R||!S.results.L)return;
-  var generation=scanCompleteGeneration255;
   document.body.classList.add("has-lens-scan","scan-results-view255","scan-result-compact255");
   renderResults();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   scrollScanner255("results");
-  // Start the three-second hold after the result layout has had a paint opportunity.
-  requestAnimationFrame(function(){requestAnimationFrame(function(){
-    if(generation!==scanCompleteGeneration255||!scanFinished255||!S.results.R||!S.results.L)return;
-    scanCompleteTimer255=setTimeout(function(){
-      scanCompleteTimer255=null;
-      if(generation!==scanCompleteGeneration255||!scanFinished255||!S.results.R||!S.results.L)return;
-      showScanComplete255();
-    },SCAN_COMPLETE_DELAY_255);
-  });});
+  // Keep the results visible; open the completion dialog only on an explicit Next tap.
+  if(VO.on)speak255("doneResults","Measurement complete. Review your results, then tap Next.",true);
 }
 function nextScanComplete255(){
   if(!scanFinished255||!S.results.R||!S.results.L){closeScanComplete255();return;}
@@ -2186,6 +2177,7 @@ function renderResults(){
     cells.forEach(function(c){c.className="";});
   });
   renderCL255();
+  $("resultNext255").classList.toggle("hidden",!(scanFinished255&&S.results.R&&S.results.L));
 }
 function renderEyeTabs(){
   $("doneR").textContent=S.results.R?"✓ Saved":"";
@@ -2356,6 +2348,7 @@ $("eyeR").addEventListener("click",function(){if(scanFinished255){restartComplet
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
 $("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;if(!window.ARManual255&&ARSnapActive){window.ARManualTarget255?.();return;}startReference();scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
+$("resultNext255").addEventListener("click",showScanComplete255);
 $("scanNext255").addEventListener("click",nextScanComplete255);
 $("scanRetry255").addEventListener("click",retryScanComplete255);
 $("scanComplete255").addEventListener("keydown",function(e){
