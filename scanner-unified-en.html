@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#005eb8">
+<title>ACUVUE Scanner | Unified English 1</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#12304d;background:#edf3fa}body{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:20px}.panel{width:min(100%,420px);border-radius:24px;background:white;box-shadow:0 15px 45px #12304d15;overflow:hidden}.head{padding:22px 24px;background:#005eb8;color:#fff}.brand{font-size:25px;font-weight:750;letter-spacing:-1px}.sub{font-size:14px;font-weight:500}.content{padding:24px}h1{font-size:22px;line-height:1.25;margin:0 0 12px;letter-spacing:-.5px}p{font-size:14px;color:#526e88;margin:0 0 18px}.action{display:block;width:100%;padding:13px 16px;border:1px solid #cbdcec;border-radius:12px;margin-top:10px;text-decoration:none;text-align:center;font-size:15px;font-weight:650;color:#005eb8;background:#fff}.primary{background:#005eb8;color:white;border-color:#005eb8}.action:focus-visible{outline:3px solid #81c5ff;outline-offset:3px}[hidden]{display:none!important}.small{font-size:12px;margin:16px 0 0}
+</style>
+</head>
+<body>
+<main class="panel">
+<header class="head"><div class="brand">ACUVUE</div><div class="sub">Glasses Scanner</div></header>
+<div class="content">
+<h1 id="title">Opening your scanner</h1>
+<p id="message" role="status">Choose your device if the scanner does not open automatically.</p>
+<a class="action primary" id="chrome" hidden>Open in Chrome</a>
+<a class="action" id="continue" hidden>Continue in this browser</a>
+<a class="action" id="ios" href="./scanner-5-reset2-en.html?v=10c66e1">iPhone / iPad</a>
+<a class="action" id="android" href="./scanner-android-reset2-en.html?v=2efa0e5">Android</a>
+<p class="small" id="hint" hidden>If the browser does not open, use your app's menu to open the link in an external browser.</p>
+</div>
+</main>
+<script>
+(function(){
+  "use strict";
+  function chooseDevice(ua,platform,touches,uaPlatform){
+    const android=/Android/i.test(ua)||/^Android$/i.test(uaPlatform||"");
+    const ios=!android&&(/iPhone|iPad|iPod/i.test(ua)||(platform==="MacIntel"&&touches>1)||/^iOS$/i.test(uaPlatform||""));
+    if(ios)return "ios";
+    if(android){
+      const other=/SamsungBrowser|EdgA|OPR\/|Opera|UCBrowser|YaBrowser|MiuiBrowser|DuckDuckGo|Vivaldi|Firefox|Fennec|HuaweiBrowser|HeyTapBrowser|VivoBrowser|Puffin|Brave|GSA\/|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|;\s*wv\)|Version\/4\.0/i.test(ua);
+      return /Chrome\/\d+/i.test(ua)&&!other?"android-chrome":"android-other";
+    }
+    return "other";
+  }
+  const get=id=>document.getElementById(id);
+  const route=chooseDevice(navigator.userAgent||"",navigator.platform||"",navigator.maxTouchPoints||0,navigator.userAgentData?.platform);
+  const iosURL=new URL(get("ios").getAttribute("href"),location.href);
+  const androidURL=new URL(get("android").getAttribute("href"),location.href);
+  if(route==="ios"){location.replace(iosURL.href);return;}
+  if(route==="android-chrome"){location.replace(androidURL.href);return;}
+  if(route==="android-other"){
+    get("title").textContent="Open your scanner in Chrome";
+    get("message").textContent="Chrome is recommended for automatic distance measurement. If AR is unavailable, the scanner switches to manual mode.";
+    get("ios").hidden=true;get("android").hidden=true;
+    get("chrome").href="intent://"+androidURL.host+androidURL.pathname+androidURL.search+"#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(androidURL.href)+";end";
+    get("chrome").hidden=false;
+    get("continue").href=androidURL.href;get("continue").hidden=false;get("hint").hidden=false;
+    return;
+  }
+  get("title").textContent="Choose your device";
+  get("message").textContent="For the best experience, open the scanner on your iPhone or Android phone.";
+})();
+</script>
+</body>
+</html>
