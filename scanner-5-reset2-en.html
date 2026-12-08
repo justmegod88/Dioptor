@@ -1432,7 +1432,7 @@ function setReferenceUI(){
   var box=$("refBox"), btn=$("refBtn");
   $("singleLensGuide").setAttribute("display",S.reference && !S.refMode ? "inline" : "none");
   box.classList.toggle("hidden",!S.stream);
-  btn.classList.toggle("hidden",S.refMode || !!S.reference || !window.ARManual255);
+  btn.classList.toggle("hidden",!S.stream || !!S.reference || (window.ARManual255&&S.refMode));
   $("resetBtn").classList.toggle("hidden",!(S.reference||S.results.R||S.results.L));
   box.classList.toggle("ready",!!S.reference);
   if(!S.stream){
@@ -1442,7 +1442,7 @@ function setReferenceUI(){
   }else if(S.refMode){
     $("refTitle").textContent=(window.ARManual255?"Capturing target ":"Auto-capturing target ")+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET;
     $("refState").textContent="Aim at the printed text and hold the phone still.";
-    btn.textContent="Capturing "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET; btn.disabled=true;
+    btn.textContent=window.ARManual255?"Capturing "+Math.min(S.refSamples.length,REF_SAMPLE_TARGET)+"/"+REF_SAMPLE_TARGET:"Capture"; btn.disabled=!!window.ARManual255;
   }else if(S.reference){
     var previous=S.eye==="R"?"L":"R", saved=S.results[previous];
     if(saved&&!S.results[S.eye]){
@@ -1456,7 +1456,7 @@ function setReferenceUI(){
   }else{
     $("refTitle").textContent="Capture the target without glasses";
     $("refState").textContent=window.ARManual255?"Set the distance to 20 cm, then tap Capture target.":"The target is captured automatically at 20 cm without glasses.";
-    btn.textContent="Capture target"; btn.disabled=!window.ARManual255&&!window.ARReady255?.();
+    btn.textContent=window.ARManual255?"Capture target":"Capture"; btn.disabled=false;
   }
 }
 
@@ -1843,7 +1843,7 @@ function holdLensSamples(reason){
   var count=S.autoSamples.length;
   setBanner((count?"Lens scan "+count+"/5 paused · ":"")+reason,"warn");
 }
-function arProcessSnapshot(d,W,H){
+function arProcessSnapshot(d,W,H,manualTarget=false){
  if(!ARSnapActive||scanFinished255||!window.ARReady255?.())return;
    /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
   if(S.refMode){
@@ -1854,6 +1854,10 @@ function arProcessSnapshot(d,W,H){
       $("refState").textContent=inTest.length<14?"Move the book so small print is centered on the +.":"Keep text visible near the screen edges as well.";
       setBanner("Maintain distance · Aim at a page with small print","warn");
       return;
+    }
+    if(manualTarget){
+      // Manual fallback: a new independently validated image, never mixed with old poses.
+      S.refSamples=[{gray:gray,W:W,H:H}];finishReference();return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
@@ -1938,7 +1942,7 @@ window.AROptics255={
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
- frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
+ frame:function(d,w,h,manualTarget=false){if(!ARSnapActive)return;arProcessSnapshot(d,w,h,manualTarget);},
  pause:function(){$("saveBtn").disabled=true;setReferenceUI();},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
@@ -2350,7 +2354,7 @@ function demo(){
 /* ---------- 이벤트 ---------- */
 $("eyeR").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("R");});
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
-$("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;startReference();scrollScanner255("scan");});
+$("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;if(!window.ARManual255&&ARSnapActive){window.ARManualTarget255?.();return;}startReference();scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
 $("scanNext255").addEventListener("click",nextScanComplete255);
 $("scanRetry255").addEventListener("click",retryScanComplete255);
@@ -2560,7 +2564,27 @@ function captureReferenceGate(){
  api().notice(inRange?"Capturing target · Hold the phone still":distanceAction(latest),"warn");
  return false;
 }
+let manualTargetUntil255=0;
+window.ARManualTarget255=function(){
+ const st=api().state();if(!session||st.ref||st.complete)return;
+ if(!anchor||!freshRange()||!ready()){api().notice(Number.isFinite(latest)&&!distanceInBand(latest)?distanceAction(latest):"Set 20 cm and wait for the green distance, then tap Capture","warn");return;}
+ manualTargetUntil255=performance.now()+6000;
+ api().notice("Capturing target · Hold the phone still","warn");
+};
 function processARFrame(d,w,h){
+ if(manualTargetUntil255){
+  const st=api().state();
+  if(performance.now()>manualTargetUntil255||st.ref||st.complete){manualTargetUntil255=0;}
+  else if(anchor&&freshRange()&&ready()){
+   manualTargetUntil255=0;
+   if(!st.refMode)api().startReference();
+   if(api().state().refMode){
+    lastProcessed=performance.now();api().frame(d,w,h,true);
+    if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
+    return;
+   }
+  }
+ }
  if(!captureReferenceGate())return;
  if(!ready()){if(!paused){paused=true;api().pause();}return;}
  if(paused){paused=false;api().refresh();}
@@ -2590,6 +2614,7 @@ function range(cm,stable){
  captureReferenceGate();
 }
 function cleanup(){
+ manualTargetUntil255=0;
  sizeLensGuide();
  applyNativeLive255(null);nativeSource255=null;
  document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
@@ -2717,7 +2742,7 @@ function trackPlane(origin,dir,point,normal){
  const distance=point.clone().sub(origin).dot(normal)/den;
  return Number.isFinite(distance)&&distance>.06&&distance<.85?distance:null;
 }
-function resetTrack(){anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
+function resetTrack(){manualTargetUntil255=0;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
  if(!session||!localSpace)return;
  frameCount++;
