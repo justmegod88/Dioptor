@@ -1536,7 +1536,7 @@ function startReference(){
 function finishReference(){
   var list=S.refSamples;
   S.refMode=false; S.refSamples=[];
-  if(!list.length){S.reference=null;setReferenceUI();return;}
+  if(list.length<REF_SAMPLE_TARGET){S.reference=null;setReferenceUI();return;}
   var W=list[0].W,H=list[0].H,n=W*H,avg=new Uint8Array(n);
   for(var i=0;i<n;i++){
     var sum=0;for(var j=0;j<list.length;j++)sum+=list[j].gray[i];
@@ -1906,7 +1906,7 @@ function holdLensSamples(reason){
   var count=S.autoSamples.length;
   setBanner((count?"Lens scan "+count+"/5 paused · ":"")+reason,"warn");
 }
-function arProcessSnapshot(d,W,H,manualTarget=false){
+function arProcessSnapshot(d,W,H){
  if(!ARSnapActive||scanFinished255||!window.ARReady255?.())return;
    /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
   if(S.refMode){
@@ -1917,10 +1917,6 @@ function arProcessSnapshot(d,W,H,manualTarget=false){
       $("refState").textContent=inTest.length<14?"Move the book so small print is centered on the +.":"Keep text visible near the screen edges as well.";
       setBanner("Maintain distance · Aim at a page with small print","warn");
       return;
-    }
-    if(manualTarget){
-      // Manual fallback: a new independently validated image, never mixed with old poses.
-      S.refSamples=[{gray:gray,W:W,H:H}];finishReference();return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
@@ -2005,7 +2001,7 @@ window.AROptics255={
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
- frame:function(d,w,h,manualTarget=false){if(!ARSnapActive)return;arProcessSnapshot(d,w,h,manualTarget);},
+ frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
  pause:function(){$("saveBtn").disabled=true;setReferenceUI();},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
@@ -2617,7 +2613,7 @@ function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
  if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
- return currentPose.distanceTo(refStartPose)<=.005&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
+ return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
 }
 function captureReferenceGate(){
  if(!api().state().refMode){
@@ -2650,11 +2646,11 @@ function processARFrame(d,w,h){
   if(performance.now()>manualTargetUntil255||st.ref||st.complete){manualTargetUntil255=0;}
   else if(anchor&&freshRange()&&ready()){
    manualTargetUntil255=0;
+   // One tap starts a new five-image reference sequence, never a single-image shortcut.
    if(!st.refMode)api().startReference();
    if(api().state().refMode){
-    lastProcessed=performance.now();api().frame(d,w,h,true);
-    if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
-    return;
+    api().clearReferenceFrames();
+    refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;
    }
   }
  }
