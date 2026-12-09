@@ -400,7 +400,9 @@
   #scanComplete255 .complete-actions .btn{min-height:49px;border-radius:12px;font-size:.96rem;font-weight:700}
   #scanComplete255 .complete-actions .btn.go{background:#005eb8;color:white;border-color:#005eb8}
   #scanComplete255 .complete-actions .btn:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
-  #resultNext255{display:block;width:100%;min-height:49px;margin-top:14px;border-radius:12px;background:#005eb8;color:#fff;border:1px solid #005eb8;font-size:.96rem;font-weight:700}
+  #resultNext255{display:block;width:100%;min-height:49px;margin:0;border-radius:12px;background:#005eb8;color:#fff;border:1px solid #005eb8;font-size:.96rem;font-weight:700}
+  #resultNextDock255{display:none}
+  body.scan-results-view255 #resultNextDock255:not(.hidden){display:block;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:8px 12px max(12px,env(safe-area-inset-bottom));background:#edf3fa;box-shadow:0 -5px 18px #094b8c18;z-index:40}
   #resultNext255:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
 #arPreview255{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #arDistance255{position:absolute;top:8px;left:8px;right:8px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;background:#0d263fe8;color:#e9f4ff;font-size:.76rem;line-height:1.4}
@@ -477,6 +479,12 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   /* Hide scan-only instructions on the completed result screen; keep controls in DOM. */
    body.scan-results-view255 #refBox,body.scan-results-view255 #arMode255{display:none!important}
    #clResults255,#spectacleDetails{scroll-margin-top:8px;outline:none}
+   /* Finished results are opaque, scrollable and independent of live AR layout. */
+   body.scan-results-view255{background:#edf3fa!important;min-height:100vh;min-height:100dvh}
+   body.scan-results-view255 .wrap{position:relative!important;inset:auto!important;width:min(560px,100%)!important;max-width:560px!important;margin:0 auto!important;padding:10px 12px calc(85px + env(safe-area-inset-bottom))!important;min-height:100dvh;background:#edf3fa!important;overflow:visible!important;visibility:visible!important;z-index:1}
+   body.scan-results-view255 .wrap>header{position:relative!important;inset:auto!important;height:auto!important}
+   body.scan-results-view255 .scanner-heading,body.scan-results-view255 #arStageCard255,body.scan-results-view255 #arBackplate255{display:none!important}
+   body.scan-results-view255 #clResults255,body.scan-results-view255 #spectacleDetails{display:block!important}
   #saveBtn:disabled{display:none}
 /* English text wrapping limited to non-measurement dialogs. */
 #scanGuide255 .guide-copy255 p{word-break:normal}#scanComplete255 .complete-title{word-break:normal}
@@ -649,8 +657,8 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
     </table>
     <div class="disc"><span>⚠</span><span>Approximate estimates only. Not a substitute for lensometry or an eye examination. Not for prescribing or sales.</span></div>
   </div>
-  <button id="resultNext255" class="btn go hidden" type="button">Next</button>
   </section>
+  <div id="resultNextDock255" class="hidden"><button id="resultNext255" class="btn go" type="button">Next</button></div>
 </div>
 
 <!-- 타깃 -->
@@ -1653,6 +1661,7 @@ $("scanGuide255").addEventListener("keydown",function(e){
  else if(e.key==="Tab"){e.preventDefault();const start=$("scanGuideClip255").classList.contains("hidden")?$("scanGuideStart255"):$("scanGuideClip255");(document.activeElement===start?$("scanGuideCancel255"):start).focus();}
 });
 function startCam(){
+ if(scanFinished255)return Promise.resolve(false);
  if(!scanGuideSeen255&&!S.stream)return showScanGuide255();
  return startCamDirect255();
 }
@@ -2115,6 +2124,8 @@ function showScanComplete255(){
 function revealScanResults255(){
   closeScanComplete255();
   if(!scanFinished255||!S.results.R||!S.results.L)return;
+  document.documentElement.classList.remove("ar-native-live255");
+  document.body.classList.remove("ar-native-live255","ar-native-window255");
   document.body.classList.add("has-lens-scan","scan-results-view255","scan-result-compact255");
   renderResults();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -2157,10 +2168,11 @@ function saveEye(automatic){
     setBanner(savedEye==="R"?"Right lens saved · Align left lens with the +":"Left lens saved · Align right lens with the +","ok");
   }else{
     scanFinished255=true;
-    window.ARLiveFinish255?.();
-    setBanner(automatic?"Both lenses auto-saved":"Both lenses saved","ok");
+    // Render saved results first; a native preview transition must not block the result UI.
     cancelScannerScroll255();
     revealScanResults255();
+    try{window.ARLiveFinish255?.();}catch(e){console.warn("AR result layout",e);}
+    setBanner(automatic?"Both lenses auto-saved":"Both lenses saved","ok");
   }
   if(VO.on){if(S.results.R&&S.results.L){VO.done=true;}else{speak255("saved"+savedEye,savedEye==="R"?"Right lens measurement is complete. Keep the phone still and move only the glasses sideways to align the left lens with the center of the screen.":"Left lens measurement is complete. Keep the phone still and move only the glasses sideways to align the right lens with the center of the screen.",true);}}
 }
@@ -2177,7 +2189,7 @@ function renderResults(){
     cells.forEach(function(c){c.className="";});
   });
   renderCL255();
-  $("resultNext255").classList.toggle("hidden",!(scanFinished255&&S.results.R&&S.results.L));
+  $("resultNextDock255").classList.toggle("hidden",!(scanFinished255&&S.results.R&&S.results.L));
 }
 function renderEyeTabs(){
   $("doneR").textContent=S.results.R?"✓ Saved":"";
@@ -2477,6 +2489,7 @@ function paintARMask(){
 }
 function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
 function setPreviewVisible(ok){
+ if(api().state().complete){applyNativeLive255(null);document.body.classList.remove("ar-native-window255");$("arPreview255").classList.add("hidden");return;}
  if(!ok)sizeLensGuide();
  const nativeLive=applyNativeLive255(ok?nativeLiveRect255():null);
  document.body.classList.toggle("ar-native-window255",!ok||nativeLive);
@@ -2617,6 +2630,7 @@ function cleanup(){
 }
 window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
 window.ARStart255=async function(){
+ if(api().state().complete)return false;
  if(session)return true;
  if(starting)return false;
  if(!navigator.xr||(isIOS&&!launchRequested&&xrSupported===false)){
@@ -2738,6 +2752,7 @@ function trackPlane(origin,dir,point,normal){
 function resetTrack(){manualTargetUntil255=0;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
  if(!session||!localSpace)return;
+ if(api().state().complete){renderARScene();return;}
  frameCount++;
  if(!frame){range(null,false);renderARScene();return;}
  let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("Camera position error");}
@@ -2856,13 +2871,13 @@ function loop(t,frame){
  async function probeXR(){try{xrSupported=!!(await navigator.xr?.isSessionSupported("immersive-ar"));}catch(e){xrSupported=false;}}
  probeXR().then(()=>{window.scannerXRSupported255=xrSupported;window.dispatchEvent(new Event("scanner-xr-probed"));});
  async function tryAppClipStart(){
-   if(window.ARManual255||session||starting||checking||!navigator.xr)return;
+   if(api().state().complete||window.ARManual255||session||starting||checking||!navigator.xr)return;
    if(!launchRequested&&!window.ARLaunchGranted255)return;
    if(autoTried&&attemptGrant===grantVersion)return;
    checking=true;
    try{
     if(!(await navigator.xr.isSessionSupported("immersive-ar")))return;
-    if(session||starting||window.ARManual255)return;
+    if(api().state().complete||session||starting||window.ARManual255)return;
     autoTried=true;attemptGrant=grantVersion;
     api().notice("Connecting ARKit camera automatically","warn");
     const ok=await window.ARStart255();
