@@ -1536,7 +1536,7 @@ function startReference(){
 function finishReference(){
   var list=S.refSamples;
   S.refMode=false; S.refSamples=[];
-  if(list.length<REF_SAMPLE_TARGET){S.reference=null;setReferenceUI();return;}
+  if(!list.length){S.reference=null;setReferenceUI();return;}
   var W=list[0].W,H=list[0].H,n=W*H,avg=new Uint8Array(n);
   for(var i=0;i<n;i++){
     var sum=0;for(var j=0;j<list.length;j++)sum+=list[j].gray[i];
@@ -1906,7 +1906,7 @@ function holdLensSamples(reason){
   var count=S.autoSamples.length;
   setBanner((count?"Lens scan "+count+"/5 paused · ":"")+reason,"warn");
 }
-function arProcessSnapshot(d,W,H){
+function arProcessSnapshot(d,W,H,manualTarget=false){
  if(!ARSnapActive||scanFinished255||!window.ARReady255?.())return;
    /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
   if(S.refMode){
@@ -1917,6 +1917,10 @@ function arProcessSnapshot(d,W,H){
       $("refState").textContent=inTest.length<14?"Move the book so small print is centered on the +.":"Keep text visible near the screen edges as well.";
       setBanner("Maintain distance · Aim at a page with small print","warn");
       return;
+    }
+    if(manualTarget){
+      // Manual fallback: a new independently validated image, never mixed with old poses.
+      S.refSamples=[{gray:gray,W:W,H:H}];finishReference();return;
     }
     S.refSamples.push({gray:gray,W:W,H:H});
     setReferenceUI();renderLive(false);
@@ -2001,7 +2005,7 @@ window.AROptics255={
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
- frame:function(d,w,h){if(!ARSnapActive)return;arProcessSnapshot(d,w,h);},
+ frame:function(d,w,h,manualTarget=false){if(!ARSnapActive)return;arProcessSnapshot(d,w,h,manualTarget);},
  pause:function(){$("saveBtn").disabled=true;setReferenceUI();},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
@@ -2613,7 +2617,7 @@ function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
  if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
- return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
+ return currentPose.distanceTo(refStartPose)<=.005&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
 }
 function captureReferenceGate(){
  if(!api().state().refMode){
@@ -2646,11 +2650,11 @@ function processARFrame(d,w,h){
   if(performance.now()>manualTargetUntil255||st.ref||st.complete){manualTargetUntil255=0;}
   else if(anchor&&freshRange()&&ready()){
    manualTargetUntil255=0;
-   // One tap starts a new five-image reference sequence, never a single-image shortcut.
    if(!st.refMode)api().startReference();
    if(api().state().refMode){
-    api().clearReferenceFrames();
-    refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;
+    lastProcessed=performance.now();api().frame(d,w,h,true);
+    if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
+    return;
    }
   }
  }
@@ -2814,7 +2818,8 @@ function trackPlane(origin,dir,point,normal){
 }
 function resetTrack(){manualTargetUntil255=0;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
- if(!session||!localSpace||api().state().complete)return;
+ if(!session||!localSpace)return;
+ if(api().state().complete){renderARScene();return;}
  frameCount++;
  if(!frame){range(null,false);renderARScene();return;}
  let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("Camera position error");}
@@ -2880,8 +2885,19 @@ function loop(t,frame){
    const nearStart=!api().state().ref&&cm>=15&&cm<24;
    if((cm>=24&&cm<=65)||(api().state().ref&&distanceInBand(cm))||nearStart){
     const prev=acq[acq.length-1];
-    if(prev&&(t-prev.t>650||prev.point.distanceTo(real.world)>.022||prev.dir.dot(dir)<.99||prev.nearStart!==nearStart))acq=[];
-    acq.push({point:real.world.clone(),origin:center.clone(),dir:dir.clone(),t,nearStart,cm});acq=acq.slice(-4);
+    // Initial acquisition: tolerate sideways translation on the same surface,
+    // not changes in depth. Preserve the original rule after reference capture.
+    let sway=false;
+    if(prev){
+     const delta=real.world.clone().sub(prev.point),depth=delta.dot(dir);
+     const lateral=delta.clone().addScaledVector(dir,-depth).length();
+     const cameraDelta=center.clone().sub(prev.origin);
+     const lateralError=delta.clone().sub(cameraDelta);
+     lateralError.addScaledVector(dir,-lateralError.dot(dir));
+     sway=!api().state().ref&&delta.length()>.022&&lateral<=.075&&Math.abs(depth)<=.007&&prev.dir.dot(dir)>=.999&&lateralError.length()<=.015;
+     if(t-prev.t>650||(delta.length()>.022&&!sway)||prev.dir.dot(dir)<.99||prev.nearStart!==nearStart){acq=[];sway=false;}
+    }
+    acq.push({point:real.world.clone(),origin:center.clone(),dir:dir.clone(),t,nearStart,cm,sway});acq=acq.slice(-4);
     let nearStable=true;
     if(nearStart&&acq.length>=4){
      const distances=acq.map(x=>trackPlane(center,dir,x.point,dir));
@@ -2891,6 +2907,12 @@ function loop(t,frame){
        Math.max(...distances)-Math.min(...distances)<=.007&&
        Math.max(...acq.map(x=>x.cm))-Math.min(...acq.map(x=>x.cm))<=.7;
     }
+    // Any expanded lateral acquisition must also pass a four-hit depth and
+    // direction check, including at the original 24–65 cm starting range.
+    if(!api().state().ref&&acq.length>=4&&acq.some(x=>x.sway)){
+     const depths=acq.map(x=>trackPlane(center,dir,x.point,dir));
+     nearStable=nearStable&&acq.every(x=>x.dir.dot(dir)>=.999)&&depths.every(x=>x!==null&&Number.isFinite(x))&&Math.max(...depths)-Math.min(...depths)<=.007&&Math.max(...acq.map(x=>x.cm))-Math.min(...acq.map(x=>x.cm))<=.7;
+    }
     if(acq.length>=4&&nearStable){
      const point=new THREE.Vector3();for(const x of acq)point.add(x.point);point.multiplyScalar(1/acq.length);
      anchor={point,normal:dir.clone(),origin:center.clone()};lastRealHit=t;trackHistory=[];
@@ -2899,8 +2921,11 @@ function loop(t,frame){
    display(cm,api().state().ref?"Aim at the same area of the same book":nearStart?(anchor?distanceAction(cm):"Checking plane ("+acq.length+"/4) · Hold the phone still"):anchor?"Target plane acquired · Move closer slowly":"Aim at the entire book and hold still ("+acq.length+"/4)");
    diag(info+" · view "+cm.toFixed(1)+"/"+real.local.side.toFixed(1)+"cm · Target plane "+(anchor?"acquired":"searching"));
   }else{
-   range(null,false);acq=[];
-   display(null,"Move back slightly to see the entire book");
+   range(null,false);
+   // Keep only recent initial hits across a brief AR hit-test dropout; a new
+   // real hit must still pass the same geometry checks before it is accepted.
+   if(api().state().ref||!acq.length||t-acq[acq.length-1].t>250)acq=[];
+   display(null,"Aim at the book and gently move side to side");
    diag(info+(best?" · Center axis mismatch":" · No intersection"));
   }
  }
