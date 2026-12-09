@@ -401,9 +401,8 @@
   #scanComplete255 .complete-actions .btn.go{background:#005eb8;color:white;border-color:#005eb8}
   #scanComplete255 .complete-actions .btn:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
   #resultNext255{display:block;width:100%;min-height:49px;margin:0;border-radius:12px;background:#005eb8;color:#fff;border:1px solid #005eb8;font-size:.96rem;font-weight:700}
-   #resultNextDock255{display:none}
-   body.scan-results-view255 #resultNextDock255:not(.hidden){display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);padding:8px 12px max(12px,env(safe-area-inset-bottom));background:#edf3fa;box-shadow:0 -5px 18px rgba(9,75,140,.10);z-index:40}
-   body.scan-results-view255 .wrap{padding-bottom:calc(83px + env(safe-area-inset-bottom))}
+  #resultNextDock255{display:none}
+  body.scan-results-view255 #resultNextDock255:not(.hidden){display:block;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);padding:8px 12px max(12px,env(safe-area-inset-bottom));background:#edf3fa;box-shadow:0 -5px 18px #094b8c18;z-index:40}
   #resultNext255:focus-visible{outline:3px solid #84c7ff;outline-offset:3px}
 #arPreview255{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #arDistance255{position:absolute;top:8px;left:8px;right:8px;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff35;border-radius:12px;padding:9px 12px;background:#0d263fe8;color:#e9f4ff;font-size:.76rem;line-height:1.4}
@@ -480,12 +479,12 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   /* Hide scan-only instructions on the completed result screen; keep controls in DOM. */
    body.scan-results-view255 #refBox,body.scan-results-view255 #arMode255{display:none!important}
    #clResults255,#spectacleDetails{scroll-margin-top:8px;outline:none}
-   /* Isolate completed measurements from the native AR overlay. */
-   html.scan-result-locked255,body.scan-results-view255{background:#edf3fa!important;min-height:100%}
-   body.scan-results-view255 .wrap{position:relative!important;inset:auto!important;overflow:visible!important;visibility:visible!important;width:min(560px,100%)!important;margin:0 auto!important;min-height:100dvh;background:#edf3fa!important;z-index:1}
-   body.scan-results-view255 .scanner-heading,body.scan-results-view255 #arStageCard255,body.scan-results-view255 #arBackplate255,body.scan-results-view255 #arXR255{display:none!important}
+   /* Finished results are opaque, scrollable and independent of live AR layout. */
+   body.scan-results-view255{background:#edf3fa!important;min-height:100vh;min-height:100dvh}
+   body.scan-results-view255 .wrap{position:relative!important;inset:auto!important;width:min(560px,100%)!important;max-width:560px!important;margin:0 auto!important;padding:10px 12px calc(85px + env(safe-area-inset-bottom))!important;min-height:100dvh;background:#edf3fa!important;overflow:visible!important;visibility:visible!important;z-index:1}
+   body.scan-results-view255 .wrap>header{position:relative!important;inset:auto!important;height:auto!important}
+   body.scan-results-view255 .scanner-heading,body.scan-results-view255 #arStageCard255,body.scan-results-view255 #arBackplate255{display:none!important}
    body.scan-results-view255 #clResults255,body.scan-results-view255 #spectacleDetails{display:block!important}
-   body.scan-results-view255 header{position:relative!important;inset:auto!important;height:auto!important}
   #saveBtn:disabled{display:none}
 /* English text wrapping limited to non-measurement dialogs. */
 #scanGuide255 .guide-copy255 p{word-break:normal}#scanComplete255 .complete-title{word-break:normal}
@@ -500,6 +499,7 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
 #arSwayHint255 .sway-label255{display:inline-block;margin-top:4px;padding:5px 10px;background:#102b5066;border-radius:10px;font-size:.76rem;line-height:1.3;font-weight:600;opacity:.9}
 @keyframes arSwayMotion255{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
 @media(prefers-reduced-motion:reduce){#arSwayHint255 .sway-phone255{animation:none}}
+
 /* Step 03 — presentation-only product selection; no order submission. */
 body.product-preview255 .wrap{display:none!important}
 #productPreview255{position:fixed;inset:0;z-index:110;background:#fff;color:#122f49;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -536,10 +536,7 @@ body.product-preview255 .wrap{display:none!important}
 // Record App Clip launch signals before the external three.js module loads.
 (function(){
  window.ARLaunchGranted255=false;
- function granted(){
-  if(window.ARResultLocked255)return;
-  window.ARLaunchGranted255=true;window.dispatchEvent(new Event("scanner-ar-granted"));
- }
+ function granted(){window.ARLaunchGranted255=true;window.dispatchEvent(new Event("scanner-ar-granted"));}
  window.addEventListener("sessiongranted",granted);
  document.addEventListener("sessiongranted",granted);
  var seen=null,count=0;
@@ -714,6 +711,7 @@ body.product-preview255 .wrap{display:none!important}
   </div>
  </div>
 </section>
+
 <!-- 타깃 -->
 <div id="tgtView" class="tgt hidden">
   <canvas id="tgtCv"></canvas>
@@ -1647,8 +1645,6 @@ window.addEventListener("touchstart",cancelScannerScroll255,{passive:true});
 window.addEventListener("wheel",cancelScannerScroll255,{passive:true});
 function restartCompleted255(){
   if(!scanFinished255)return;
-  window.ARResultLocked255=false;window.ARLaunchGranted255=false;
-  document.documentElement.classList.remove("scan-result-locked255");
   closeScanComplete255();
   document.body.classList.remove("scan-result-compact255","scan-results-view255");
   scanFinished255=false;VO.done=false;resetAutoSequence();
@@ -1730,7 +1726,6 @@ function scannerClipURL255(base){
  return link.href;
 }
 window.launchScannerClip255=function(){
- if(scanFinished255)return false;
  if(new URL(location.href).searchParams.get("arlaunch")==="1"){
    setBanner("Connecting to ARKit · Tap Start camera again","warn");
    return false;
@@ -1742,7 +1737,6 @@ window.launchScannerClip255=function(){
  return false;
 };
 function startCamDirect255(){
- if(scanFinished255)return Promise.resolve(false);
  if(window.ARManual255)return startManualCam255();
  if(scannerIOS255&&!navigator.xr)return Promise.resolve(window.launchScannerClip255());
  if(!window.ARStart255){setBanner("AR is loading · Manual mode is also available","warn");return Promise.resolve(false);}
@@ -2042,7 +2036,6 @@ function scheduleReference(seq,delay){
  VO.timer=setTimeout(function(){VO.timer=null;if(!VO.on||seq!==VO.seq||!S.stream){VO.preparing=false;return;}VO.preparing=false;startReference();},delay);
 }
 async function toggleVoice255(){
- if(scanFinished255){VO.on=!VO.on&&voiceSupported();cancelVoicePrep();VO.launch=false;VO.done=true;if(voiceSupported())window.speechSynthesis.cancel();voiceButton();return;}
  if(VO.on){VO.on=false;cancelVoicePrep();VO.launch=false;VO.done=false;if(voiceSupported())window.speechSynthesis.cancel();voiceButton();return;}
  if(!voiceSupported()){toast("This browser does not support voice guidance.");return;}
  VO.on=true;VO.done=false;voiceButton();VO.launch=true;
@@ -2176,19 +2169,14 @@ function closeScanComplete255(){
 function showScanComplete255(){
   if(!scanFinished255||!S.results.R||!S.results.L)return;
   $("scanComplete255").classList.remove("hidden");
-  // Do not request native focus while the App Clip is returning to ordinary web content.
+  try{$("scanNext255").focus({preventScroll:true});}catch(e){}
   if(VO.on)speak255("done",SCAN_NEXT_URL_255?"Measurement complete. Tap Next to continue.":"Measurement complete.",true);
-}
-function lockResultView255(){
-  window.ARResultLocked255=true;window.ARLaunchGranted255=false;
-  document.documentElement.classList.add("scan-result-locked255");
-  document.body.classList.add("has-lens-scan","scan-results-view255","scan-result-compact255");
-  // Clear one-shot launch intent without reloading or putting prescription data in the URL.
-  try{const u=new URL(location.href);u.searchParams.delete("arlaunch");u.searchParams.delete("voice");if(u.href!==location.href)history.replaceState(history.state,"",u.href);}catch(e){}
 }
 function revealScanResults255(){
   closeScanComplete255();
   if(!scanFinished255||!S.results.R||!S.results.L)return;
+  document.documentElement.classList.remove("ar-native-live255");
+  document.body.classList.remove("ar-native-live255","ar-native-window255");
   document.body.classList.add("has-lens-scan","scan-results-view255","scan-result-compact255");
   renderResults();
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -2203,7 +2191,6 @@ function nextScanComplete255(){
   if(SCAN_NEXT_URL_255)window.location.assign(SCAN_NEXT_URL_255);
 }
 function retryScanComplete255(){
-  document.documentElement.classList.remove("scan-result-locked255");
   var useVoice=VO.on;
   closeScanComplete255();
   $("resetBtn").click();
@@ -2232,13 +2219,11 @@ function saveEye(automatic){
     setBanner(savedEye==="R"?"Right lens saved · Align left lens with the +":"Left lens saved · Align right lens with the +","ok");
   }else{
     scanFinished255=true;
-    // Paint an opaque result-only layout before ending the native session.
-    lockResultView255();
-    window.ARLiveFinish255?.();
-    stopCam();
-    setBanner(automatic?"Both lenses auto-saved":"Both lenses saved","ok");
+    // Render saved results first; a native preview transition must not block the result UI.
     cancelScannerScroll255();
     revealScanResults255();
+    try{window.ARLiveFinish255?.();}catch(e){console.warn("AR result layout",e);}
+    setBanner(automatic?"Both lenses auto-saved":"Both lenses saved","ok");
   }
   if(VO.on){if(S.results.R&&S.results.L){VO.done=true;}else{speak255("saved"+savedEye,savedEye==="R"?"Right lens measurement is complete. Keep the phone still and move only the glasses sideways to align the left lens with the center of the screen.":"Left lens measurement is complete. Keep the phone still and move only the glasses sideways to align the right lens with the center of the screen.",true);}}
 }
@@ -2452,8 +2437,6 @@ $("scanComplete255").addEventListener("keydown",function(e){
   (document.activeElement===next?retry:next).focus();
 });
 $("resetBtn").addEventListener("click",function(){
-  window.ARResultLocked255=false;window.ARLaunchGranted255=false;
-  document.documentElement.classList.remove("scan-result-locked255");
   closeScanComplete255();
   document.body.classList.remove("scan-result-compact255","scan-results-view255");
   cancelVoicePrep();VO.done=false;VO.launch=false;VO.on=false;voiceButton();
@@ -2515,7 +2498,6 @@ const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1"
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 let xrSupported=null;
 let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
-let autoStartDisabled255=false,appClipStartTimer255=null,endingSession255=null;
 const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function diag(t){$("arDistance255").title=t;}
 let maskRAF=0;
@@ -2581,11 +2563,7 @@ function setPreviewVisible(ok){
  $("arPreview255").classList.toggle("hidden",!ok||nativeLive);
  paintARMask();
 }
-function disableAutoAR255(){
- autoStartDisabled255=true;window.ARLaunchGranted255=false;
- if(appClipStartTimer255!==null){clearInterval(appClipStartTimer255);appClipStartTimer255=null;}
-}
-window.ARLiveFinish255=()=>{disableAutoAR255();applyNativeLive255(null);document.body.classList.remove("ar-native-window255");$("arPreview255").classList.add("hidden");};
+window.ARLiveFinish255=()=>{setPreviewVisible(previewOk);};
 function refreshLiveGeometry255(){
  if(document.body.classList.contains("ar-native-live255"))setPreviewVisible(previewOk);
 }
@@ -2717,14 +2695,9 @@ function cleanup(){
  for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
  if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
 }
-window.ARStop255=()=>{
- disableAutoAR255();
- if(session){const old=session;try{endingSession255=Promise.resolve(old.end()).catch(()=>{}).finally(()=>{endingSession255=null;});}catch(e){endingSession255=null;}if(session===old)cleanup();}
- else if(starting){epoch++;starting=false;}
-};
+window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
 window.ARStart255=async function(){
  if(api().state().complete)return false;
- if(endingSession255){api().notice("Camera is closing · Tap Start camera again","warn");return false;}
  if(session)return true;
  if(starting)return false;
  if(!navigator.xr||(isIOS&&!launchRequested&&xrSupported===false)){
@@ -2747,7 +2720,7 @@ window.ARStart255=async function(){
   nativeSource255=null;
    api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
   $("arModeLabel255").textContent="Auto distance";
-  disableAutoAR255();
+  window.ARLaunchGranted255=false;
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR camera error · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR error: "+String(e.message||e).slice(0,80),"bad");}});return true;
  }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();api().notice("AR launch failed · Manual mode available: "+String(e.message||e).slice(0,80),"bad");return false;}
 };
@@ -2845,7 +2818,8 @@ function trackPlane(origin,dir,point,normal){
 }
 function resetTrack(){manualTargetUntil255=0;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
 function loop(t,frame){
- if(!session||!localSpace||api().state().complete)return;
+ if(!session||!localSpace)return;
+ if(api().state().complete){renderARScene();return;}
  frameCount++;
  if(!frame){range(null,false);renderARScene();return;}
  let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("Camera position error");}
@@ -2964,13 +2938,13 @@ function loop(t,frame){
  async function probeXR(){try{xrSupported=!!(await navigator.xr?.isSessionSupported("immersive-ar"));}catch(e){xrSupported=false;}}
  probeXR().then(()=>{window.scannerXRSupported255=xrSupported;window.dispatchEvent(new Event("scanner-xr-probed"));});
  async function tryAppClipStart(){
-   if(autoStartDisabled255||api().state().complete||window.ARManual255||session||starting||checking||!navigator.xr)return;
-   if(window.ARResultLocked255||(!launchRequested&&!window.ARLaunchGranted255))return;
+   if(api().state().complete||window.ARManual255||session||starting||checking||!navigator.xr)return;
+   if(!launchRequested&&!window.ARLaunchGranted255)return;
    if(autoTried&&attemptGrant===grantVersion)return;
    checking=true;
    try{
     if(!(await navigator.xr.isSessionSupported("immersive-ar")))return;
-    if(autoStartDisabled255||api().state().complete||session||starting||window.ARManual255)return;
+    if(api().state().complete||session||starting||window.ARManual255)return;
     autoTried=true;attemptGrant=grantVersion;
     api().notice("Connecting ARKit camera automatically","warn");
     const ok=await window.ARStart255();
@@ -2978,11 +2952,11 @@ function loop(t,frame){
    }catch(e){api().notice("Check ARKit connection · Tap Start camera","warn");}
    finally{checking=false;}
  }
- window.addEventListener("scanner-ar-granted",()=>{if(window.ARResultLocked255||api().state().complete||session||window.ARManual255){window.ARLaunchGranted255=false;return;}autoStartDisabled255=false;grantVersion++;tryAppClipStart();});
- if((launchRequested||window.ARLaunchGranted255)&&!window.ARResultLocked255){
+ window.addEventListener("scanner-ar-granted",()=>{grantVersion++;tryAppClipStart();});
+ if(launchRequested||window.ARLaunchGranted255){
    api().notice("Connecting ARKit · Starting camera","warn");
    let attempts=0;
-   appClipStartTimer255=setInterval(()=>{if(autoStartDisabled255||session||api().state().complete||++attempts>=60){clearInterval(appClipStartTimer255);appClipStartTimer255=null;return;}tryAppClipStart();},250);
+   const startTimer=setInterval(()=>{tryAppClipStart();if(session||++attempts>=60)clearInterval(startTimer);},250);
    tryAppClipStart();
  }
 
