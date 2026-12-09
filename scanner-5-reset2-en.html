@@ -500,6 +500,37 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
 #arSwayHint255 .sway-label255{display:inline-block;margin-top:4px;padding:5px 10px;background:#102b5066;border-radius:10px;font-size:.76rem;line-height:1.3;font-weight:600;opacity:.9}
 @keyframes arSwayMotion255{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
 @media(prefers-reduced-motion:reduce){#arSwayHint255 .sway-phone255{animation:none}}
+/* Step 03 — presentation-only product selection; no order submission. */
+body.product-preview255 .wrap{display:none!important}
+#productPreview255{position:fixed;inset:0;z-index:110;background:#fff;color:#122f49;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#productPreview255 *{box-sizing:border-box}
+#productPreview255 .pp-shell{width:100%;max-width:560px;min-height:100%;margin:auto;background:#fff;display:flex;flex-direction:column}
+#productPreview255 .pp-head{padding:16px 16px 12px;background:linear-gradient(125deg,#3779b7 0%,#0759a8 48%,#17467e 100%);color:#fff}
+#productPreview255 .pp-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#productPreview255 .pp-logo{font-size:30px;font-weight:400;letter-spacing:-1.6px;line-height:1.1}
+#productPreview255 .pp-icons{display:flex;gap:5px}
+#productPreview255 .pp-icon{display:grid;place-items:center;width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff12;color:#fff;font-size:18px;font-weight:600}
+#productPreview255 .pp-step{display:inline-block;border:1px solid #ffffff70;border-radius:30px;padding:3px 12px;font-size:14px;letter-spacing:.5px;background:#ffffff1a}
+#productPreview255 h1{font-size:clamp(22px,6vw,28px);line-height:1.15;font-weight:700;letter-spacing:-.45px;margin:4px 0 8px;color:#fff}
+#productPreview255 .pp-progress{height:3px;border-radius:4px;background:#ffffff42;overflow:hidden}
+#productPreview255 .pp-progress i{display:block;height:100%;width:58%;border-radius:4px;background:#fff}
+#productPreview255 .pp-content{padding:10px 9% 12px;flex:1;display:flex;flex-direction:column}
+#productPreview255 .pp-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #d7e0e8;margin-bottom:8px}
+#productPreview255 .pp-tab{padding:5px 0 7px;text-align:center;font-size:clamp(13px,4.1vw,18px);font-weight:650;color:#435367;white-space:nowrap;background:transparent;border:0}
+#productPreview255 .pp-tab.active{color:#005297;border-bottom:2px solid #005297}
+#productPreview255 .pp-pill{align-self:flex-start;display:inline-block;font-size:clamp(12px,3.4vw,15px);font-weight:650;line-height:1.25;color:#07549a;background:#e8f4fa;padding:5px 12px;border-radius:30px}
+#productPreview255 h2{font-size:clamp(17px,4.8vw,22px);line-height:1.2;letter-spacing:-.4px;margin:3px 0 2px;color:#12304d}
+#productPreview255 .pp-benefits{background:#f2f7f8;border-radius:10px;padding:7px 8px 8px;font-size:clamp(13px,3.7vw,17px);line-height:1.4}
+#productPreview255 .pp-benefits b{display:block;margin:0 0 3px}
+#productPreview255 .pp-benefits div{display:flex;gap:5px;margin:2px 0}
+#productPreview255 .pp-benefits span{color:#0060a8;font-weight:700}
+#productPreview255 .pp-pack{margin:10px 4% 12px;min-height:150px;height:clamp(150px,29dvh,245px);border:1px solid #e1eaf0;background:linear-gradient(#f2f9fb,#eef3f7);border-radius:10px;display:flex;align-items:center;justify-content:center}
+#productPreview255 .pp-pack img{display:block;width:98%;height:auto;object-fit:contain}
+#productPreview255 .pp-actions{display:grid;grid-template-columns:1fr 2fr;gap:6px;margin-top:auto;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+#productPreview255 .pp-actions button{border:0;border-radius:10px;min-height:42px;padding:9px 6px;font-size:clamp(14px,4.2vw,19px);font-weight:650;line-height:1.2}
+#productBack255{background:#f1f3f5;color:#596e83}
+#productSelect255{background:#102e54;color:#fff}
+#productPreview255 .pp-note{font-size:12px;color:#5d7185;margin-top:5px;text-align:center}
 </style>
 <script>
 // Record App Clip launch signals before the external three.js module loads.
@@ -665,6 +696,24 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
   <div id="resultNextDock255" class="hidden"><button id="resultNext255" class="btn go" type="button">Next</button></div>
 </div>
 
+<section id="productPreview255" class="hidden" role="region" aria-labelledby="productPreviewTitle255">
+ <div class="pp-shell">
+  <div class="pp-head">
+   <div class="pp-top"><div class="pp-logo">ACUVUE<sup style="font-size:8px;vertical-align:super">®</sup></div><div class="pp-icons" aria-hidden="true"><span class="pp-icon">?</span><span class="pp-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg></span></div></div>
+   <span class="pp-step">Step 03</span>
+   <h1 id="productPreviewTitle255">Which product would you like to try?</h1><div class="pp-progress"><i></i></div>
+  </div>
+  <div class="pp-content">
+   <div class="pp-tabs" aria-label="Product options"><span class="pp-tab active">OASYS MAX 1-Day</span><span class="pp-tab">OASYS 1-Day</span></div>
+   <span class="pp-pill">Helps with screen-tired eyes</span>
+   <h2>ACUVUE® OASYS MAX 1-Day</h2>
+   <div class="pp-benefits"><b>Why people like it</b><div><span>✓</span>Comfort that lasts through the day</div><div><span>✓</span>Helps when eyes feel tired from screens</div><div><span>✓</span>Stays clear even in dry rooms</div></div>
+   <div class="pp-pack"><img src="data:image/webp;base64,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" alt="ACUVUE OASYS MAX 1-Day product package"></div>
+   <div class="pp-actions"><button type="button" id="productBack255">Back</button><button type="button" id="productSelect255">Select this product</button></div>
+   <p class="pp-note hidden" id="productDemoNote255" role="status">Demo ends here.</p>
+  </div>
+ </div>
+</section>
 <!-- 타깃 -->
 <div id="tgtView" class="tgt hidden">
   <canvas id="tgtCv"></canvas>
@@ -2378,7 +2427,23 @@ $("eyeR").addEventListener("click",function(){if(scanFinished255){restartComplet
 $("eyeL").addEventListener("click",function(){if(scanFinished255){restartCompleted255();scrollScanner255("scan");return;}VO.done=false;setEye("L");});
 $("refBtn").addEventListener("click",function(){cancelVoicePrep();VO.done=false;if(!window.ARManual255&&ARSnapActive){window.ARManualTarget255?.();return;}startReference();scrollScanner255("scan");});
 $("saveBtn").addEventListener("click",function(){saveEye(false);});
-$("resultNext255").addEventListener("click",showScanComplete255);
+function showProductPreview255(){
+  if(!scanFinished255||!S.results.R||!S.results.L)return;
+  closeScanComplete255();
+  cancelScannerScroll255();
+  document.body.classList.add("product-preview255");
+  $("productDemoNote255").classList.add("hidden");
+  $("productPreview255").classList.remove("hidden");
+  $("productPreview255").scrollTop=0;
+}
+function hideProductPreview255(){
+  $("productPreview255").classList.add("hidden");
+  document.body.classList.remove("product-preview255");
+  revealScanResults255();
+}
+$("resultNext255").addEventListener("click",showProductPreview255);
+$("productBack255").addEventListener("click",hideProductPreview255);
+$("productSelect255").addEventListener("click",function(){$("productDemoNote255").classList.remove("hidden");});
 $("scanNext255").addEventListener("click",nextScanComplete255);
 $("scanRetry255").addEventListener("click",retryScanComplete255);
 $("scanComplete255").addEventListener("keydown",function(e){
