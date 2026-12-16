@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#005dad">
+<meta name="referrer" content="no-referrer">
+<title>ACUVUE Scanner · 20cm 크기 비교</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#122f4e;word-break:keep-all}
+body{margin:0;background:#f2f7fc}button,input{font:inherit}button{cursor:pointer}
+button{border:0;font-weight:700;border-radius:14px;min-height:48px;padding:10px 16px}
+button:disabled{opacity:.6}
+[hidden]{display:none!important}
+main{max-width:480px;margin:0 auto;padding:0 18px 24px}
+header{background:linear-gradient(120deg,#004f9c,#0876c7);padding:calc(20px + env(safe-area-inset-top)) 22px 46px;margin:0 -18px -26px;color:white;border-bottom-right-radius:42px}
+.brand{display:flex;align-items:center;justify-content:space-between;font-size:13px;opacity:.96}
+.brand span{font-size:22px;font-weight:350;letter-spacing:-.8px}
+h1{font-size:26px;line-height:1.3;letter-spacing:-1.1px;margin:20px 0 6px}
+header p{font-size:14px;margin:0;color:#def0ff}
+.panel{padding:16px;border-radius:22px;border:1px solid #d8e6f3;background:#fff;box-shadow:0 8px 22px #13345608}
+.tabs{background:#eaf1f9;display:flex;border-radius:14px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;background:none;min-height:42px;padding:6px 2px;color:#47637d;font-size:14px}
+.tabs button[aria-pressed=true]{background:white;color:#005aa9;box-shadow:0 2px 6px #09559d17;border-radius:11px}
+#example{display:block;margin:0 auto 14px;width:100%;max-height:133px;border-radius:12px}
+label{font-size:14px;font-weight:650;display:flex;align-items:center;gap:8px;margin:12px 0}
+input[type=number]{width:92px;border:1px solid #87acca;padding:7px;border-radius:9px;font-size:17px;color:#104e90}
+ol{margin:0;padding:0;list-style:none;counter-reset:step}
+li{counter-increment:step;display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:14px;line-height:1.55;letter-spacing:-.28px}
+li:before{content:counter(step);background:#e4f3ff;color:#005dad;border-radius:50%;min-width:23px;text-align:center;font-weight:750}
+#start{width:100%;background:#005dad;color:#fff;margin:10px 0 0;min-height:54px}
+#problem{margin:12px 0 0;background:#fff1d7;padding:12px;color:#804700;font-size:14px;border-radius:12px}
+.note{font-size:13px;line-height:1.6;color:#4c6782;margin:14px 5px}
+#stage{display:none;position:fixed;inset:0;color:white;background:transparent;text-align:center;overflow:hidden}
+html.live,html.live body{background:transparent!important;overflow:hidden}
+.live #stage{display:block}.live main{display:none}
+#guide,#detected{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#guide{outline:3px solid #55f2ef;box-shadow:inset 0 0 0 1px #0b4054,0 0 0 4px #15304c88;border-radius:6%;z-index:1}
+#guide.line{height:2px!important;outline:0;background:#55f2ef;border-radius:0;box-shadow:0 0 2px #002948}
+.line:before,.line:after{content:"";position:absolute;top:-21px;height:44px;width:3px;background:#55f2ef;box-shadow:0 0 2px #002948}
+.line:before{left:0}.line:after{right:0}
+#detected{border:2px dashed white;box-shadow:0 0 2px #15304c;border-radius:6%}
+#info,#tools{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,420px);border-radius:19px;background:#072342ed;padding:14px 15px;z-index:2}
+#info{top:max(env(safe-area-inset-top),14px)}
+#tools{bottom:max(env(safe-area-inset-bottom),14px)}
+#kind{font-size:13px;color:#b9ddfb}
+#value{font-size:clamp(25px,7.6vw,35px);line-height:1.3;font-variant-numeric:tabular-nums;margin:4px 0}
+#value.ok{color:#79ffcb}
+#hint{font-size:14px}#how{font-size:14px;margin:0 0 11px;color:#e2f1ff}
+#actions{display:flex;gap:8px;justify-content:center}
+#tools button{padding:9px 13px;font-size:14px;min-height:43px;color:white;background:#274764;border:1px solid #5c7996;border-radius:11px}
+#tools #mode{background:#006ac4;flex:1;border-color:#2982d4}
+#tools label{display:block;margin:2px 0}
+#size{width:100%;accent-color:#55f2ef;margin:0;min-height:30px}
+#meter{font-size:13px;color:#aadeff}
+@media(max-height:620px){#info,#tools{padding:8px 11px}#kind,#how{font-size:12px}#how{margin:0 0 4px}#value{font-size:22px}#tools button{min-height:34px}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트</div>
+<h1>실물 크기로 20cm 맞추기</h1>
+<p>카드나 표지의 너비로 카메라와 책 사이를 맞춰요.</p>
+</header>
+<section class="panel">
+<div class="tabs"><button id="card" aria-pressed="true">표준 카드</button><button id="book" aria-pressed="false">책 · 길이 직접 입력</button></div>
+<svg id="example" viewBox="0 0 320 138" role="img" aria-label="책 위에 가로로 둔 카드와 민트색 가이드" xmlns="http://www.w3.org/2000/svg">
+<rect width="320" height="138" rx="12" fill="#e9f3fc"/>
+<g fill="#d1e2f2"><rect x="44" y="14" width="232" height="119" rx="6"/></g>
+<rect x="44" y="9" width="232" height="119" rx="6" fill="white" stroke="#bacfe3"/>
+<path stroke="#e1edf8" stroke-width="5" d="M57 9V128"/>
+<path stroke="#d1e0ed" stroke-width="3" d="M72 29H246M72 38H250M72 47H218M72 56H255M72 65H236M72 74H250M72 83H221M72 92H252M72 101H242M72 110H146"/>
+<g id="picCard">
+<rect x="94" y="27" width="132" height="83" rx="6" fill="#0b5399"/>
+<path d="M94 88Q142 44 226 62V104Q226 110 220 110H100Q94 110 94 104Z" fill="#0873c4"/>
+<circle cx="118" cy="48" r="9" fill="#e1efff"/><path stroke="#97ceee" stroke-width="5" d="M108 94H152"/>
+<path d="M88 40V21H107M213 21H232V40M232 97V116H213M107 116H88V97" fill="none" stroke="#00aea9" stroke-width="4" stroke-linecap="round"/>
+</g>
+<g id="picBook" style="display:none"><path stroke="#007d80" stroke-width="3" d="M44 43V95M276 43V95M44 69H276"/><rect x="112" y="54" width="96" height="30" rx="8" fill="#007d80"/><text x="160" y="74" text-anchor="middle" font-size="14" fill="white">실제 가로 길이</text></g>
+</svg>
+<label id="custom" hidden>실제 가로 길이 <input id="width" type="number" required min="3" max="40" value="10" step="0.01" inputmode="decimal"> cm</label>
+<ol><li id="one">번호 없는 표준 크기 카드(8.56 × 5.40cm)를 책에 가로로 밀착해 주세요.</li>
+<li id="two">책과 휴대폰을 평행하게 두고 카드를 화면 중앙에 맞춰 주세요.</li>
+<li id="three">카드가 민트색 틀보다 크면 폰을 뒤로, 작으면 앞으로 옮겨 주세요.</li></ol>
+<button id="start">20cm 가이드 시작</button>
+<div id="problem" hidden role="status"></div>
+</section>
+<p class="note" id="explain">자동 감지가 가능하면 흰 점선이 카드 외곽을 따라가요. 점선이 다르거나 보이지 않으면 민트색 틀을 기준으로 직접 맞춰 주세요.</p>
+<p class="note">거리 비교용 실험입니다. 도수 측정이나 주문에 연결되지 않아요. 영상은 기기 안에서만 처리하며 저장하거나 전송하지 않아요.</p>
+</main>
+<div id="stage">
+<div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div></div>
+<div id="guide" hidden></div><div id="detected" hidden></div>
+<div id="tools">
+<p id="how"></p>
+<div id="slider" hidden><label for="size" id="meter">틀 크기를 실제 물체에 맞추세요</label><input type="range" min="8" max="65" step=".1" value="20" id="size"></div>
+<div id="actions"><button id="mode">크기 직접 맞추기</button><button id="stop">종료</button></div>
+</div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const goal=20,cardWidth=8.56,cardHeight=5.398;
+let adjusted=false,card=true,manual=false,objectWidth=cardWidth,session=null,starting=false;
+let gl=null,binding=null,reader=null,space=null,lastRead=-Infinity,historyCm=[],usable=false,failCount=0,lastSeen=-Infinity;
+const initial=['one','two','three','explain'].map(id=>$(id).textContent);
+function choose(isCard){
+ card=isCard;
+ $('card').setAttribute('aria-pressed',String(card));$('book').setAttribute('aria-pressed',String(!card));
+ $('custom').hidden=card;
+ $('picCard').style.display=card?'':'none';$('picBook').style.display=card?'none':'';
+ const lines=card?initial:[
+ '자로 잰 표지의 가로 길이를 입력해 주세요. 책이 넓다면 표지 안의 두 점 사이 길이도 괜찮아요.',
+ '휴대폰과 책을 평행하게 두고 두 점이 화면 중앙을 수평으로 지나게 해 주세요.',
+ '두 점이 민트색 선의 양 끝에 맞을 때까지 휴대폰을 앞뒤로 옮겨 주세요.',
+ '이 모드는 눈으로 맞추는 가이드예요. 가로 길이가 화면을 넘으면 더 짧은 구간을 입력하세요.'];
+ ['one','two','three','explain'].forEach((id,i)=>$(id).textContent=lines[i]);
+ $('example').setAttribute('aria-label',card?'책에 댄 카드 크기 맞추기':'표지의 가로 길이 맞추기');
+ $('problem').hidden=true;
+}
+$('card').onclick=()=>choose(true);$('book').onclick=()=>choose(false);
+function problem(text){$('problem').hidden=false;$('problem').textContent=text;}
+function write(kind,value,hint,ok=false){
+ for(const [id,s] of [['kind',kind],['value',value],['hint',hint]])if($(id).textContent!==s)$(id).textContent=s;
+ $('value').classList.toggle('ok',ok);
+}
+function forget(){
+ historyCm=[];lastSeen=-Infinity;$('detected').hidden=true;
+}
+function switchMode(on){
+ adjusted=false;manual=on;forget();$('slider').hidden=!on;
+ $('size').value=20;$('mode').textContent=on?'20cm 가이드로 돌아가기':'크기 직접 맞추기';
+ $('how').textContent=on?'슬라이더로 민트색 '+(card?'틀을 카드 테두리에':'선을 양 끝에')+' 맞춰 주세요.':
+ card?'카드가 틀보다 크면 뒤로, 작으면 앞으로 움직여 주세요.':'두 점을 민트색 선의 양 끝에 맞춰 주세요.';
+}
+$('size').oninput=()=>{adjusted=true;};
+$('mode').onclick=()=>switchMode(!manual);
+function guideGeometry(matrix,w,h,cm,physicalWidth){
+ const fx=matrix[0]*w/2,fy=matrix[5]*h/2;
+ if(![w,h,fx,fy,cm,physicalWidth].every(x=>Number.isFinite(x)&&x>0))return null;
+ // Projection and overlay use the same normalized view bounds. A front-facing
+ // rectangle at optical depth Z spans fx*width/Z and fy*height/Z.
+ if(Math.abs(fx/fy-1)>.05)return null;
+ return {width:fx*physicalWidth/cm,height:fy*cardHeight/cm};
+}
+function positionBox(el,w,h,x=0,y=0){
+ el.style.width=w+'px';el.style.height=h+'px';
+ el.style.left='calc(50% + '+x+'px)';el.style.top='calc(50% + '+y+'px)';el.hidden=false;
+}
+function makeReader(gl){
+ const w=384,h=384,androidFB=gl.createFramebuffer();
+ if(!androidFB)throw Error('Framebuffer unavailable');
+ function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error("Camera shader: "+gl.getShaderInfoLog(sh));return sh;}
+ const vs=shader(gl.VERTEX_SHADER,"attribute vec2 p; varying vec2 uv; void main(){uv=(p+1.0)*0.5;gl_Position=vec4(p,0.0,1.0);}");
+ const fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec2 uv; uniform sampler2D cameraImage; uniform vec2 cropScale; void main(){gl_FragColor=vec4(texture2D(cameraImage,(uv-0.5)*cropScale+0.5).rgb,1.0);}");
+ const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Camera program linking failed");
+ const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,androidFB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Analysis framebuffer creation failed");
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+ return {androidFB,program,buffer,texture,position:gl.getAttribLocation(program,"p"),crop:gl.getUniformLocation(program,"cropScale"),sampler:gl.getUniformLocation(program,"cameraImage"),pixels:new Uint8Array(w*h*4)};
+}
+
+function cameraFrame(view){
+ const c=view.camera,W=c?.width,H=c?.height;
+ if(!c||!W||!H||Math.abs((W/H)/($('stage').clientWidth/$('stage').clientHeight)-1)>.05)throw Error('unaligned');
+ const tex=binding.getCameraImage(c);
+ if(!tex)throw Error('image unavailable');
+ const w=384,h=384,sw=Math.min(W,H);
+ const r=reader||(reader=makeReader(gl));
+  // Sample the browser-owned camera texture without attaching or modifying it.
+  gl.bindFramebuffer(gl.FRAMEBUFFER,r.androidFB);
+  try{
+   gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
+   gl.useProgram(r.program);gl.bindBuffer(gl.ARRAY_BUFFER,r.buffer);gl.enableVertexAttribArray(r.position);gl.vertexAttribPointer(r.position,2,gl.FLOAT,false,0,0);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(r.sampler,0);gl.uniform2f(r.crop,sw/W,sw/H);
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r.pixels);
+   if(gl.getError()!==gl.NO_ERROR)throw Error("Analysis image read failed");
+  }finally{gl.bindTexture(gl.TEXTURE_2D,null);gl.disableVertexAttribArray(r.position);gl.bindFramebuffer(gl.FRAMEBUFFER,session.renderState.baseLayer?.framebuffer||null);}
+
+ return {data:r.pixels,N:w,fx:view.projectionMatrix[0]*w*W/(2*sw),fy:view.projectionMatrix[5]*h*H/(2*sw)};
+}
+// Seek four long, high-contrast edges. The detector is deliberately limited to
+// a single near-centred, nearly level card. No OCR or card contents are needed.
+function findCard({data,N,fx,fy}){
+ const w=fx*cardWidth/goal,h=fy*cardHeight/goal,m=N/2;
+ if(w<72||h<40||w>N*.97)return null;
+ function edge(vertical,side){
+  const radius=(vertical?w:h)/2,span=(vertical?h:w)*.255;
+  const high=Math.min(m-4,Math.round(radius*1.48));
+  const candidates=[];
+  for(let offset=Math.round(radius*.46);offset<=high;offset++){
+   let best=null;
+   for(let k=-3;k<=3;k++){
+    const slope=k*.035;
+    let pos=0,neg=0,count=0,quality=0;
+    for(let j=-10;j<=10;j++){
+     const u=Math.round(j*span/10),s=side*offset+Math.round(slope*u);
+     const x=m+(vertical?s:u),y=m+(vertical?u:s),i=(x+y*N)*4,step=vertical?8:8*N;
+     const dr=data[i+step]-data[i-step],dg=data[i+step+1]-data[i-step+1],db=data[i+step+2]-data[i-step+2];
+     const c=Math.max(Math.abs(dr),Math.abs(dg),Math.abs(db));
+     if(c<25)continue;
+     if(dr+dg+db>=0)pos++;else neg++;
+     count++;quality+=Math.min(100,c);
+    }
+    const score=quality*.01+Math.max(pos,neg)-Math.abs(k)*.3;
+    if(count>=15&&Math.max(pos,neg)>=13&&(!best||score>best.score))best={offset,score,slope};
+   }
+   if(best)candidates.push(best);
+  }
+  candidates.sort((a,b)=>b.score-a.score);
+  const peaks=[];
+  for(const p of candidates){
+   if(peaks.every(q=>Math.abs(p.offset-q.offset)>5))peaks.push(p);
+   if(peaks.length===5)break;
+  }
+  // A 4 px gradient can produce several equal maxima. Use their centre
+  // rather than the first (inner) pixel on each edge.
+  return peaks.map(peak=>{
+   const near=candidates.filter(c=>Math.abs(c.offset-peak.offset)<=3&&c.score>=peak.score*.82);
+   const offset=near.reduce((v,c)=>v+c.score*c.offset,0)/near.reduce((v,c)=>v+c.score,0);
+   return {...peak,offset};
+  });
+ }
+ const left=edge(true,-1),right=edge(true,1),bottom=edge(false,-1),top=edge(false,1);
+ const found=[];
+ for(const l of left)for(const r of right)for(const b of bottom)for(const t of top){
+  const dx=(r.offset-l.offset)/2,dy=(t.offset-b.offset)/2;
+  const width=r.offset+l.offset,height=t.offset+b.offset;
+  if(Math.abs(dx)>width*.115||Math.abs(dy)>height*.135)continue;
+  if(Math.abs(l.slope-r.slope)>.06||Math.abs(t.slope-b.slope)>.06)continue;
+  if(Math.abs(l.slope+r.slope+t.slope+b.slope)>.15)continue;
+  const zx=fx*cardWidth/width,zy=fy*cardHeight/height,cm=(zx+zy)/2;
+  if(cm<14||cm>33||Math.abs(zx-zy)>.04*cm)continue;
+  const score=l.score+r.score+t.score+b.score-110*Math.abs(zx-zy)/cm;
+  found.push({score,cm,width,height,dx,dy,N});
+ }
+ found.sort((a,b)=>b.score-a.score);
+ const best=found[0];
+ if(!best||found.some(p=>p.score>best.score*.94&&Math.abs(p.cm-best.cm)>1))return null;
+ return best;
+}
+function showCard(p,t,scale){
+ if(!p){
+  forget();write('카드 외곽 탐색 중','20cm 기준 틀','카드를 가로로 놓고 네 변이 보이게 해 주세요.');
+  return;
+ }
+ positionBox($('detected'),p.width*scale,p.height*scale,p.dx*scale,-p.dy*scale);
+ if(t-lastSeen>400)historyCm=[];
+ lastSeen=t;historyCm.push(p.cm);historyCm=historyCm.slice(-5);
+ const spread=Math.max(...historyCm)-Math.min(...historyCm);
+ const stable=historyCm.length===5&&spread<=.55;
+ const cm=stable?historyCm.slice().sort((a,b)=>a-b)[2]:p.cm;
+ const aligned=stable&&historyCm.every(v=>Math.abs(v-goal)<=.5);
+ write('카드 기준 추정 거리','약 '+cm.toFixed(1)+' cm',
+  aligned?'흰 점선이 실제 카드 네 변과 맞는지 확인해 주세요.':
+  cm>20.5?'조금 더 가까이 이동해 주세요.':cm<19.5?'조금 더 뒤로 이동해 주세요.':'카드와 폰을 잠깐 고정해 주세요.',aligned);
+}
+function draw(frame,t){
+ const stage=$('stage'),W=stage.clientWidth,H=stage.clientHeight;
+ const pose=frame.getViewerPose(space),view=pose?.views[0],p=view?.projectionMatrix;
+ const distance=manual?Number($('size').value):goal;
+ const geo=p&&guideGeometry(p,W,H,distance,objectWidth);
+ const safeHeight=Math.min(H/2-$('info').getBoundingClientRect().bottom,$('tools').getBoundingClientRect().top-H/2)*2-16;
+ if(!geo||W>H||geo.width>W*.975||(card&&geo.height>safeHeight)||safeHeight<54){
+  $('guide').hidden=true;forget();
+  if(!geo||W>H||safeHeight<54)write('가이드 준비 중','세로로 들어 주세요','화면 비율과 카메라 정보를 확인 중이에요.');
+  else write('가이드가 화면을 넘어요','더 짧은 구간이 필요해요',manual?'슬라이더를 오른쪽으로 움직여 주세요.':'종료 후 8~10cm 구간이나 표준 카드를 선택해 주세요.');
+  return;
+ }
+ positionBox($('guide'),geo.width,geo.height);
+ if(manual){
+  const cm=distance;
+  write('직접 맞춤 · 자동 측정 꺼짐',adjusted?'약 '+cm.toFixed(1)+' cm':'20cm 기준 눈금',adjusted?'폰이 움직이면 크기를 다시 맞춰 주세요.':'폰을 고정하고 아래 눈금을 움직여 주세요.');
+  return;
+ }
+ if(!card||!usable){
+  write('직접 비교 · 자동 측정 꺼짐','20cm 기준 '+(card?'틀':'선'),card?'민트색 틀에 카드의 네 변을 맞춰 주세요.':'민트색 선 양 끝에 선택한 두 지점을 맞춰 주세요.');
+  return;
+ }
+ if(t-lastRead<135)return;
+ lastRead=t;
+ try{
+  const data=cameraFrame(view);
+  showCard(findCard(data),t,Math.min(W,H)/data.N);
+  failCount=0;
+ }catch(e){
+  forget();write('카메라 연결 중','20cm 기준 틀','민트색 틀에 카드를 맞춰 주세요.');
+  if(++failCount>=8)usable=false;
+ }
+}
+function release(ss){
+ if(session!==ss)return;
+ if(reader&&gl){
+  gl.deleteProgram(reader.program);gl.deleteBuffer(reader.buffer);gl.deleteTexture(reader.texture);gl.deleteFramebuffer(reader.androidFB);
+ }
+ if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();
+ session=null;gl=null;binding=null;reader=null;space=null;
+ usable=false;starting=false;forget();document.documentElement.classList.remove('live');
+ $('start').disabled=false;$('guide').hidden=true;
+}
+function loop(t,frame){
+ const ss=session;if(!ss||ss!==frame.session)return;
+ try{
+  const layer=ss.renderState.baseLayer;
+  if(layer){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  }
+  if(ss.visibilityState==='hidden'){forget();$('guide').hidden=true;}
+  else draw(frame,t);
+ }catch(e){
+  forget();$('guide').hidden=true;write('카메라 정보 오류','잠시 후 다시 시도해 주세요','종료 후 Chrome에서 다시 열어 주세요.');
+ }
+ if(session===ss)ss.requestAnimationFrame(loop);
+}
+$('stop').onclick=async()=>{
+ const ss=session;if(!ss)return;
+ try{await ss.end();}catch{}finally{release(ss);}
+};
+$('start').onclick=async()=>{
+ if(starting||session)return;
+ if(!card&&!$('width').reportValidity())return;
+ objectWidth=card?cardWidth:Number($('width').value);
+ if(!Number.isFinite(objectWidth)||objectWidth<3||objectWidth>40){problem('3~40cm 사이의 길이를 입력해 주세요.');return;}
+ if(!navigator.xr?.requestSession){problem('Android Chrome에서 열고 Google Play AR 서비스가 켜져 있는지 확인해 주세요.');return;}
+ $('problem').hidden=true;starting=true;$('start').disabled=true;
+ let ss=null;
+ try{
+  const camera=card&&typeof XRWebGLBinding==='function'&&typeof XRWebGLBinding.prototype.getCameraImage==='function';
+  ss=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:camera?['camera-access']:[],domOverlay:{root:$('stage')}});
+  session=ss;ss.addEventListener('end',()=>release(ss),{once:true});
+  if(!ss.domOverlayState)throw Error('Overlay');
+  const viewer=await ss.requestReferenceSpace('viewer');
+  if(session!==ss)return;
+  space=viewer;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('webgl',{alpha:true,xrCompatible:true});
+  if(!ctx)throw Error('WebGL');
+  if(ctx.makeXRCompatible)await ctx.makeXRCompatible();
+  if(session!==ss)return;
+  gl=ctx;
+  ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,gl,{alpha:true})});
+  binding=null;
+  if(camera&&(!ss.enabledFeatures||Array.from(ss.enabledFeatures).includes('camera-access'))){
+   try{binding=new XRWebGLBinding(ss,gl);}catch{}
+  }
+  usable=!!binding;failCount=0;lastRead=-Infinity;
+  $('guide').classList.toggle('line',!card);
+  document.documentElement.classList.add('live');
+  switchMode(false);write('준비 중','카메라 연결 중','폰을 세로로 들어 주세요.');
+  ss.requestAnimationFrame(loop);
+ }catch(e){
+  if(ss){try{await ss.end();}catch{}release(ss);}
+  const denied=e.name==='NotAllowedError'||e.name==='SecurityError';
+  problem(denied?'Chrome의 카메라와 증강 현실 권한을 확인해 주세요.':'AR 가이드를 시작하지 못했어요. Android Chrome과 AR 서비스를 확인해 주세요. ('+e.name+')');
+ }finally{
+  starting=false;$('start').disabled=false;
+ }
+};
+</script>
+</body>
+</html>
