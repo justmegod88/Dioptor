@@ -478,19 +478,17 @@ body.ar-direct-attempt255 #arLaunchFallback255{display:inline-block}
   #saveBtn:disabled{display:none}
 /* English label fitting only. */
 header #voiceBtn{width:86px;min-width:86px;flex-basis:86px}header .share-mini{white-space:nowrap}#refBox #refTitle,#refBox #refState{word-break:normal}#arLiveControls255 #refTitle{font-size:.78rem}#arDistance255 small{font-size:.59rem}#scanGuide255 .guide-copy255 p{word-break:normal}#scanComplete255 .complete-title{word-break:normal} @media(max-width:350px){header #voiceBtn{width:72px;min-width:72px;flex-basis:72px}header .share-mini{font-size:.61rem}}
+#arSwayHint255{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:176px;z-index:4;background:rgba(7,34,61,.74);padding:6px 0 10px;border-radius:18px;pointer-events:none;text-align:center;color:#fff;filter:drop-shadow(0 1px 4px #102b5060)}
+body.ar-camera255 #arSwayHint255.is-visible255{display:block}
+#arSwayHint255 svg{display:block;width:148px;height:86px;margin:0 auto;overflow:visible}
+#arSwayHint255 .sway-phone255{animation:arSwayMotion255 1.65s ease-in-out infinite}
+#arSwayHint255 .sway-label255{display:inline-block;margin-top:4px;padding:5px 10px;background:transparent;border-radius:10px;font-size:.76rem;line-height:1.3;font-weight:600;opacity:.9}
+@keyframes arSwayMotion255{0%,100%{transform:translateX(-16px)}50%{transform:translateX(16px)}}
+@media(prefers-reduced-motion:reduce){#arSwayHint255 .sway-phone255{animation:none}}
+#confirmPage255{position:absolute;z-index:8;bottom:82px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#005eb8;color:white;border-radius:12px;padding:12px 16px;border:1px solid #ffffff80;font-size:14px}
+#confirmPage255[hidden]{display:none!important}
 </style>
-<script>
-// Record App Clip launch signals before the external three.js module loads.
-(function(){
- window.ARLaunchGranted255=false;
- function granted(){window.ARLaunchGranted255=true;window.dispatchEvent(new Event("scanner-ar-granted"));}
- window.addEventListener("sessiongranted",granted);
- document.addEventListener("sessiongranted",granted);
- var seen=null,count=0;
- function watch(){var xr=navigator.xr;if(xr&&seen!==xr){seen=xr;try{xr.addEventListener("sessiongranted",granted);}catch(e){}}}
- watch();var timer=setInterval(function(){watch();if(++count>=120)clearInterval(timer);},100);
-})();
-</script></head>
+</head>
 <body>
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
 <div class="wrap">
@@ -577,6 +575,8 @@ header #voiceBtn{width:86px;min-width:86px;flex-basis:86px}header .share-mini{wh
                 font-family="-apple-system,sans-serif" opacity=".6">0°</text>
         </svg>
       </div>
+      <div id="arSwayHint255" aria-hidden="true"><svg viewBox="0 0 148 86" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><g opacity=".52" stroke-width="2.7"><path d="M7 43H36M15 35L7 43L15 51M112 43H141M133 35L141 43L133 51"/></g><g class="sway-phone255" opacity=".66"><rect x="58" y="8" width="32" height="62" rx="7" fill="#153f65" fill-opacity=".17" stroke-width="2.5"/><path d="M68 13H80M69 64H79" stroke-width="1.8"/><path d="M63 25v-5h5M80 20h5v5M63 52v5h5M80 57h5v-5" stroke-width="1.5"/></g></svg><span class="sway-label255">Gently move left and right</span></div>
+      <button type="button" id="confirmPage255" hidden>Glasses removed · Rescan page</button>
       <div id="arDistance255" class="hidden"><div>Distance to book<small id="arDistanceState255" class="hidden" aria-live="off"></small></div><strong id="arValue255">— cm</strong></div><div class="empty" id="empty">
         <div class="intro-status">Camera ready</div>
         <img class="intro-photo" src="data:image/webp;base64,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" alt="" draggable="false">
@@ -701,7 +701,7 @@ header #voiceBtn{width:86px;min-width:86px;flex-basis:86px}header .share-mini{wh
 <!-- Camera-start guide only; never the initial Scanner screen. -->
 <div id="scanGuide255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanGuideTitle255"><div class="guide-panel255">
 <p class="guide-eyebrow255">ACUVUE SCANNER</p><h2 id="scanGuideTitle255">How to scan</h2><p class="guide-intro255">Remove your glasses and prepare a book with small print.</p>
-<div class="guide-steps255"><div class="guide-step255 guide-photo-step255"><img class="guide-photo255" src="data:image/webp;base64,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" alt="Phone-to-book distance: 30–40 cm" width="400" height="140"><span class="guide-num255">01</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp1" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb1" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh1" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(57 12) rotate(8 19 34)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp1)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh1)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb1)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M113 61H216M120 55L113 61L120 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="120" y="29" width="89" height="24" rx="12" fill="#005eb8"/><text id="guideDistance1Art255" x="154" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="white">30–40</text><text id="guideUnit1Art255" x="189" y="45" font-size="11" fill="white">cm</text><path d="M108 13l5-7M113 19l9-3M114 25h9" stroke="#1482d7" stroke-width="2.4" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep1Title255">Start at 30–40 cm</b><p id="guideStep1Text255">Move gently side to side</p></div></div><div class="guide-step255 guide-photo-step255"><img class="guide-photo255" src="data:image/webp;base64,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" alt="Phone-to-book distance: 20 cm" width="400" height="143"><span class="guide-num255">02</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp2" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb2" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh2" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(78 13) rotate(4 21 40)"><rect x="2" width="45" height="82" rx="9" fill="#6d839c"/><rect width="43" height="81" rx="8" fill="#172b40"/><rect x="3" y="5" width="37" height="70" rx="5" fill="#f0f4f9"/><path d="M7 15H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 20H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 25H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 30H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 35H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 40H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 45H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 50H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 55H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 60H36" stroke="#b4c3d4" stroke-width="1.8"/><circle cx="21.5" cy="41" r="13" stroke="#4c9ad8" stroke-dasharray="3 2" fill="none"/><path d="M9 35H6V47H9M34 35H37V47H34" fill="none" stroke="#21b9cb" stroke-width="1.7"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh2)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb2)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M141 61H216M148 55L141 61L148 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="148" y="29" width="66" height="24" rx="12" fill="#005eb8"/><text x="181" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="#fff">20 cm</text><path d="M53 35H69M63 30L69 35L63 40" fill="none" stroke="#087bd2" stroke-width="2.5" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep2Title255">Move to 20 cm</b><p id="guideStep2Text255">Keep book still · Move phone only</p></div></div><div class="guide-mini255"><div class="guide-step255"><span class="guide-num255">03</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="9" width="83" height="65" rx="9" fill="#183b5e"/><rect x="40" y="14" width="73" height="55" rx="5" fill="#fff"/><path d="M47 24V20H53M100 20H106V24M47 59V64H53M100 64H106V59" fill="none" stroke="#8bb6d9" stroke-width="1.5"/><text id="guideCaptureArt255" x="76" y="42" text-anchor="middle" font-size="21" font-weight="750" fill="#00836d">20.0</text><text id="guideCaptureUnit255" x="76" y="55" text-anchor="middle" font-size="10" fill="#58738e">cm</text><circle cx="112" cy="66" r="11" fill="#00836d" stroke="white" stroke-width="2"/><path d="M107 66L111 70L117 62" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep3Title255">Auto-capture target</b><p id="guideStep3Text255">Hold still when the number turns green</p></div></div><div class="guide-step255"><span class="guide-num255">04</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp4" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb4" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh4" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><g transform="translate(14 12) scale(.55)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp4)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/></g><g transform="translate(105 14) scale(.36 .62)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb4)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><g transform="translate(72 34)"><rect x="-21" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><rect x="2" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><path d="M-2 -5Q0 -10 2 -5M-21 -6L-28 -12M21 -6L28 -12" fill="none" stroke="#234e7d" stroke-width="2"/><path d="M-17 -7L-8 -3M6 -7L15 -3" stroke="#fff" stroke-width="2"/></g><path d="M36 61H105M36 58V64M72 58V64M105 58V64" stroke="#799bbf" fill="none"/><text x="54" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">10cm</text><text x="89" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">10cm</text></svg><div class="guide-copy255"><b >Place glasses halfway</b><p >Align one lens center with +</p></div></div></div></div>
+<div class="guide-steps255"><div class="guide-step255 guide-photo-step255"><img class="guide-photo255" src="data:image/webp;base64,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" alt="Phone-to-book distance: 30–40 cm" width="400" height="140"><span class="guide-num255">01</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp1" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb1" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh1" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(57 12) rotate(8 19 34)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp1)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh1)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb1)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M113 61H216M120 55L113 61L120 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="120" y="29" width="89" height="24" rx="12" fill="#005eb8"/><text id="guideDistance1Art255" x="154" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="white">30–40</text><text id="guideUnit1Art255" x="189" y="45" font-size="11" fill="white">cm</text><path d="M108 13l5-7M113 19l9-3M114 25h9" stroke="#1482d7" stroke-width="2.4" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep1Title255">Start at 30–40 cm</b><p id="guideStep1Text255">Move side to side over a flat printed page</p></div></div><div class="guide-step255 guide-photo-step255"><img class="guide-photo255" src="data:image/webp;base64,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" alt="Phone-to-book distance: 20 cm" width="400" height="143"><span class="guide-num255">02</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp2" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb2" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh2" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(78 13) rotate(4 21 40)"><rect x="2" width="45" height="82" rx="9" fill="#6d839c"/><rect width="43" height="81" rx="8" fill="#172b40"/><rect x="3" y="5" width="37" height="70" rx="5" fill="#f0f4f9"/><path d="M7 15H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 20H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 25H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 30H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 35H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 40H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 45H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 50H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 55H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 60H36" stroke="#b4c3d4" stroke-width="1.8"/><circle cx="21.5" cy="41" r="13" stroke="#4c9ad8" stroke-dasharray="3 2" fill="none"/><path d="M9 35H6V47H9M34 35H37V47H34" fill="none" stroke="#21b9cb" stroke-width="1.7"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh2)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb2)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M141 61H216M148 55L141 61L148 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="148" y="29" width="66" height="24" rx="12" fill="#005eb8"/><text x="181" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="#fff">20 cm</text><path d="M53 35H69M63 30L69 35L63 40" fill="none" stroke="#087bd2" stroke-width="2.5" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep2Title255">Move to 20 cm</b><p id="guideStep2Text255">Keep book still · Move phone only</p></div></div><div class="guide-mini255"><div class="guide-step255"><span class="guide-num255">03</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="9" width="83" height="65" rx="9" fill="#183b5e"/><rect x="40" y="14" width="73" height="55" rx="5" fill="#fff"/><path d="M47 24V20H53M100 20H106V24M47 59V64H53M100 64H106V59" fill="none" stroke="#8bb6d9" stroke-width="1.5"/><text id="guideCaptureArt255" x="76" y="42" text-anchor="middle" font-size="21" font-weight="750" fill="#00836d">20.0</text><text id="guideCaptureUnit255" x="76" y="55" text-anchor="middle" font-size="10" fill="#58738e">cm</text><circle cx="112" cy="66" r="11" fill="#00836d" stroke="white" stroke-width="2"/><path d="M107 66L111 70L117 62" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep3Title255">Auto-capture target</b><p id="guideStep3Text255">Hold still when the number turns green</p></div></div><div class="guide-step255"><span class="guide-num255">04</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp4" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb4" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh4" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><g transform="translate(14 12) scale(.55)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp4)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/></g><g transform="translate(105 14) scale(.36 .62)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb4)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><g transform="translate(72 34)"><rect x="-21" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><rect x="2" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><path d="M-2 -5Q0 -10 2 -5M-21 -6L-28 -12M21 -6L28 -12" fill="none" stroke="#234e7d" stroke-width="2"/><path d="M-17 -7L-8 -3M6 -7L15 -3" stroke="#fff" stroke-width="2"/></g><path d="M36 61H105M36 58V64M72 58V64M105 58V64" stroke="#799bbf" fill="none"/><text x="54" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">10cm</text><text x="89" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">10cm</text></svg><div class="guide-copy255"><b >Place glasses halfway</b><p >Align one lens center with +</p></div></div></div></div>
 <p class="guide-tip255">Good lighting · Small print · Avoid glare</p>
 <div class="guide-actions255"><button id="scanGuideCancel255" class="btn" type="button">Close</button><button id="scanGuideStart255" class="btn go" type="button">Start scan ›</button><a id="scanGuideClip255" class="btn go hidden">Start scan ›</a></div>
 </div></div>
@@ -1586,23 +1586,19 @@ function manualMode255(on){
  $("arModeBtn255").textContent=on?"Auto AR mode":"Manual mode";
  $("arModeLabel255").textContent=on?"Manual distance":"Auto distance";
 }
-var scanGuideSeen255=new URLSearchParams(location.search).get("arlaunch")==="1";
+var scanGuideSeen255=false;
 var scanGuidePending255=null,scanGuideFocus255=null;
-const scannerIOS255=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function configureGuideStart255(){
- const link=$("scanGuideClip255"),button=$("scanGuideStart255");
- const useClip=scannerIOS255&&!window.ARManual255&&!scanGuideSeen255&&(!navigator.xr||window.scannerXRSupported255===false);
- if(useClip)link.href=scannerClipURL255("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");
- link.classList.toggle("hidden",!useClip);
- button.classList.toggle("hidden",useClip);
- return useClip?link:button;
+ $("scanGuideClip255").classList.add("hidden");
+ $("scanGuideStart255").classList.remove("hidden");
+ return $("scanGuideStart255");
 }
 function showScanGuide255(){
  if(scanGuidePending255)return scanGuidePending255.promise;
  var manual=!!window.ARManual255;
  $("scanGuide255").classList.toggle("guide-manual255",manual);
  $("guideStep1Title255").textContent=manual?"Prepare a book":"Start at 30–40 cm";
- $("guideStep1Text255").textContent=manual?"Small print · No glasses":"Move gently side to side";
+ $("guideStep1Text255").textContent=manual?"Small print · No glasses":"Move side to side over a flat printed page";
  $("guideStep2Title255").textContent=manual?"Set 20 cm manually":"Move to 20 cm";
  $("guideStep2Text255").textContent=manual?"Keep phone and book parallel":"Keep book still · Move phone only";
  $("guideStep3Title255").textContent=manual?"Capture target":"Auto-capture target";
@@ -1625,13 +1621,6 @@ function closeScanGuide255(proceed){
  // Start in the same click task: preserve WebXR transient user activation.
  try{Promise.resolve(startCamDirect255()).then(p.resolve,function(){p.resolve(false);});}catch(e){p.resolve(false);}
 }
-$("scanGuideClip255").addEventListener("click",function(){
- // Allow Safari to follow the actual tapped anchor, including the first tap.
- this.textContent="Open AR ›";
-});
-window.addEventListener("scanner-xr-probed",function(){
- if(scanGuidePending255)configureGuideStart255();
-});
 $("scanGuideStart255").addEventListener("click",function(){closeScanGuide255(true);});
 $("scanGuideCancel255").addEventListener("click",function(){closeScanGuide255(false);});
 $("scanGuide255").addEventListener("keydown",function(e){
@@ -1642,29 +1631,9 @@ function startCam(){
  if(!scanGuideSeen255&&!S.stream)return showScanGuide255();
  return startCamDirect255();
 }
-function scannerClipURL255(base){
- const target=new URL(location.href);
- target.searchParams.set("arlaunch","1");
- if(VO.on)target.searchParams.set("voice","1");else target.searchParams.delete("voice");
- const link=new URL(base);
- link.searchParams.set("url",target.href);
- link.searchParams.set("returnTo",location.href);
- return link.href;
-}
-window.launchScannerClip255=function(){
- if(new URL(location.href).searchParams.get("arlaunch")==="1"){
-   setBanner("Connecting to ARKit · Tap Start camera again","warn");
-   return false;
- }
- window.ARFallbackURL255=scannerClipURL255("https://appclip.needle.tools/ar");
- document.body.classList.add("ar-direct-attempt255");
- setBanner("Opening the iPhone AR experience","warn");
- location.assign(scannerClipURL255("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip"));
- return false;
-};
 function startCamDirect255(){
  if(window.ARManual255)return startManualCam255();
- if(scannerIOS255&&!navigator.xr)return Promise.resolve(window.launchScannerClip255());
+
  if(!window.ARStart255){setBanner("AR is loading · Manual mode is also available","warn");return Promise.resolve(false);}
  return startARCam255();
 }
@@ -1932,7 +1901,7 @@ window.AROptics255={
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
  refresh:function(){setReferenceUI();},
- invalidate:function(){resetAutoSequence();S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;setReferenceUI();renderLive(false);},
+ invalidate:function(){resetAutoSequence();S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;setReferenceUI();renderLive(false);},
  end:function(){resetAutoSequence();ARSnapActive=false;S.stream=null;S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;S.last=null;$("arPreview255").classList.add("hidden");$("arDistance255").classList.add("hidden");$("empty").classList.remove("hidden");setReferenceUI();renderLive(false);},
  reset:function(){resetAutoSequence();S.stream=null;ARSnapActive=false;S.reference=null;S.refMode=false;S.refSamples=[];S.samples=[];S.motion=null;},
  state:function(){return {ref:!!S.reference,refMode:S.refMode,refN:S.refSamples.length,eye:S.eye,complete:scanFinished255,n:S.samples.length,banner:$("banner").textContent,live:[$("lSph").textContent,$("lCyl").textContent,$("lAxis").textContent],results:{R:S.results.R,L:S.results.L},cl:{R:$("clR").textContent,L:$("clL").textContent},clNote:{R:$("clRc").textContent,L:$("clLc").textContent}};}
@@ -1971,7 +1940,7 @@ async function toggleVoice255(){
  scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan","scan-results-view255","scan-result-compact255");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","Remove your glasses and manually set the distance to twenty centimeters. The target will be captured in ten seconds.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
- speak255("prepare","Remove your glasses. Aim at a book with small print from thirty to forty centimeters away. Move gently side to side, then bring your phone closer to the book. When the number turns green at twenty centimeters, hold still.",true);
+ speak255("prepare","Remove your glasses. Aim at a book with small print from thirty to forty centimeters away. Move side to side over a flat printed page, then bring your phone closer to the book. When the number turns green at twenty centimeters, hold still.",true);
  setBanner("Aim at the entire book without glasses","warn");
 }
 function voiceBanner255(msg){
@@ -1981,9 +1950,9 @@ function voiceBanner255(msg){
  if(msg.indexOf("Not enough text or corners")===0){speak255("retry","Remove your glasses and make sure enough small print is visible.",true);return;}
  if(/small print/i.test(msg)){speak255("text","Aim at a page with small print. Hold the phone still.",false);return;}
  if(/closer to the book|move closer slowly/i.test(msg)){speak255("closer","Move your phone slightly closer to the book.",false);return;}
- if(/farther away|move back slightly/i.test(msg)){speak255("farther","Move your phone slightly farther from the book.",false);return;}
+ if(/farther away|move back slightly|move back slowly/i.test(msg)){speak255("farther","Move your phone slightly farther from the book.",false);return;}
  if(/distance set|capturing target/i.test(msg)){speak255("distanceReady","Keep your phone still.",false);return;}
- if(!S.reference&&!S.refMode&&/entire book/i.test(msg)){speak255("acquire","Aim at the entire book without glasses and move gently side to side.",false);return;}
+ if(!S.reference&&!S.refMode&&/entire book|move gently side to side/i.test(msg)){speak255("acquire","Aim at the entire book without glasses and move gently side to side.",false);return;}
  if(!S.reference||S.refMode||Date.now()<S.autoSaveCooldownUntil)return;
  if(msg.indexOf("Glasses not detected")===0)speak255("lens","Keep the phone still and move only the glasses to align the "+(S.eye==="R"?"Right":"Left")+" lens with the center of the screen.",false);
  else if(/text inside the lens|text through the lens|glare/i.test(msg))speak255("inner","Align the lens center with the center of the screen and hold the glasses still.",false);
@@ -2361,7 +2330,7 @@ $("resetBtn").addEventListener("click",function(){
   scrollScanner255("top");
   toast("All scans and saved right/left results cleared.");
 });
-$("arModeBtn255").addEventListener("click",function(){if(cameraOpening255){toast("Connecting to camera.");return;}const next=!window.ARManual255;stopCam();manualMode255(next);setBanner(next?"Manual mode: Set 20 cm yourself":"Auto AR: Start the camera","warn");if(next&&/Android/i.test(navigator.userAgent))startManualCam255();});
+$("arModeBtn255").addEventListener("click",function(){if(cameraOpening255){toast("Connecting to camera.");return;}const next=!window.ARManual255;stopCam();manualMode255(next);setBanner(next?"Manual mode: Set 20 cm yourself":"Auto AR: Start the camera","warn");if(next)startManualCam255();});
 $("arLaunchFallback255").addEventListener("click",function(){if(window.ARFallbackURL255)location.assign(window.ARFallbackURL255);});
 window.ARUseManual255=async(message)=>{
  if(S.stream&&S.timer)return true;
@@ -2411,454 +2380,6 @@ if(TARGET_ONLY){
 })();
 </script>
 
-<script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
-const $=id=>document.getElementById(id),api=()=>window.AROptics255;
-let renderer=null,scene=null,camera=null,session=null,viewerSpace=null,localSpace=null,sources=[],sourceNotes=[],frameCount=0,poseCount=0,hitCount=0,history=[],lastUpdate=0,acq=[],anchor=null,trackHistory=[],lastPose=null,lastRealHit=0;
-let androidGL=null,androidBinding=null,androidFB=null,androidPixels=null,androidRAF=null,nativeAndroid=false,androidCanvas=null;
-const launchRequested=new URLSearchParams(location.search).get("arlaunch")==="1";
-const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
-let xrSupported=null;
-let epoch=0,starting=false,busy=false,lastFrameAt=0,latest=null,stableRange=false,rangeAt=0,previewOk=false,err="",paused=true,lastProcessed=0,shape="",blank="",blankKey="";
-const median=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
-function diag(t){$("arDistance255").title=t;}
-let maskRAF=0;
-const nativeLiveWanted255=new URLSearchParams(location.search).get("preview")!=="snapshot";
-let nativeSource255=null;
-function liveCropRect255(W,H,sw,sh,crop){
- if(![W,H,sw,sh,crop].every(x=>Number.isFinite(x)&&x>0))return null;
- if(H<W*1.25+212||Math.abs((sw/sh)/(W/H)-1)>.01)return null;
- const width=W*crop/sw,height=H*(crop*480/384)/sh;
- if(width>W+.01||height>H+.01||width<180||height<225)return null;
- return {width,height,left:(W-width)/2,top:(H-height)/2};
-}
-function nativeLiveRect255(){
- if((!isIOS&&!nativeAndroid)||!nativeLiveWanted255||!nativeSource255||!session||api().state().complete)return null;
- const vv=window.visualViewport;
- if(vv&&(Math.abs(vv.scale-1)>.01||Math.abs(vv.offsetLeft)>1||Math.abs(vv.offsetTop)>1||Math.abs(vv.width-innerWidth)>2||Math.abs(vv.height-innerHeight)>2))return null;
- const {sw,sh,crop}=nativeSource255;
- return liveCropRect255(innerWidth,innerHeight,sw,sh,crop);
-}
-function applyNativeLive255(rect){
- const stage=$("stage");
- if(rect){
-  const style=document.body.style;
-  for(const [key,value] of [["--live-w255",rect.width+"px"],["--live-h255",rect.height+"px"],["--live-top255",rect.top+"px"]]){
-   if(style.getPropertyValue(key)!==value)style.setProperty(key,value);
-  }
- }
- document.documentElement.classList.toggle("ar-native-live255",!!rect);
- document.body.classList.toggle("ar-native-live255",!!rect);
- if(rect){
-  const b=stage.getBoundingClientRect();
-  if(Math.abs(b.left-rect.left)>1.5||Math.abs(b.top-rect.top)>1.5||Math.abs(b.width-rect.width)>1.5||Math.abs(b.height-rect.height)>1.5){
-   document.documentElement.classList.remove("ar-native-live255");
-   document.body.classList.remove("ar-native-live255");
-   return false;
-  }
- }
- return !!rect;
-}
-function paintARMask(){
- maskRAF=0;
- if(!document.body.classList.contains("ar-camera255"))return;
- const svg=$("arBackplate255"),b=svg.getBoundingClientRect(),W=b.width,H=b.height;
- if(W<=0||H<=0)return;
- const viewBox="0 0 "+W+" "+H;if(svg.getAttribute("viewBox")!==viewBox)svg.setAttribute("viewBox",viewBox);
- let d="M0 0 H"+W+" V"+H+" H0 Z";
- if(document.body.classList.contains("ar-native-window255")){
-  const r=$("stage").getBoundingClientRect();
-  const x=Math.max(0,r.left-b.left+1),y=Math.max(0,r.top-b.top+1),x2=Math.min(W,r.right-b.left-1),y2=Math.min(H,r.bottom-b.top-1);
-  if(x2>x&&y2>y){
-   const rad=Math.min(16,(x2-x)/2,(y2-y)/2);
-   d+=" M"+(x+rad)+" "+y+" H"+(x2-rad)+" Q"+x2+" "+y+" "+x2+" "+(y+rad)+" V"+(y2-rad)+" Q"+x2+" "+y2+" "+(x2-rad)+" "+y2+" H"+(x+rad)+" Q"+x+" "+y2+" "+x+" "+(y2-rad)+" V"+(y+rad)+" Q"+x+" "+y+" "+(x+rad)+" "+y+" Z";
-  }
- }
- const path=$("arBackPath255");if(path.getAttribute("d")!==d)path.setAttribute("d",d);
-}
-function scheduleMask(){if(!maskRAF)maskRAF=requestAnimationFrame(paintARMask);}
-function setPreviewVisible(ok){
- if(!ok)sizeLensGuide();
- const nativeLive=applyNativeLive255(ok?nativeLiveRect255():null);
- document.body.classList.toggle("ar-native-window255",!ok||nativeLive);
- $("arPreview255").classList.toggle("hidden",!ok||nativeLive);
- paintARMask();
-}
-window.ARLiveFinish255=()=>{setPreviewVisible(previewOk);};
-function refreshLiveGeometry255(){
- if(document.body.classList.contains("ar-native-live255"))setPreviewVisible(previewOk);
-}
-window.addEventListener("resize",refreshLiveGeometry255);
-window.visualViewport?.addEventListener("resize",refreshLiveGeometry255);
-window.addEventListener("scroll",scheduleMask,{passive:true});
-window.addEventListener("resize",scheduleMask);
-window.visualViewport?.addEventListener("resize",scheduleMask);
-window.visualViewport?.addEventListener("scroll",scheduleMask);
-if(typeof ResizeObserver==="function"){const observer=new ResizeObserver(scheduleMask);observer.observe($("stage"));observer.observe(document.querySelector(".wrap"));}
-
-function updateDistanceState255(cm){
- const green=!!anchor&&stableRange&&ready();
- $("arDistance255").classList.toggle("good",green);
- const node=$("arDistanceState255");
- let status="";
- if(!previewOk||err)status="Connecting analysis video";
- else if(distanceInBand(cm)&&!green){
-  if(!anchor)status="Checking target plane ("+acq.length+"/4)";
-  else if(performance.now()-rangeAt>=800)status="Updating distance";
-  else if(!stableRange)status="Checking distance stability";
-  else status="Preparing capture";
- }
- if(node.textContent!==status)node.textContent=status;
- node.classList.toggle("hidden",!status);
- return green;
-}
-function display(cm,t,good=false){
- $("arDistance255").classList.remove("hidden");
- const value=Number.isFinite(cm)?cm.toFixed(1)+" cm":"— cm";
- if($("arValue255").textContent!==value)$("arValue255").textContent=value;
- updateDistanceState255(cm);
- if(!previewOk)api().notice(err||"Connecting AR camera",err?"bad":"warn");
- else if(!good&&!api().state().complete&&!api().state().refMode)api().notice(t,"warn");
-}
-// Start with the original strict stable-distance check. During the five-frame
-// reference capture, accept only fresh samples within the same distance band,
-// but do not throw away the entire capture on a transient stability failure.
-let refGapSince=0,refStartPose=null,refStartDir=null,currentPose=null,currentDir=null,refFrameRange=null;
-function distanceInBand(cm){return Number.isFinite(cm)&&Math.abs(Number(cm.toFixed(1))-20)<=.5;}
-function distanceAction(cm){
- if(!Number.isFinite(cm))return "Aim at the entire book";
- if(distanceInBand(cm))return "Distance set · Hold the phone still";
- return cm>20?"Move the phone closer to the book":"Move the phone slightly farther away";
-}
-function freshRange(){return !!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
-function ready(){return freshRange()&&(api().state().refMode||stableRange);}
-function referencePoseOK(){
- if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
- return currentPose.distanceTo(refStartPose)<=.003&&currentDir.dot(refStartDir)>=.9994&&Math.abs(latest-refFrameRange)<=.4;
-}
-function captureReferenceGate(){
- if(!api().state().refMode){
-  refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;
-  return true;
- }
- const inRange=freshRange();
- if(inRange&&referencePoseOK()){refGapSince=0;return true;}
- const now=performance.now();
- if(!refGapSince)refGapSince=now;
- if(now-refGapSince>2200){
-  api().clearReferenceFrames();
-  refStartPose=null;refStartDir=null;refFrameRange=null;refGapSince=0;
- }
- api().notice(inRange?"Capturing target · Hold the phone still":distanceAction(latest),"warn");
- return false;
-}
-function processARFrame(d,w,h){
- if(!captureReferenceGate())return;
- if(!ready()){if(!paused){paused=true;api().pause();}return;}
- if(paused){paused=false;api().refresh();}
- let st=api().state();
- if(!st.ref&&!st.refMode){api().startReference();st=api().state();}
- if(st.refMode){
-  if(!refStartPose&&currentPose&&currentDir){refStartPose=currentPose.clone();refStartDir=currentDir.clone();refFrameRange=latest;}
- }
- lastProcessed=performance.now();api().frame(d,w,h);
- if(!api().state().refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
-}
-$("arModeLabel255").textContent="Auto distance";
-window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
-function range(cm,stable){
- latest=cm;stableRange=!!stable;rangeAt=performance.now();
- const ok=ready();
- if(!ok&&!paused){paused=true;lastProcessed=0;api().pause();}
- if(ok){
-  if(paused){paused=false;api().refresh();}
-  const st=api().state();
-  if(!st.complete&&!st.ref&&!st.refMode)api().startReference();
- }
- captureReferenceGate();
-}
-function cleanup(){
- sizeLensGuide();
- applyNativeLive255(null);nativeSource255=null;
- document.body.classList.remove("ar-camera255","ar-native-window255","ar-live-capable255");
- epoch++;busy=false;starting=false;previewOk=false;err="";shape="";latest=null;stableRange=false;paused=true;lastProcessed=0;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;currentPose=null;currentDir=null;
- if(androidRAF!==null&&session){try{session.cancelAnimationFrame(androidRAF)}catch(e){}}androidRAF=null;
- for(const x of sources){try{x.source.cancel()}catch(e){}}sources=[];session=null;viewerSpace=null;localSpace=null;anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;
- destroyAndroidReadback255();if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);androidFB=null;androidBinding=null;androidPixels=null;androidGL=null;androidCanvas=null;nativeAndroid=false;renderer?.setAnimationLoop(null);if(renderer)renderer.domElement.style.display="none";api().end();
-}
-window.ARStop255=()=>{if(session){const old=session;cleanup();Promise.resolve(old.end()).catch(()=>{});}else if(starting){epoch++;starting=false;}};
-window.ARStart255=async function(){
- if(session)return true;
- if(starting)return false;
- if(!navigator.xr||(!isIOS&&xrSupported===false)||(isIOS&&!launchRequested&&xrSupported===false)){
- if(isIOS||launchRequested){
-  return window.launchScannerClip255();
- }
- return window.ARUseManual255();
-}
- starting=true;const id=++epoch;let ss;nativeAndroid=isAndroid&&!isIOS;
- try{
-  if(nativeAndroid&&(typeof XRWebGLBinding!=="function"||typeof XRWebGLBinding.prototype.getCameraImage!=="function"))throw Error("AR camera access unavailable");
-  if(!nativeAndroid&&!renderer){renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType("local");renderer.domElement.id="arXR255";document.body.appendChild(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,20);}
-  if(!nativeAndroid)renderer.domElement.style.display="block";
-  ss=await navigator.xr.requestSession("immersive-ar",{requiredFeatures:nativeAndroid?["hit-test","camera-access","dom-overlay"]:["hit-test"],optionalFeatures:nativeAndroid?[]:["dom-overlay"],domOverlay:{root:document.body}});
-  if(id!==epoch){await ss.end();return false;}session=ss;ss.addEventListener("end",()=>{if(session===ss)cleanup();},{once:true});
-  viewerSpace=await ss.requestReferenceSpace("viewer");localSpace=await ss.requestReferenceSpace("local");sources=[];sourceNotes=[];
-  async function add(label,opts){try{const source=await ss.requestHitTestSource(opts);sources.push({label,source});sourceNotes.push(label+" OK");}catch(e){sourceNotes.push(label+" unsupported");}}
-  await add("Plane",{space:viewerSpace});await add("Feature point",{space:viewerSpace,entityTypes:["point"]});if(!sources.length)await add("Combined",{space:viewerSpace,entityTypes:["plane","point"]});if(!sources.length)throw Error("Hit test unavailable");
-  if(nativeAndroid){androidCanvas=document.createElement("canvas");androidGL=androidCanvas.getContext("webgl",{xrCompatible:true,alpha:true});if(!androidGL||typeof XRWebGLBinding!=="function")throw Error("WebXR camera unavailable");if(androidGL.makeXRCompatible)await androidGL.makeXRCompatible();androidBinding=new XRWebGLBinding(ss,androidGL);androidFB=androidGL.createFramebuffer();ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,androidGL,{alpha:true})});}else await renderer.xr.setSession(ss);if(id!==epoch||session!==ss)throw Error("AR canceled");if(!ss.domOverlayState)throw Error("Scanner overlay unavailable");
-  if(nativeAndroid&&ss.enabledFeatures&&!ss.enabledFeatures.includes("camera-access"))throw Error("AR camera permission unavailable");
-  frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
-  nativeSource255=null;
-   api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"Aim at the entire book");
-  $("arModeLabel255").textContent="Auto distance";
-  window.ARLaunchGranted255=false;
-  if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR camera error · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR error: "+String(e.message||e).slice(0,80),"bad");}});return true;
- }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();if(isAndroid){return window.ARUseManual255("AR unavailable or connection failed · Set 20 cm manually");}api().notice("AR launch failed · Manual mode available: "+String(e.message||e).slice(0,80),"bad");return false;}
-};
-function blankLayer(){const key=innerWidth+"x"+innerHeight;if(blank&&blankKey===key)return blank;const c=document.createElement("canvas"),k=Math.min(2,1080/Math.max(innerWidth,innerHeight));c.width=Math.max(1,Math.round(innerWidth*k));c.height=Math.max(1,Math.round(innerHeight*k));blankKey=key;return blank=c.toDataURL("image/png");}
-// Projection[0] is 2 * horizontal focal length in full-view widths.
-function sizeLensGuide(projectionX, sourceWidth, cropWidth){
- const rim=$("lensGuideSize"), caption=$("lensGuideCaption");
- const width=300 * projectionX / 2 * (52 / 100) * (sourceWidth / cropWidth);
- // A rim wider than the preview cannot be matched. Use alignment-only mode.
- const usable=Number.isFinite(width) && width>0 && width<300 && cropWidth<=sourceWidth;
- $("midpointHint").setAttribute("display",usable ? "none" : "inline");
- rim.setAttribute("display",usable ? "inline" : "none");
- const scale=usable ? width / 192 : 1;
- rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
- caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
- $("lensGuideMode").textContent=usable?"52 mm guide · At approx. 10 cm":"Align lens center with +";
-}
-function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
- const key=sourceWidth+"x"+sourceHeight;
- if(shape && shape!==key){
-  api().invalidate();lastProcessed=0;
-  if(api().state().ref){err="Return to the original screen orientation";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"warn");return;}
- }
- shape=key;err="";previewOk=true;
- nativeSource255={sw:sourceWidth,sh:sourceHeight,crop:cropWidth};
- sizeLensGuide(projectionX,sourceWidth,cropWidth);
- setPreviewVisible(true);
- processARFrame(data,w,h);
- // Refresh the badge after a valid analysis frame, not only on the XR loop.
- updateDistanceState255(latest);
-}
-async function capture(projectionX){
- if(!session||busy||api().state().complete)return;
- if(typeof window.NeedleGoNativeScreenshot!=="function"){err="This App Clip cannot return camera images · Distance only";previewOk=false;setPreviewVisible(false);range(null,false);api().notice(err,"bad");return;}
- busy=true;const id=epoch;let timer;
- try{
-  const res=await Promise.race([window.NeedleGoNativeScreenshot({image:blankLayer(),action:"return",mimeType:"image/png"}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Camera image request timed out")),5000);})]);
-  if(id!==epoch||!session)return;
-  if(typeof res?.image!=="string"||!/^data:image\/(png|jpeg|jpg);base64,/i.test(res.image))throw Error("No camera image returned");
-  const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error("Image decoding failed"));im.src=res.image;});if(id!==epoch||!session)return;
-  const ratio=im.naturalWidth/im.naturalHeight;if(im.naturalWidth<200||im.naturalHeight<200||Math.abs(ratio/(innerWidth/innerHeight)-1)>.05)throw Error("Camera resolution or aspect ratio mismatch");
-  const w=384,h=480,sw=Math.min(im.naturalWidth,im.naturalHeight*w/h),sh=sw*h/w,cv=$("arPreview255");
-  if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
-  const g=cv.getContext("2d",{willReadFrequently:true});g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,w,h);
-  const d=g.getImageData(0,0,w,h).data;let n=0,sum=0,sum2=0,opaque=0;
-  for(let i=0;i<d.length;i+=32){const v=(d[i]+d[i+1]+d[i+2])/3;sum+=v;sum2+=v*v;n++;if(d[i+3]>240)opaque++;}
-  if(opaque/n<.95||Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("Blank camera image or low light");
-  acceptPreview(d,w,h,im.naturalWidth,im.naturalHeight,sw,projectionX);
- }catch(e){if(id===epoch){err=String(e.message||e);previewOk=false;setPreviewVisible(false);range(null,false);api().notice("Camera image connection failed · "+err,"bad");}}
- finally{clearTimeout(timer);if(id===epoch)busy=false;}
-}
-
-// Android: read the pose-synchronized camera texture within the XR frame.
-// A separate base layer avoids mixing raw-camera readback with Three.js rendering.
-
-let androidReadback255=null,androidFailures255=0;
-function initAndroidReadback255(gl){
- const w=384,h=480;
- function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error("Camera shader: "+gl.getShaderInfoLog(sh));return sh;}
- const vs=shader(gl.VERTEX_SHADER,"attribute vec2 p; varying vec2 uv; void main(){uv=(p+1.0)*0.5;gl_Position=vec4(p,0.0,1.0);}");
- const fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec2 uv; uniform sampler2D cameraImage; uniform vec2 cropScale; void main(){gl_FragColor=vec4(texture2D(cameraImage,(uv-0.5)*cropScale+0.5).rgb,1.0);}");
- const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Camera program linking failed");
- const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
- const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
- gl.bindFramebuffer(gl.FRAMEBUFFER,androidFB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
- if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Analysis framebuffer creation failed");
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
- return {program,buffer,texture,position:gl.getAttribLocation(program,"p"),crop:gl.getUniformLocation(program,"cropScale"),sampler:gl.getUniformLocation(program,"cameraImage"),pixels:new Uint8Array(w*h*4),image:new ImageData(w,h)};
-}
-function destroyAndroidReadback255(){
- const r=androidReadback255,g=androidGL;if(r&&g){g.deleteProgram(r.program);g.deleteBuffer(r.buffer);g.deleteTexture(r.texture);}androidReadback255=null;androidFailures255=0;
-}
-function androidCaptureFailure255(message){
- androidFailures255++;err=message;previewOk=false;setPreviewVisible(false);range(latest,false);
- api().notice("Checking Android AR video · "+message+(androidFailures255>=6?" · Select manual mode":""),"warn");
- if(androidFailures255>=6&&!api().state().ref&&!api().state().refMode&&!api().state().complete){
-  const failedSession=session;androidFailures255=-1000;
-  setTimeout(async()=>{if(session!==failedSession||!nativeAndroid)return;try{await failedSession.end();}catch(e){}if(session===failedSession)cleanup();if(session)return;await window.ARUseManual255("AR video unavailable · Set 20 cm manually");},0);
- }
-}
-function captureAndroid(frame){
- if(!session||!androidBinding||!frame||api().state().complete||androidFailures255<0)return;
- try{
-  const pose=frame.getViewerPose(localSpace),view=pose?.views?.find(v=>v.camera);
-  if(!view){androidCaptureFailure255("Waiting for camera frame");return;}
-  const c=view.camera,gl=androidGL,W=c.width,H=c.height;
-  if(!Number.isInteger(W)||!Number.isInteger(H)||W<200||H<200||W*H>12000000)throw Error("Camera resolution unsupported");
-  if((W>H)!==(innerWidth>innerHeight))throw Error("Camera orientation mismatch");
-  const tex=androidBinding.getCameraImage(c);if(!tex)throw Error("No camera texture");
-  const w=384,h=480,sw=Math.min(W,H*w/h),sh=sw*h/w;
-  const r=androidReadback255||(androidReadback255=initAndroidReadback255(gl));
-  // Sample the browser-owned camera texture without attaching or modifying it.
-  gl.bindFramebuffer(gl.FRAMEBUFFER,androidFB);
-  try{
-   gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
-   gl.useProgram(r.program);gl.bindBuffer(gl.ARRAY_BUFFER,r.buffer);gl.enableVertexAttribArray(r.position);gl.vertexAttribPointer(r.position,2,gl.FLOAT,false,0,0);
-   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(r.sampler,0);gl.uniform2f(r.crop,sw/W,sh/H);
-   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r.pixels);
-   if(gl.getError()!==gl.NO_ERROR)throw Error("Analysis image read failed");
-  }finally{gl.bindTexture(gl.TEXTURE_2D,null);gl.disableVertexAttribArray(r.position);gl.bindFramebuffer(gl.FRAMEBUFFER,session.renderState.baseLayer?.framebuffer||null);}
-  const d=r.image.data;for(let y=0;y<h;y++){const row=(h-1-y)*w*4;d.set(r.pixels.subarray(row,row+w*4),y*w*4);}
-  let sum=0,sum2=0,n=0;
-  for(let i=0;i<d.length;i+=32){const z=(d[i]+d[i+1]+d[i+2])/3;sum+=z;sum2+=z*z;n++;}
-  if(Math.sqrt(Math.max(0,sum2/n-(sum/n)**2))<5)throw Error("Blank camera image or low light");
-  const cv=$("arPreview255");if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
-  cv.getContext("2d",{willReadFrequently:true}).putImageData(r.image,0,0);
-  androidFailures255=0;acceptPreview(d,w,h,W,H,sw,view.projectionMatrix?.[0]);
- }catch(e){androidCaptureFailure255(String(e.message||e));}
-}
-function renderARScene(){if(!nativeAndroid)renderer.render(scene,camera);}
-function pointOf(pose){const p=pose?.transform?.position;return p&&[p.x,p.y,p.z].every(Number.isFinite)?new THREE.Vector3(p.x,p.y,p.z):null;}
-function matrixOf(transform){const m=transform?.matrix;return m&&m.length===16&&Array.from(m).every(Number.isFinite)?new THREE.Matrix4().fromArray(m):null;}
-function metrics(v,ray){if(!v)return null;const axial=v.dot(ray),side=v.clone().addScaledVector(ray,-axial).length(),radial=v.length();return {axial:axial*100,side:side*100,radial:radial*100,aligned:axial>.02&&axial<2&&side<=Math.max(.015,axial*.10)};}
-// Camera view matrix and hit point are in the same local reference space.
-// When a near-field hit disappears, intersect the center ray with the previously
-// acquired stationary surface approximation. No known size or distance input.
-function trackPlane(origin,dir,point,normal){
- const den=dir.dot(normal);
- if(Math.abs(den)<.94)return null;
- const distance=point.clone().sub(origin).dot(normal)/den;
- return Number.isFinite(distance)&&distance>.06&&distance<.85?distance:null;
-}
-function resetTrack(){anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;currentPose=null;currentDir=null;refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;range(null,false);if(api().state().ref||api().state().refMode)api().invalidate();}
-function loop(t,frame){
- if(!session||!localSpace)return;
- frameCount++;
- if(!frame){range(null,false);renderARScene();return;}
- let pose=null;try{pose=frame.getViewerPose(localSpace);}catch(e){diag("Camera position error");}
- if(!pose){if(t-lastUpdate>=250){lastUpdate=t;history=[];range(null,false);display(null,"Locating camera");}renderARScene();return;}
- poseCount++;
- const p=pose.transform.position,q=pose.transform.orientation,pos=new THREE.Vector3(p.x,p.y,p.z),rot=new THREE.Quaternion(q.x,q.y,q.z,q.w);
- const view=pose.views?.[0],cam=matrixOf(view?.transform)||matrixOf(pose.transform);
- let ray=new THREE.Vector3(0,0,-1);
- if(view?.projectionMatrix?.length===16){const v=new THREE.Vector3(0,0,.5).applyMatrix4(new THREE.Matrix4().fromArray(view.projectionMatrix).invert()).normalize();if(Number.isFinite(v.x)&&v.z<-.5)ray=v;}
- // Use original scanner DOM overlay.
- if(t-lastUpdate>=100){
-  lastUpdate=t;let candidates=[],counts=[],errors=[];
-  for(const source of sources){
-   try{
-    const results=frame.getHitTestResults(source.source)||[];counts.push(source.label+" "+results.length);
-    for(const result of results){
-     const hit=result.getPose(localSpace),world=pointOf(hit);if(!world)continue;
-     const old=metrics(world.clone().sub(pos).applyQuaternion(rot.clone().invert()),new THREE.Vector3(0,0,-1));
-     const local=cam?metrics(world.clone().applyMatrix4(cam.clone().invert()),ray):null;
-     let vp=null;try{vp=pointOf(result.getPose(viewerSpace));}catch(e){}
-     const direct=metrics(vp,ray);
-     const same=vp&&vp.distanceTo(world)<.001;
-     const moved=pos.length()>.03;
-     const independent=direct&&!(same&&moved);
-     let selected=null,mode="",agreement=direct&&local?Math.abs(direct.axial-local.axial):null;
-     if(independent&&direct.aligned&&(!local?.aligned||agreement<=2.5)){selected=direct;mode="viewer";}
-     else if(local?.aligned&&(!independent||!direct.aligned||agreement<=2.5)){selected=local;mode="view";}
-     else if(old.aligned&&!local){selected=old;mode="V2";}
-     if(old.radial>2&&old.radial<300)candidates.push({kind:source.label,old,local,direct,selected,mode,agreement,same,world,independent});
-    }
-   }catch(e){errors.push(source.label+" "+String(e.message||e).slice(0,80));}
-  }
-  hitCount+=candidates.length;
-  candidates.sort((a,b)=>Number(!!b.selected)-Number(!!a.selected)||(a.selected&&b.selected?a.selected.axial-b.selected.axial:a.old.side-b.old.side));
-  const best=candidates[0],info=counts.join(" / ")+" · Pose "+poseCount;
-  const center=cam?new THREE.Vector3().setFromMatrixPosition(cam):null,dir=cam?ray.clone().transformDirection(cam):null;
-  // Prefer the view-based coordinate path which matched the screen center in V2.1.
-  const eligible=candidates.filter(c=>c.kind==="Plane"&&c.local?.aligned&&c.local.side<=1.2&&c.local.axial>=12&&c.local.axial<=75).sort((a,b)=>a.local.side-b.local.side||a.local.axial-b.local.axial);
-  const real=eligible[0]||null;
-  if(!center||!dir){resetTrack();display(null,"Camera position unavailable");diag(info);renderARScene();return;}
-  if(lastPose&&center.distanceTo(lastPose)>.09){resetTrack();display(null,"Camera moved abruptly · Reacquiring");diag(info);renderARScene();return;}
-  lastPose=center.clone();currentPose=center.clone();currentDir=dir.clone();
-  if(anchor){
-   const dist=trackPlane(center,dir,anchor.point,anchor.normal),move=center.distanceTo(anchor.origin),cross=dist===null?null:center.clone().addScaledVector(dir,dist);
-   const lateral=cross?cross.distanceTo(anchor.point):Infinity,elapsed=t-lastRealHit;
-   const mismatch=real&&dist!==null?Math.abs(real.local.axial-dist*100):null;
-   const lensPhase=api().state().ref;
-   // No new hit is needed during a short approach; do not silently accept a different surface.
-   if(dist===null||move>.45||lateral>.075||elapsed>(lensPhase?90000:20000)||(!lensPhase&&mismatch!==null&&mismatch>3)){
-    resetTrack();display(null,mismatch!==null&&mismatch>3?"Target plane changed · Aim at the entire book again":"Tracking range exceeded · Aim at the entire book again");
-    diag(info+" · Reacquiring target plane");renderARScene();return;
-   }
-   if(real&&mismatch!==null&&mismatch<=3)lastRealHit=t;
-   trackHistory.push(dist*100);trackHistory=trackHistory.slice(-3);
-   const cm=median(trackHistory),stable=trackHistory.length>=3&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
-   range(cm,stable);
-   display(cm,distanceAction(cm),distanceInBand(cm)&&stable);
-   diag(info+" · Movement "+(move*100).toFixed(1)+"cm · "+(real?"Reacquired":"No intersection for "+(elapsed/1000).toFixed(1)+" s")+(mismatch===null?"":" · Difference "+mismatch.toFixed(1)+"cm"));
-  }else if(real){
-   range(null,false);const cm=real.local.axial;
-   // Initial near-field plane acquisition: 15 to under 24 cm.
-   // Four consistent real hits are still required; actual capture stays at 20 cm.
-   const nearStart=!api().state().ref&&cm>=15&&cm<24;
-   if((cm>=24&&cm<=65)||(api().state().ref&&distanceInBand(cm))||nearStart){
-    const prev=acq[acq.length-1];
-    if(prev&&(t-prev.t>650||prev.point.distanceTo(real.world)>.022||prev.dir.dot(dir)<.99||prev.nearStart!==nearStart))acq=[];
-    acq.push({point:real.world.clone(),origin:center.clone(),dir:dir.clone(),t,nearStart,cm});acq=acq.slice(-4);
-    let nearStable=true;
-    if(nearStart&&acq.length>=4){
-     const distances=acq.map(x=>trackPlane(center,dir,x.point,dir));
-     // Plane acquisition uses the near-field range, not the final scan band.
-     // The 20 cm gate is still checked independently after the anchor exists.
-     nearStable=distances.every(x=>x!==null&&Number.isFinite(x)&&x*100>=15&&x*100<24)&&
-       Math.max(...distances)-Math.min(...distances)<=.007&&
-       Math.max(...acq.map(x=>x.cm))-Math.min(...acq.map(x=>x.cm))<=.7;
-    }
-    if(acq.length>=4&&nearStable){
-     const point=new THREE.Vector3();for(const x of acq)point.add(x.point);point.multiplyScalar(1/acq.length);
-     anchor={point,normal:dir.clone(),origin:center.clone()};lastRealHit=t;trackHistory=[];
-    }
-   }else acq=[];
-   display(cm,api().state().ref?"Aim at the same area of the same book":nearStart?(anchor?distanceAction(cm):"Checking plane ("+acq.length+"/4) · Hold the phone still"):anchor?"Target plane acquired · Move closer slowly":"Aim at the entire book and hold still ("+acq.length+"/4)");
-   diag(info+" · view "+cm.toFixed(1)+"/"+real.local.side.toFixed(1)+"cm · Target plane "+(anchor?"acquired":"searching"));
-  }else{
-   range(null,false);acq=[];
-   display(null,"Move back slightly to see the entire book");
-   diag(info+(best?" · Center axis mismatch":" · No intersection"));
-  }
- }
- renderARScene();
-}
-
- // A launch from Safari preserves the requested AR start. An App Clip grant
- // can arrive before this module is initialized, so replay it once XR exists.
- let autoTried=false,checking=false,grantVersion=0,attemptGrant=-1;
- async function probeXR(){try{xrSupported=!!(await navigator.xr?.isSessionSupported("immersive-ar"));}catch(e){xrSupported=false;}}
- probeXR().then(()=>{window.scannerXRSupported255=xrSupported;window.dispatchEvent(new Event("scanner-xr-probed"));});
- async function tryAppClipStart(){
-   if(window.ARManual255||session||starting||checking||!navigator.xr)return;
-   if(!launchRequested&&!window.ARLaunchGranted255)return;
-   if(autoTried&&attemptGrant===grantVersion)return;
-   checking=true;
-   try{
-    if(!(await navigator.xr.isSessionSupported("immersive-ar")))return;
-    if(session||starting||window.ARManual255)return;
-    autoTried=true;attemptGrant=grantVersion;
-    api().notice("Connecting ARKit camera automatically","warn");
-    const ok=await window.ARStart255();
-    if(!ok&&!session){api().notice("Auto-start blocked · Tap Start camera once","warn");}
-   }catch(e){api().notice("Check ARKit connection · Tap Start camera","warn");}
-   finally{checking=false;}
- }
- window.addEventListener("scanner-ar-granted",()=>{grantVersion++;tryAppClipStart();});
- if(launchRequested||window.ARLaunchGranted255){
-   api().notice("Connecting ARKit · Starting camera","warn");
-   let attempts=0;
-   const startTimer=setInterval(()=>{tryAppClipStart();if(session||++attempts>=60)clearInterval(startTimer);},250);
-   tryAppClipStart();
- }
-
-</script>
+<script type="module" src="./scanner-android-20.js?v=20r2" onerror="window.ARStart255=()=>window.ARUseManual255()"></script>
 </body>
 </html>

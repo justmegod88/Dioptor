@@ -16,9 +16,11 @@
 <h1 id="title">Opening your scanner</h1>
 <p id="message" role="status">Choose your device if the scanner does not open automatically.</p>
 <a class="action primary" id="chrome" hidden>Open in Chrome</a>
+<button type="button" class="action" id="copy" hidden>Copy Chrome link</button>
+<input class="action" aria-label="Scanner link" id="link" readonly hidden>
 <a class="action" id="continue" hidden>Continue in this browser</a>
 <a class="action" id="ios" href="./scanner-5-reset2-en.html?v=10c66e1">iPhone / iPad</a>
-<a class="action" id="android" href="./scanner-android-reset2-en.html?v=2efa0e5">Android</a>
+<a class="action" id="android" href="./scanner-android-reset2-en.html?v=20r2">Android</a>
 <p class="small" id="hint" hidden>If the browser does not open, use your app's menu to open the link in an external browser.</p>
 </div>
 </main>
@@ -30,7 +32,7 @@
     const ios=!android&&(/iPhone|iPad|iPod/i.test(ua)||(platform==="MacIntel"&&touches>1)||/^iOS$/i.test(uaPlatform||""));
     if(ios)return "ios";
     if(android){
-      const other=/SamsungBrowser|EdgA|OPR\/|Opera|UCBrowser|YaBrowser|MiuiBrowser|DuckDuckGo|Vivaldi|Firefox|Fennec|HuaweiBrowser|HeyTapBrowser|VivoBrowser|Puffin|Brave|GSA\/|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|;\s*wv\)|Version\/4\.0/i.test(ua);
+      const other=/SamsungBrowser|Whale|EdgA|OPR\/|Opera|UCBrowser|YaBrowser|MiuiBrowser|DuckDuckGo|Vivaldi|Firefox|Fennec|HuaweiBrowser|HeyTapBrowser|VivoBrowser|Puffin|Brave|GSA\/|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|;\s*wv\)|Version\/4\.0/i.test(ua);
       return /Chrome\/\d+/i.test(ua)&&!other?"android-chrome":"android-other";
     }
     return "other";
@@ -39,6 +41,9 @@
   const route=chooseDevice(navigator.userAgent||"",navigator.platform||"",navigator.maxTouchPoints||0,navigator.userAgentData?.platform);
   const iosURL=new URL(get("ios").getAttribute("href"),location.href);
   const androidURL=new URL(get("android").getAttribute("href"),location.href);
+  const params=new URLSearchParams(location.search);
+  for(const flag of ["manual","debug","voice"])if(params.get(flag)==="1")androidURL.searchParams.set(flag,"1");
+  get("android").href=androidURL.href;
   if(route==="ios"){location.replace(iosURL.href);return;}
   if(route==="android-chrome"){location.replace(androidURL.href);return;}
   if(route==="android-other"){
@@ -46,6 +51,12 @@
     get("message").textContent="Chrome is recommended for automatic distance measurement. If AR is unavailable, the scanner switches to manual mode.";
     get("ios").hidden=true;get("android").hidden=true;
     get("chrome").href="intent://"+androidURL.host+androidURL.pathname+androidURL.search+"#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;S.browser_fallback_url="+encodeURIComponent(androidURL.href)+";end";
+    const copy=get("copy"), link=get("link");
+    copy.hidden=false;link.value=androidURL.href;
+    copy.onclick=async()=>{
+      try{await navigator.clipboard.writeText(link.value);get("hint").textContent="Link copied. Paste it into Chrome.";}
+      catch{link.hidden=false;link.select();get("hint").textContent="Copy this link and paste it into Chrome.";}
+    };
     get("chrome").hidden=false;
     get("continue").href=androidURL.href;get("continue").hidden=false;get("hint").hidden=false;
     return;
