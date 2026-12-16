@@ -501,15 +501,20 @@ body.range-test #rangeView{display:flex!important;position:fixed;inset:0;z-index
 #rangeView section{padding:16px 20px;background:#082640eb;border-radius:18px;max-width:380px;width:100%}
 #rangeReason{font-size:13px;color:#d5eaff}
 #rangeValue{display:block;font-size:40px;font-weight:700;margin:4px;font-variant-numeric:tabular-nums}#rangeValue.ok{color:#8cebc8}
-#rangeAdvice{font-size:15px}
-#rangeAim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-shadow:0 0 4px #000;font:40px/1 system-ui}
+#rangeAdvice{font-size:15px}#rangeDetail{margin-bottom:5px;color:#c1e6ff;font-size:13px}#rangeValue.estimate{color:#ffda83}
+#rangeActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#rangeActions button{font-size:14px;padding:11px 13px;border-radius:12px}
+#markPoint,#backAuto{background:#092946e8;color:white;border:1px solid #ffffff99;min-height:44px;font-weight:600}
+#markPoint:disabled{background:#43576c;color:#c6d2db}
+#backAuto[hidden]{display:none!important}
+#rangeAim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-shadow:0 1px 4px #001d40,0 0 2px #001d40;font:500 38px/1 system-ui}
 </style>
 </head>
 <body>
 <div id="rangeView">
- <section><div id="rangeReason"></div><strong id="rangeValue">— cm</strong><div id="rangeAdvice"></div></section>
+ <section><div id="rangeReason"></div><strong id="rangeValue">— cm</strong><div id="rangeDetail"></div><div id="rangeAdvice"></div></section>
  <span id="rangeAim" aria-hidden="true">+</span>
- <button type="button" id="rangeStop">End distance test</button>
+ <div id="rangeActions"><button type="button" id="markPoint"></button><button type="button" id="backAuto" hidden>Auto</button><button type="button" id="rangeStop">End distance test</button></div>
 </div>
 
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
@@ -2411,6 +2416,6 @@ if(TARGET_ONLY){
 })();
 </script>
 
-<script type="module" src="./scanner-android-20.js?v=20r3" onerror="window.ARStart255=()=>window.ARUseManual255();if(new URLSearchParams(location.search).get('debug')==='1'){document.getElementById('arCheck').hidden=false;document.getElementById('arSupport').textContent='[MODULE] Reload to retry loading the scanner.';document.getElementById('arTestStart').hidden=true}"></script>
+<script type="module" src="./scanner-android-20.js?v=20r4" onerror="window.ARStart255=()=>window.ARUseManual255();if(new URLSearchParams(location.search).get('debug')==='1'){document.getElementById('arCheck').hidden=false;document.getElementById('arSupport').textContent='[MODULE] Reload to retry loading the scanner.';document.getElementById('arTestStart').hidden=true}"></script>
 </body>
 </html>

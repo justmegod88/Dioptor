@@ -49,13 +49,91 @@ function fitPlane(samples,ray){
  if(zs.includes(null)||spread(zs)>.006)return null;
  return {point:along(ray.o,ray.d,median(zs)),n};
 }
+// The hit's Y axis may be world-up when the platform has no surface
+// orientation. An upright book is then rejected even if its position is good.
+// Use measured positions around the centre to check the surface independently.
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function hitPosition(h,ray){
+ const m=h?.matrix;
+ if(!validMatrix(m))return null;
+ const point=axis(m,12),z=dot(sub(point,ray.o),ray.d);
+ if(!Number.isFinite(z)||z<.025||z>5)return null;
+ return {point,z,side:gap(point,along(ray.o,ray.d,z)),h};
+}
+function surfaceFromCross(center,arms,ray){
+ if(!center||arms.length!==4||arms.some(a=>!a))return null;
+ const [l,r,down,u]=arms.map(a=>a.point);
+ const dx=sub(r,l),dy=sub(u,down);
+ const w=length(dx),h=length(dy);
+ if(Math.min(w,h)<center.z*.09||Math.max(w,h)>center.z*.23)return null;
+ if(Math.abs(dot(dx,dy))>.22*w*h)return null;
+ // Symmetry and coplanarity stop the rays from bridging book and desk.
+ for(const [a,b] of [[l,r],[u,down]]){
+  if(gap(along(a,sub(b,a),.5),center.point)>Math.max(.003,.018*center.z))return null;
+ }
+ let n=unit(cross(dx,dy));
+ if(!n)return null;
+ if(dot(ray.d,n)<0)n=n.map(x=>-x);
+ if(arms.some(a=>Math.abs(dot(sub(a.point,center.point),n))>.0025))return null;
+ const z=intersect(ray,{point:center.point,n});
+ if(z===null||z<.12||z>.75||center.side>Math.max(.015,z*.09))return null;
+ return {point:center.point,n,z};
+}
+let probes=[],probesPending=false,probeViewer=null;
+function addProbes(){
+ if(!session||!probeViewer||probesPending)return;
+ probesPending=true;
+ const owner=session,space=probeViewer;
+ const specs=[['point',0,0],['left',-.075,0],['right',.075,0],['down',0,-.075],['up',0,.075]];
+ for(const [name,x,y] of specs){
+  const opts={space,entityTypes:[name==='point'?'point':'plane']};
+  try{
+   if(name!=='point'){
+    if(typeof XRRay!=='function')continue;
+    opts.offsetRay=new XRRay({x:0,y:0,z:0,w:1},{x,y,z:-1,w:0});
+   }
+   owner.requestHitTestSource(opts).then(src=>{
+    if(session===owner)probes.push({name,src});else src.cancel();
+   }).catch(()=>{});
+  }catch{}
+ }
+}
+function positionsFor(frame,src){
+ const hits=[];
+ for(const hit of frame.getHitTestResults(src)){
+  const p=hit.getPose(localSpace);
+  if(p&&!p.emulatedPosition)hits.push(p.transform);
+ }
+ return hits;
+}
+function inspectSurface(frame,ray,hits,lens){
+ const order=arr=>arr.map(h=>hitPosition(h,ray)).filter(Boolean).sort((a,b)=>a.z-b.z);
+ const centers=order(hits),center=centers[0];
+ const near=center&&center.z>=.12&&center.z<=.75;
+ const normalOK=center&&readPlane(center.h,ray);
+ if(!normalOK&&!lens)addProbes();
+ const extra={};
+ for(const {name,src} of probes){
+  try{extra[name]=order(positionsFor(frame,src));}catch{}
+ }
+ const point=extra.point?.find(p=>p.side<=Math.max(.012,p.z*.075));
+ const arms=['left','right','down','up'].map(k=>extra[k]?.[0]);
+ const fromCross=near&&!normalOK?surfaceFromCross(center,arms,ray):null;
+ const foreground=!lens&&point&&(!center||point.z<center.z-.015);
+ const raw=foreground?point:center;
+ const reason=!raw?hits.length?'invalid':'search':raw.side>Math.max(.015,raw.z*.09)?'offset':
+    raw.z>.65?'far':raw.z<.15?'back':foreground?'feature':!normalOK&&!fromCross?'unconfirmed':'finding';
+ return {raw,reason,foreground,fromCross,count:arms.filter(Boolean).length,
+   method:foreground?'point':fromCross?'cross':normalOK?'plane':center?'raw':'none'};
+}
+
 class BookTracker{
  constructor(){this.clear();}
  clear(){
   this.anchor=null;this.hits=[];this.recent=[];this.prev=null;
   this.lastHit=-Infinity;this.misses=0;this.lastTime=-Infinity;
  }
- sample(t,ray,hits,lens){
+ sample(t,ray,hits,lens,observed=null){
   const stop=(reason,reset=false)=>{
    this.recent=[];
    if(reset)this.clear();
@@ -68,11 +146,21 @@ class BookTracker{
   // Ignore a foreground lens during the lens phase. Never move the book
   // anchor onto it. A flat sheet avoids ambiguity with the table below.
   const planes=hits.map(h=>readPlane(h,ray)).filter(Boolean).sort((a,b)=>a.z-b.z);
+  if(!lens&&observed?.raw&&observed.method==='raw'){
+   // Never use a farther plane through an unverified foreground hit.
+   this.hits=[];
+   return stop(observed.reason,!!this.anchor&&++this.misses>=3);
+  }
+  if(observed?.foreground){
+   this.hits=[];
+   return stop('feature',!!this.anchor&&++this.misses>=3);
+  }
+  if(observed?.fromCross)planes.unshift(observed.fromCross);
   if(!this.anchor){
    const first=planes[0];
    if(!first||first.z<.15||first.z>.65){
     this.hits=[];
-    return stop(first&&first.z<.15?'back':hits.length&&!first?'parallel':'search');
+    return stop(first&&first.z<.15?'back':first&&first.z>.65?'far':observed?.reason||'search');
    }
    this.hits.push(first);this.hits=this.hits.slice(-4);
    const fit=fitPlane(this.hits,ray);
@@ -119,6 +207,11 @@ const $=id=>document.getElementById(id),api=()=>window.AROptics255;
 const korean=document.documentElement.lang==='ko',msg=(en,ko)=>korean?ko:en;
 const debug=new URLSearchParams(location.search).get('debug')==='1';
 const hint={
+ far:msg('Distant surface · Aim at the printed letters','먼 곳이 잡혔어요 · +를 표지 글자에 맞춰 주세요'),
+ offset:msg('Aim the + at the centre of the print','+를 글자 중앙에 맞춰 주세요'),
+ invalid:msg('No usable position · Move sideways slowly','위치 확인 중 · 천천히 좌우로 이동해 주세요'),
+ feature:msg('Print detected · Move sideways slowly','특징점 감지 · 좌우로 천천히 움직여 주세요'),
+ unconfirmed:msg('Surface direction unclear · Move sideways','표면 방향 확인 중 · 좌우로 살짝 이동해 주세요'),
  search:msg('Move gently side to side at 30–40 cm','30~40cm에서 천천히 좌우로 움직여 주세요'),
  locate:msg('Keep the printed page in view','글자가 있는 면을 비춰 주세요'),
  finding:msg('Checking the surface','표면 확인 중'),
@@ -157,10 +250,11 @@ function display(){
  const green=ready()&&!restoreHint;
  const badge=$('arDistance255'),state=$('arDistanceState255');
  badge.classList.remove('hidden');badge.classList.toggle('good',green);
- $('arValue255').textContent=Number.isFinite(reading.cm)?reading.cm.toFixed(1)+' cm':'— cm';
+ $('arValue255').textContent=Number.isFinite(reading.cm)?reading.cm.toFixed(1)+' cm':
+   Number.isFinite(reading.estimate)?'≈ '+reading.estimate.toFixed(1)+' cm':'— cm';
  const sway=key==='search'&&!st.ref&&!st.refMode;
  $('arSwayHint255').classList.toggle('is-visible255',sway);
- let detail=hint[key]+(key==='finding'?' '+tracker.hits.length+'/4':'');
+ let detail=(Number.isFinite(reading.estimate)?msg('Unverified · ','미확인 · '):'')+hint[key]+(key==='finding'?' '+tracker.hits.length+'/4':'');
  if(debug&&Number.isFinite(reading.tilt))detail+=' · '+reading.tilt.toFixed(1)+'° · '+(Number.isFinite(reading.live)?'AR '+reading.live.toFixed(2):Math.round(reading.age)+' ms');
  if(state.textContent!==detail)state.textContent=detail;
  state.classList.remove('hidden');
@@ -172,6 +266,7 @@ function resetCapture(){
  if(!api().state().complete)api().invalidate();
 }
 function loseTracking(){
+ if(rangeOnly)autoMode();
  tracker.clear();rayNow=null;reading={reason:'recheck'};rangeAt=-Infinity;
  const st=api().state();
  if(st.ref||st.refMode){restoreHint=st.ref;resetCapture();}
@@ -210,20 +305,24 @@ function updateRange(t,frame){
  const pose=frame.getViewerPose(localSpace);
  const view=pose?.views?.[0];
  const ray=pose&&!pose.emulatedPosition&&(!session.visibilityState||session.visibilityState==='visible')?cameraRay(view):null;
- const hits=[];
- if(ray){
-  for(const hit of frame.getHitTestResults(source)){
-   const p=hit.getPose(localSpace);
-   if(p&&!p.emulatedPosition)hits.push(p.transform);
+ const hits=ray?positionsFor(frame,source):[];
+ const st=api().state();
+ const observed=ray?inspectSurface(frame,ray,hits,st.ref):null;
+ const sample=tracker.sample(t,ray,hits,st.ref,observed);
+ if(sample.reset&&(st.ref||st.refMode)){restoreHint=st.ref;resetCapture();}
+ if(rangeOnly&&(!ray||sample.reset)&&marks?.first)autoMode();
+ rayNow=ray;reading=sample;rangeAt=performance.now();
+ if(observed){
+  reading.method=observed.method;reading.count=observed.count;
+  // A single hit may belong to the background. Never send this display-only
+  // value to BookTracker, calibration, lens capture or the save gate.
+  if(!Number.isFinite(sample.cm)&&observed.raw&&!st.ref){
+   reading.estimate=observed.raw.z*100;
   }
  }
- const st=api().state();
- const sample=tracker.sample(t,ray,hits,st.ref);
- if(sample.reset&&(st.ref||st.refMode)){restoreHint=st.ref;resetCapture();}
- rayNow=ray;reading=sample;rangeAt=performance.now();
  if(restoreHint&&sample.ready){
   // A lost book must not be recaptured through the glasses.
-  reading={...sample,ready:false};
+  reading={...reading,ready:false};
  }
  refreshGate();display();
 }
@@ -425,17 +524,90 @@ function startChecks(){
   else report();
  }).catch(e=>{support='?';if(!failure&&!session&&!starting)issue('AR-CHECK',e,allowAR);});
 }
+// Optional distance-only check for a cover which ARCore never maps as a plane.
+// Two user-confirmed rays through the same stationary printed detail.
+// This estimate is never shared with the optical capture code.
+function triangulate(a,b){
+ const v=sub(b.o,a.o),c=dot(a.d,b.d),den=1-c*c;
+ if(c<=0||den<.0225||length(cross(v,a.d))<.055)return null;
+ const u=dot(a.d,v),w=dot(b.d,v);
+ const z1=(u-c*w)/den,z2=(c*u-w)/den;
+ if(![z1,z2].every(z=>Number.isFinite(z)&&z>.08&&z<.85))return null;
+ const p=along(a.o,a.d,z1),q=along(b.o,b.d,z2);
+ if(gap(p,q)>.004)return null;
+ return along(p,sub(q,p),.5);
+}
+let marks=null;
+const markButton=$('markPoint'),backButton=$('backAuto');
+function autoMode(){
+ marks=null;
+ markButton.textContent=msg('Use the same letter twice','같은 글자로 거리 재기');
+ markButton.disabled=false;backButton.hidden=true;
+}
+function guideMarks(){
+ const current=rayNow&&performance.now()-rangeAt<350?rayNow:null;
+ const first=marks.first;
+ let advice=msg('Aim + at one corner of a printed letter.','글자 모서리 한 곳에 +를 맞춰 주세요.');
+ let cm=null;
+ markButton.disabled=!current;
+ if(!current)advice=hint.locate;
+ else if(marks.point){
+  const delta=sub(marks.point,current.o);
+  const z=dot(delta,current.d);
+  const off=length(cross(delta,current.d));
+  if(z>.06&&z<.85&&off<.035){
+   cm=length(delta)*100;
+   advice=msg('Keep + on that corner. Move the phone only.','같은 모서리에 +를 맞추고 폰만 움직여 주세요.');
+  }else advice=msg('Aim + back at the same corner.','처음 선택한 글자 모서리를 다시 비춰 주세요.');
+ }else if(first){
+  const moved=length(cross(sub(current.o,first.o),first.d));
+  markButton.disabled=moved<.055;
+  if(moved<.055)advice=msg('Move sideways about 8 cm. Keep the book still.','책은 고정하고 폰을 옆으로 약 8cm 옮겨 주세요.');
+  else advice=marks.retry?msg('Try a little farther sideways and re-aim.','조금 더 옆으로 이동해 같은 모서리에 다시 맞춰 주세요.'):
+   msg('Turn the phone to aim + at the same corner.','폰을 돌려 처음과 같은 모서리에 +를 맞춰 주세요.');
+ }
+ $('rangeValue').textContent=Number.isFinite(cm)?'≈ '+cm.toFixed(1)+' cm':'— cm';
+ $('rangeValue').classList.remove('ok');$('rangeValue').classList.add('estimate');
+ $('rangeDetail').textContent=marks.point?msg('Two-view estimate only','두 위치에서 추정한 거리'):(first?'2 / 2':'1 / 2');
+ $('rangeAdvice').textContent=advice;
+}
+markButton.onclick=()=>{
+ if(!session||!rangeOnly)return;
+ if(!marks||marks.point){
+  marks={};backButton.hidden=false;
+  markButton.textContent=msg('Mark first position','첫 위치 지정');
+ }else if(rayNow&&performance.now()-rangeAt<350){
+  if(!marks.first){
+   marks.first=rayNow;
+   markButton.textContent=msg('Mark second position','두 번째 위치 지정');
+  }else{
+   marks.point=triangulate(marks.first,rayNow);
+   marks.retry=!marks.point;
+   if(marks.point)markButton.textContent=msg('Measure again','다시 재기');
+  }
+ }
+ guideMarks();
+};
+backButton.onclick=()=>{autoMode();updateTest();};
+
 function showRange(reason){
+ autoMode();
  rangeOnly=true;previewOk=false;lastProcessed=-Infinity;restoreHint=false;
  document.body.classList.add('range-test');
  $('rangeReason').textContent=reason||distanceLabel;
  $('rangeValue').textContent='— cm';
  $('rangeAdvice').textContent=hint.search;
- $('rangeValue').classList.remove('ok');
+ $('rangeValue').classList.remove('ok','estimate');$('rangeDetail').textContent='';
 }
 function updateTest(){
- const cm=reading.cm;
- $('rangeValue').textContent=Number.isFinite(cm)?cm.toFixed(1)+' cm':'— cm';
+ if(marks){guideMarks();return;}
+ const cm=reading.cm??reading.estimate;
+ const tentative=Number.isFinite(reading.estimate);
+ $('rangeValue').textContent=Number.isFinite(cm)?(tentative?'≈ ':'')+cm.toFixed(1)+' cm':'— cm';
+ const label={point:msg('Feature','특징점'),cross:msg('5 hits','5지점'),plane:msg('Plane','평면'),raw:msg('Centre','중앙점'),none:msg('Searching','탐색 중')};
+ $('rangeDetail').textContent=(tentative?msg('Unverified distance · ','미확인 거리 · '):'')+
+    (label[reading.method]||'')+(reading.method==='raw'?' · '+msg('Nearby ','주변 ')+reading.count+'/4':'');
+ $('rangeValue').classList.toggle('estimate',tentative);
  $('rangeValue').classList.toggle('ok',!!reading.ready);
  $('rangeAdvice').textContent=(hint[reading.reason]||hint.search)+(Number.isFinite(reading.tilt)?' · '+reading.tilt.toFixed(1)+'°':'');
 }
@@ -443,6 +615,7 @@ $('rangeStop').onclick=()=>{if(rangeOnly&&session)session.end().catch(()=>window
 
 let videoHint='';
 function cleanup(){
+ autoMode();
  const wasTest=rangeOnly&&!document.body.classList.contains('ar-camera255');
  rangeOnly=false;document.body.classList.remove('range-test');
  $('arTestStart').disabled=false;
@@ -450,6 +623,8 @@ function cleanup(){
  if(androidRAF!==null&&session)try{session.cancelAnimationFrame(androidRAF);}catch{}
  androidRAF=null;
  if(source)try{source.cancel();}catch{}
+ for(const probe of probes)try{probe.src.cancel();}catch{}
+ probes=[];probesPending=false;probeViewer=null;
  source=null;session=null;localSpace=null;
  destroyAndroidReadback255();
  if(androidGL&&androidFB)androidGL.deleteFramebuffer(androidFB);
@@ -536,7 +711,7 @@ window.ARStart255=async function(test=false){
    plane=await ss.requestHitTestSource({space:viewer});
   }
   if(id!==epoch){plane.cancel();return false;}
-  source=plane;localSpace=local;
+  source=plane;localSpace=local;probeViewer=viewer;
   local.addEventListener('reset',()=>{if(session===ss&&!api().state().complete)loseTracking();});
   ss.addEventListener('visibilitychange',()=>{
    if(session===ss&&ss.visibilityState!=='visible'&&!api().state().complete){loseTracking();display();}
