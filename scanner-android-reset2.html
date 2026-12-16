@@ -500,6 +500,10 @@ body.range-test #rangeView{display:flex!important;position:fixed;inset:0;z-index
 #rangeReason{font-size:13px;color:#d5eaff}
 #rangeValue{display:block;font-size:40px;font-weight:700;margin:4px;font-variant-numeric:tabular-nums}#rangeValue.ok{color:#8cebc8}
 #rangeAdvice{font-size:15px}#rangeDetail{margin-bottom:5px;color:#c1e6ff;font-size:13px}#rangeValue.estimate{color:#ffda83}
+#rangeBottom{max-width:400px;width:100%}
+#rulerNote{white-space:pre-line;background:#082640ed;color:white;font-size:14px;line-height:1.5;border-radius:12px;margin:0 auto 10px;padding:10px 12px}
+#rulerCheck{background:white;border:1px solid #a8c8e7;color:#005eb8;font-weight:650}
+#rulerCheck[hidden],#rulerNote[hidden]{display:none!important}
 #rangeActions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 #rangeActions button{font-size:14px;padding:11px 13px;border-radius:12px}
 #markPoint,#backAuto{background:#092946e8;color:white;border:1px solid #ffffff99;min-height:44px;font-weight:600}
@@ -512,7 +516,8 @@ body.range-test #rangeView{display:flex!important;position:fixed;inset:0;z-index
 <div id="rangeView">
  <section><div id="rangeReason"></div><strong id="rangeValue">— cm</strong><div id="rangeDetail"></div><div id="rangeAdvice"></div></section>
  <span id="rangeAim" aria-hidden="true">+</span>
- <div id="rangeActions"><button type="button" id="markPoint"></button><button type="button" id="backAuto" hidden>자동으로</button><button type="button" id="rangeStop">거리 테스트 종료</button></div>
+ <div id="rangeBottom"><div id="rulerNote" hidden aria-live="polite"></div>
+ <div id="rangeActions"><button type="button" id="rulerCheck"></button><button type="button" id="markPoint"></button><button type="button" id="backAuto" hidden>자동으로</button><button type="button" id="rangeStop">거리 테스트 종료</button></div></div>
 </div>
 
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
@@ -2421,6 +2426,6 @@ if(TARGET_ONLY){
 })();
 </script>
 
-<script type="module" src="./scanner-android-20.js?v=20r4" onerror="window.ARStart255=()=>window.ARUseManual255();if(new URLSearchParams(location.search).get('debug')==='1'){document.getElementById('arCheck').hidden=false;document.getElementById('arSupport').textContent='[MODULE] 진단 파일을 불러오지 못했어요. 새로고침해 주세요.';document.getElementById('arTestStart').hidden=true}"></script>
+<script type="module" src="./scanner-android-20.js?v=20r5" onerror="window.ARStart255=()=>window.ARUseManual255();if(new URLSearchParams(location.search).get('debug')==='1'){document.getElementById('arCheck').hidden=false;document.getElementById('arSupport').textContent='[MODULE] 진단 파일을 불러오지 못했어요. 새로고침해 주세요.';document.getElementById('arTestStart').hidden=true}"></script>
 </body>
 </html>
