@@ -144,13 +144,14 @@ let paused=true,restoreHint=false,frameErrorCount=0;
 const nativeLiveWanted255=new URLSearchParams(location.search).get('preview')!=='snapshot';
 let maskRAF=0;
 function ready(){
- return !!session&&(!session.visibilityState||session.visibilityState==='visible')&&previewOk&&reading.ready===true&&performance.now()-rangeAt<350&&!api().state().complete;
+ return !rangeOnly&&!!session&&(!session.visibilityState||session.visibilityState==='visible')&&previewOk&&reading.ready===true&&performance.now()-rangeAt<350&&!api().state().complete;
 }
 window.ARReady255=ready;
 window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<900;
 function display(){
  const st=api().state();
  if(!session||st.complete)return;
+ if(rangeOnly){updateTest();return;}
  const key=!previewOk?(videoHint||'video'):restoreHint?'reset':reading.reason||'search';
  $('confirmPage255').hidden=!restoreHint;
  const green=ready()&&!restoreHint;
@@ -371,8 +372,80 @@ function captureAndroid(frame){
   androidFailures255=0;acceptPreview(d,w,h,W,H,sw,view.projectionMatrix?.[0]);
  }catch(e){androidCaptureFailure255(String(e.message||e));}
 }
+// Check capabilities separately. Surface tracking does not need raw camera pixels.
+let rangeOnly=false,phase='XR',support='…',failure='';
+const rawCameraAPI=()=>typeof XRWebGLBinding==='function'&&typeof XRWebGLBinding.prototype.getCameraImage==='function';
+const xrAvailable=()=>typeof navigator.xr?.requestSession==='function';
+const requiresAR=msg('Check Google Play Services for AR and your phone’s ARCore support.','Google Play AR 서비스의 설치·업데이트와 기기의 ARCore 지원 여부를 확인해 주세요.');
+const allowAR=msg('Check AR and camera permissions in Chrome’s site settings, then try again.','Chrome 사이트 설정에서 증강 현실과 카메라 권한을 확인한 뒤 다시 시도해 주세요.');
+const distanceLabel=msg('Distance only · Lens scanning off','거리만 측정 중 · 도수 분석 꺼짐');
+const diagPanel=$('arCheck');
+function report(){
+ if(!debug)return;
+ const summary=msg('Basic AR support','기본 AR 지원')+' '+support+'  ·  '+msg('Camera API','분석 영상 API')+' '+(rawCameraAPI()?msg('present','있음'):msg('absent','없음'));
+ $('arSupport').textContent=summary;
+ $('arIssue').textContent=failure;
+ $('arIssue').hidden=!failure;
+ $('arService').hidden=!failure&&!['NO','OFF'].includes(support);
+}
+function issue(stage,e,help){
+ if(!debug)return;
+ failure='['+stage+(e?.name?' · '+e.name:'')+'] '+help;
+ report();
+ if(!session)diagPanel.scrollIntoView({block:'center'});
+}
+function startChecks(){
+ if(!debug)return;
+ diagPanel.hidden=false;
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios){
+  $('arCheckTitle').textContent=msg('Open the iPhone scanner','아이폰용 스캐너를 열어 주세요');
+  $('arSupport').textContent=msg('This test is for Android Chrome.','이 진단은 안드로이드 Chrome용입니다.');
+  $('arTestStart').hidden=true;$('arIphone').hidden=false;return;
+ }
+ $('arTestStart').onclick=()=>{
+  if(session||starting)return;
+  if(!$('vid').classList.contains('hidden')||api().state().complete){
+   const link=new URL(location.href);
+   link.searchParams.delete('manual');link.searchParams.set('debug','1');
+   location.assign(link.href);return;
+  }
+  window.ARStart255(true);
+ };
+ if(!isSecureContext||!xrAvailable()){
+  support='OFF';
+  issue(!isSecureContext?'HTTPS':'WEBXR',null,!isSecureContext?msg('Open this page over HTTPS.','HTTPS 주소로 다시 열어 주세요.'):requiresAR);
+  return;
+ }
+ report();
+ if(typeof navigator.xr.isSessionSupported!=='function'){support='?';report();return;}
+ navigator.xr.isSessionSupported('immersive-ar').then(ok=>{
+  support=ok?'OK':'NO';
+  if(!ok&&!failure&&!session&&!starting)issue('AR-SUPPORT',null,requiresAR);
+  else report();
+ }).catch(e=>{support='?';if(!failure&&!session&&!starting)issue('AR-CHECK',e,allowAR);});
+}
+function showRange(reason){
+ rangeOnly=true;previewOk=false;lastProcessed=-Infinity;restoreHint=false;
+ document.body.classList.add('range-test');
+ $('rangeReason').textContent=reason||distanceLabel;
+ $('rangeValue').textContent='— cm';
+ $('rangeAdvice').textContent=hint.search;
+ $('rangeValue').classList.remove('ok');
+}
+function updateTest(){
+ const cm=reading.cm;
+ $('rangeValue').textContent=Number.isFinite(cm)?cm.toFixed(1)+' cm':'— cm';
+ $('rangeValue').classList.toggle('ok',!!reading.ready);
+ $('rangeAdvice').textContent=(hint[reading.reason]||hint.search)+(Number.isFinite(reading.tilt)?' · '+reading.tilt.toFixed(1)+'°':'');
+}
+$('rangeStop').onclick=()=>{if(rangeOnly&&session)session.end().catch(()=>window.ARStop255());};
+
 let videoHint='';
 function cleanup(){
+ const wasTest=rangeOnly&&!document.body.classList.contains('ar-camera255');
+ rangeOnly=false;document.body.classList.remove('range-test');
+ $('arTestStart').disabled=false;
  epoch++;starting=false;
  if(androidRAF!==null&&session)try{session.cancelAnimationFrame(androidRAF);}catch{}
  androidRAF=null;
@@ -388,7 +461,8 @@ function cleanup(){
  $('arSwayHint255').classList.remove('is-visible255');
  $('confirmPage255').hidden=true;
  document.body.classList.remove('ar-camera255','ar-native-window255');
- api().end();
+ if(!wasTest)api().end();
+ if(debug&&$('arTestStart').hidden===false)report();
 }
 $('confirmPage255').addEventListener('click',()=>{
  if(!session||!restoreHint)return;
@@ -397,7 +471,7 @@ $('confirmPage255').addEventListener('click',()=>{
 window.ARStop255=()=>{
  const ss=session;
  if(ss){cleanup();ss.end().catch(()=>{});}
- else if(starting){epoch++;starting=false;}
+ else if(starting){epoch++;starting=false;$('arTestStart').disabled=false;}
 };
 function animate(ss,t,frame){
  if(session!==ss)return;
@@ -407,12 +481,15 @@ function animate(ss,t,frame){
    const capture=t-lastFrameAt>=480;
    // Update range on the exact frame used for optical analysis.
    if(t-lastUpdate>=95||capture){lastUpdate=t;updateRange(t,frame);}
-   if(capture){lastFrameAt=t;captureAndroid(frame);}
+   if(capture){lastFrameAt=t;if(!rangeOnly)captureAndroid(frame);}
   }
   frameErrorCount=0;
  }catch(e){
   reading={reason:'locate'};refreshGate();display();
-  if(++frameErrorCount>=15)fallbackVideo(ss);
+  if(++frameErrorCount>=15){
+   issue('FRAME',e,msg('Unable to track the surface. Restart the test.','표면을 추적할 수 없어요. 테스트를 다시 시작해 주세요.'));
+   if(debug)ss.end().catch(()=>window.ARStop255());else fallbackVideo(ss);
+  }
  }finally{
   const gl=androidGL,layer=ss.renderState.baseLayer;
   if(gl&&layer){
@@ -421,12 +498,18 @@ function animate(ss,t,frame){
   }
  }
 }
-window.ARStart255=async function(){
+window.ARStart255=async function(test=false){
  if(session)return true;
  if(starting)return false;
  const xr=navigator.xr;
- if(!xr||typeof XRWebGLBinding!=='function'||typeof XRWebGLBinding.prototype.getCameraImage!=='function')
+ if(!xrAvailable()||!isSecureContext){
+  if(debug){issue(isSecureContext?'WEBXR':'HTTPS',null,requiresAR);return false;}
   return window.ARUseManual255(manualHint);
+ }
+ const distanceRequest=debug&&(test===true||!rawCameraAPI());
+ if(!debug&&!rawCameraAPI())return window.ARUseManual255(manualHint);
+ if(debug){failure='';report();$('arTestStart').disabled=true;}
+ phase='SESSION';
  const id=++epoch;
  starting=true;
  let ss;
@@ -434,31 +517,58 @@ window.ARStart255=async function(){
   // Keep requestSession in the button gesture. Session support alone does
   // not guarantee that camera pixels, overlay and hit tests are available.
   ss=await xr.requestSession('immersive-ar',{
-   requiredFeatures:['hit-test','camera-access','dom-overlay'],domOverlay:{root:document.body}
+   requiredFeatures:debug?['hit-test','dom-overlay']:['hit-test','camera-access','dom-overlay'],
+   optionalFeatures:debug&&!distanceRequest?['camera-access']:[],domOverlay:{root:document.body}
   });
   if(id!==epoch){await ss.end();return false;}
   session=ss;
   ss.addEventListener('end',()=>{if(session===ss)cleanup();},{once:true});
+  phase='OVERLAY';
   if(!ss.domOverlayState)throw Error('Overlay unavailable');
+  phase='SPACE';
   const [viewer,local]=await Promise.all([ss.requestReferenceSpace('viewer'),ss.requestReferenceSpace('local')]);
   if(id!==epoch)return false;
-  const plane=await ss.requestHitTestSource({space:viewer,entityTypes:['plane']});
+  phase='HIT-TEST';
+  let plane;
+  try{plane=await ss.requestHitTestSource({space:viewer,entityTypes:['plane']});}
+  catch(e){
+   if(!['NotSupportedError','TypeError'].includes(e.name)||id!==epoch)throw e;
+   plane=await ss.requestHitTestSource({space:viewer});
+  }
   if(id!==epoch){plane.cancel();return false;}
   source=plane;localSpace=local;
   local.addEventListener('reset',()=>{if(session===ss&&!api().state().complete)loseTracking();});
   ss.addEventListener('visibilitychange',()=>{
    if(session===ss&&ss.visibilityState!=='visible'&&!api().state().complete){loseTracking();display();}
   });
+  phase='WEBGL';
   const canvas=document.createElement('canvas');
   const gl=canvas.getContext('webgl',{xrCompatible:true,alpha:true});
   if(!gl)throw Error('WebGL unavailable');
   if(gl.makeXRCompatible)await gl.makeXRCompatible();
   if(id!==epoch)return false;
-  androidGL=gl;androidBinding=new XRWebGLBinding(ss,gl);androidFB=gl.createFramebuffer();
-  if(!androidFB)throw Error('Framebuffer unavailable');
+  androidGL=gl;
+  phase='LAYER';
   ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,gl,{alpha:true})});
-  api().begin();document.body.classList.add('ar-camera255');
-  setPreviewVisible(false);starting=false;display();
+  const skipVideo=distanceRequest||(debug&&ss.enabledFeatures&&!Array.from(ss.enabledFeatures).includes('camera-access'));
+  if(!skipVideo){
+   phase='CAMERA';
+   try{
+    androidBinding=new XRWebGLBinding(ss,gl);androidFB=gl.createFramebuffer();
+    if(!androidFB)throw Error('Framebuffer unavailable');
+   }catch(e){
+    if(!debug)throw e;
+    androidBinding=null;
+   }
+  }
+  support='OK';
+  if(!androidBinding){
+   if(test!==true)issue('CAMERA',null,msg('Distance works without lens video.','도수 분석 영상이 연결되지 않아 거리만 테스트합니다.'));
+   showRange(test===true?distanceLabel:'[CAMERA] '+distanceLabel);
+  }else{
+   api().begin();document.body.classList.add('ar-camera255');setPreviewVisible(false);
+  }
+  starting=false;display();
   androidRAF=ss.requestAnimationFrame((t,frame)=>animate(ss,t,frame));
   return true;
  }catch(e){
@@ -469,6 +579,17 @@ window.ARStart255=async function(){
    try{await ss.end();}catch{}
    if(epoch!==closed||window.ARManual255)return false;
   }else starting=false;
+  $('arTestStart').disabled=false;
+  if(debug){
+   const permission=['NotAllowedError','SecurityError'].includes(e?.name);
+   const help=permission?allowAR:phase==='SESSION'&&support!=='OK'?requiresAR:
+    phase==='SESSION'&&e?.name==='NotSupportedError'?msg('Chrome could not start AR with surface tracking and on-screen controls. Check Chrome and AR services.','Chrome에서 표면 추적과 화면 표시를 함께 시작하지 못했어요. Chrome과 AR 서비스 업데이트를 확인해 주세요.'):
+    phase==='HIT-TEST'?msg('Surface tracking could not start. Check Chrome and AR services.','표면 추적을 시작하지 못했어요. Chrome과 AR 서비스를 확인해 주세요.'):
+    msg('Close other camera apps, update Chrome and AR services, then try again.','다른 카메라 앱을 닫고 Chrome과 AR 서비스를 업데이트한 뒤 다시 시도해 주세요.');
+   issue(phase,e,help);
+   api().notice(msg('See the AR check above','위의 AR 진단 내용을 확인해 주세요'),'warn');
+   return false;
+  }
   if(['NotAllowedError','SecurityError'].includes(e?.name)){
    api().notice(msg('Allow AR and camera access in Chrome, then tap again','Chrome에서 AR과 카메라 권한을 허용하고 다시 눌러 주세요'),'warn');
    return false;
@@ -490,5 +611,12 @@ async function fallbackVideo(ss){
 function androidCaptureFailure255(message){
  androidFailures255++;previewOk=false;setPreviewVisible(false);refreshGate();
  videoHint=message==='low-light'?'light':'video';display();
- if(androidFailures255>=10&&videoHint!=='light')fallbackVideo(session);
+ if(androidFailures255>=10&&videoHint!=='light'){
+  if(debug&&!api().state().ref&&!api().state().refN){
+   issue('VIDEO',null,msg('No analysis video. Distance only.','분석용 영상을 읽지 못해 거리만 테스트합니다.'));
+   showRange('[VIDEO] '+distanceLabel);updateTest();
+  }else fallbackVideo(session);
+ }
 }
+
+startChecks();

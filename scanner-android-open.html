@@ -16,7 +16,7 @@
 (function(){
  const params=new URLSearchParams(location.search);
  const v=params.get("version")==="1"?"1":"2";
- const files={"1":"scanner-android-reset2.html?v=20r2","2":"scanner-android-groups.html?v=3905eab"};
+ const files={"1":"scanner-android-reset2.html?v=20r3","2":"scanner-android-groups.html?v=3905eab"};
  const target=new URL(files[v],location.href);
  for(const flag of ["manual","debug","voice"])if(params.get(flag)==="1")target.searchParams.set(flag,"1");
  const ua=navigator.userAgent||"";

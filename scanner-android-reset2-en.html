@@ -487,9 +487,31 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
 @media(prefers-reduced-motion:reduce){#arSwayHint255 .sway-phone255{animation:none}}
 #confirmPage255{position:absolute;z-index:8;bottom:82px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#005eb8;color:white;border-radius:12px;padding:12px 16px;border:1px solid #ffffff80;font-size:14px}
 #confirmPage255[hidden]{display:none!important}
+
+#arCheck{background:#fff;border:1px solid #c8deef;padding:15px;border-radius:16px;color:#143850;margin:12px 0;font-size:14px;line-height:1.45}
+#arCheckTitle{font-size:16px}#arSupport{color:#36668d;margin:4px 0}
+#arIssue{background:#fff4df;padding:10px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#arCheck a{color:#005eb8;font-size:13px}
+#arTestStart,#rangeStop{background:#005eb8;color:#fff;border:none;border-radius:10px;padding:12px 16px;font-weight:650;font-size:15px;min-height:44px}
+#arTestStart{width:100%;margin:10px auto 0}
+#rangeView,#arCheck [hidden],#arCheck[hidden],body.ar-camera255 #arCheck,body.scan-results-view255 #arCheck{display:none!important}
+html:has(body.range-test),body.range-test{background:transparent!important}
+body.range-test>.wrap,body.range-test #arBackplate255{display:none!important}
+body.range-test #rangeView{display:flex!important;position:fixed;inset:0;z-index:200;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;color:white;padding:calc(24px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));background:transparent}
+#rangeView section{padding:16px 20px;background:#082640eb;border-radius:18px;max-width:380px;width:100%}
+#rangeReason{font-size:13px;color:#d5eaff}
+#rangeValue{display:block;font-size:40px;font-weight:700;margin:4px;font-variant-numeric:tabular-nums}#rangeValue.ok{color:#8cebc8}
+#rangeAdvice{font-size:15px}
+#rangeAim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-shadow:0 0 4px #000;font:40px/1 system-ui}
 </style>
 </head>
 <body>
+<div id="rangeView">
+ <section><div id="rangeReason"></div><strong id="rangeValue">— cm</strong><div id="rangeAdvice"></div></section>
+ <span id="rangeAim" aria-hidden="true">+</span>
+ <button type="button" id="rangeStop">End distance test</button>
+</div>
+
 <svg id="arBackplate255" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><defs><linearGradient id="arBackGradient255" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient></defs><path id="arBackPath255" fill="url(#arBackGradient255)" fill-rule="evenodd"/></svg>
 <div class="wrap">
 
@@ -517,6 +539,15 @@ body.ar-camera255 #arSwayHint255.is-visible255{display:block}
     </div>
     <div class="scanner-hero"><h2 class="scanner-name">Scanner</h2></div>
   </header>
+  <section hidden id="arCheck">
+    <strong id="arCheckTitle">Android AR check</strong>
+    <div id="arSupport" role="status">Checking support</div>
+    <div id="arIssue" role="alert" hidden></div>
+    <a id="arService" hidden href="https://play.google.com/store/apps/details?id=com.google.ar.core" target="_blank" rel="noopener">Check Google Play Services for AR</a>
+    <a id="arIphone" hidden href="./scanner-5-reset2-en.html">Open iPhone 20 cm scanner</a>
+    <button type="button" id="arTestStart">Test AR distance only</button>
+  </section>
+
 
   <!-- 2. 좌우 선택 -->
   <div class="scanner-heading"><div class="eye-sel">
@@ -2380,6 +2411,6 @@ if(TARGET_ONLY){
 })();
 </script>
 
-<script type="module" src="./scanner-android-20.js?v=20r2" onerror="window.ARStart255=()=>window.ARUseManual255()"></script>
+<script type="module" src="./scanner-android-20.js?v=20r3" onerror="window.ARStart255=()=>window.ARUseManual255();if(new URLSearchParams(location.search).get('debug')==='1'){document.getElementById('arCheck').hidden=false;document.getElementById('arSupport').textContent='[MODULE] Reload to retry loading the scanner.';document.getElementById('arTestStart').hidden=true}"></script>
 </body>
 </html>
