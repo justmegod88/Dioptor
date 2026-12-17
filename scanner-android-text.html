@@ -40,8 +40,8 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 #actions{display:flex;gap:8px;justify-content:center}
 #tools button{padding:9px 13px;font-size:14px;min-height:43px;color:white;background:#274764;border:1px solid #5c7996;border-radius:11px}
 
-#tools #act.primary{background:#006ac4;flex:1;border-color:#3887c8}
-#tools{padding:14px}#tools button{padding:9px 10px;white-space:nowrap}#tools #act[hidden]+button{flex:1}
+
+#tools{padding:14px}#tools button{padding:9px 10px;white-space:nowrap}#tools #reset{flex:1}
 #guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(56vw,36vh);aspect-ratio:1;color:#69f5ed;filter:drop-shadow(0 0 2px #00223f)}
 #guide svg{width:100%;height:100%;display:block}
 .ok #guide{color:#79ffb9}
@@ -49,7 +49,7 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 #rail{position:relative;margin:4px auto 12px;max-width:190px;height:6px;background:#466888;border-radius:9px}
 #fill{position:absolute;width:0;height:100%;background:#69f5ed;border-radius:9px;left:0;transition:width .1s}
 #hint{min-height:1.5em}
-#detail{font-size:12px;color:#a8daff;font-variant-numeric:tabular-nums;margin:8px 0 0;padding-top:7px;border-top:1px solid #ffffff30;white-space:nowrap}
+#detail{font-size:12px;color:#a8daff;font-variant-numeric:tabular-nums;margin:8px 0 0;padding-top:7px;border-top:1px solid #ffffff30;white-space:pre-line}
 #value.step{font-size:clamp(20px,5.6vw,26px);margin:6px 0}
 @media(max-height:625px){#guide{width:min(56vw,29vh)}#detail{margin:2px 0 0;padding-top:2px}#value.step{font-size:19px}}
 #value{font-size:clamp(26px,8vw,39px)}
@@ -58,8 +58,8 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 <body>
 <main>
 <header>
-<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트 · 2</div>
-<h1>책 글자로 20cm 맞추기</h1>
+<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트 · 3</div>
+<h1>책과 20cm 맞추기</h1>
 <p>카드 없이 휴대폰과 책 사이의 거리를 확인해요.</p>
 </header>
 <section class="panel">
@@ -78,20 +78,20 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 <path d="M158 69H215 M202 56L215 69L202 82" fill="none" stroke="#006dc4" stroke-width="5" stroke-linecap="round"/>
 </svg>
 <ol><li>책을 고정하고 책과 폰을 평행하게 맞춰 글자가 많은 곳을 비춰 주세요. 안경은 잠시 내려놓으세요.</li>
-<li>글자 왼쪽에서 시작해 폰을 오른쪽으로 약 4cm 천천히 밀어 주세요. 폰을 돌리지 마세요.</li>
-<li>‘잠깐 멈춰 주세요’가 보이면 멈추세요. 거리가 나오면 폰을 앞뒤로 움직여 20cm에 맞춰 주세요.</li></ol>
+<li>민트색 틀 안에 글자가 보이도록 폰을 옆으로 살짝 옮기세요. 화면을 누를 필요는 없어요.</li>
+<li>잠시 멈춰 거리가 나오면 폰을 앞뒤로 움직여 20cm에 맞춰 주세요.</li></ol>
 <button id="start">거리 측정 시작</button>
 <div id="problem" hidden role="status"></div>
 </section>
-<p class="note">자동 분석을 지원하지 않는 기기에서는 같은 글자의 모서리를 세 번 지정해 거리를 추정해요.</p>
+<p class="note">기기에 따라 글자, 깊이 또는 표면 정보를 이용해요. 참고값은 아직 다른 방식으로 확인되지 않은 거리예요.</p>
 <p class="note">거리 측정용 실험입니다. 도수 측정이나 주문에 연결되지 않아요. 영상은 기기 안에서만 처리하며 저장하거나 전송하지 않아요.</p>
 </main>
 <div id="stage">
 <div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div><div id="detail" hidden></div></div>
-<div id="guide" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 26V2H26M154 2H178V26M178 154V178H154M26 178H2V154"/><path d="M81 90H88M92 90H99M90 81V88M90 92V99" stroke-width="1.7"/></svg></div>
+<div id="guide" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 26V2H26M154 2H178V26M178 154V178H154M26 178H2V154"/></svg></div>
 <div id="tools">
 <p id="how"></p><div id="rail"><div id="fill"></div></div>
-<div id="actions"><button id="act" hidden></button><button id="reset">다시 측정</button><button id="stop">종료</button></div>
+<div id="actions"><button id="reset">다시 측정</button><button id="stop">종료</button></div>
 </div></div>
 <script>
 'use strict';
@@ -327,34 +327,29 @@ function validate(a,ref){
    good.filter(p=>Math.hypot(p.x-191.5,p.y-191.5)<75).length<3)return null;
  return depths.map(d=>({...d,count:good.length}));
 }
-let lock=null,refs=[],recent=[],current=null,marks=[],target=null,manual=false,lastRead=-Infinity,failures=0;
-let lastTick=-Infinity,lastAt=-Infinity,reason='',watch=null,empty=0;
-function panel(title,main,hint,how,progress=0,ok=false){
+let lock=null,refs=[],recent=[],current=null,lastRead=-Infinity;
+let lastTick=-Infinity,lastAt=-Infinity,watch=null,empty=0;
+function panel(title,main,hint,how,progress=0,ok=false,cm=null){
+ if(collectingText){textOutput={args:[title,main,hint,how,progress,ok],cm};return;}
  write(title,main,hint,ok);
  const info=$('detail');
  $('value').classList.toggle('step',!main.startsWith('약 '));
- info.hidden=manual||!statusLine||main.startsWith('약 ');
- if(!info.hidden&&info.textContent!==statusLine)info.textContent=statusLine;
+ const detail=[statusLine,sensorStatus].filter(Boolean).join('\n');
+ info.hidden=!detail||main.startsWith('약 ');
+ if(!info.hidden&&info.textContent!==detail)info.textContent=detail;
  $('stage').classList.toggle('ok',ok);
- if(!manual)$('act').hidden=main.startsWith('약 ');
+
  if($('how').textContent!==how)$('how').textContent=how;
  $('fill').style.width=Math.round(Math.min(1,progress)*100)+'%';
 }
 function clearSamples(){
  startedAt=null;statusLine="";
- lock=null;refs=[];recent=[];marks=[];target=null;current=null;lastRead=-Infinity;empty=0;
- $('act').disabled=manual;
- $('act').hidden=false;
+ lock=null;refs=[];recent=[];current=null;lastRead=-Infinity;empty=0;
+ tracks={};firstFrame=null;sensorStatus='';textOutput=null;
 }
 function reset(){
- clearSamples();failures=0;
- $('act').hidden=false;
- $('act').classList.toggle('primary',manual);
- $('act').textContent=manual?'첫 위치 지정':'직접 지정';
- panel(manual?'직접 지정':'자동 측정','준비 중','글자가 선명하게 보이도록 해 주세요.','책은 고정하고 휴대폰만 움직여 주세요.');
-}
-function fallback(why){
- manual=true;reason=why;reset();
+ clearSamples();
+ panel('자동 측정','준비 중','글자가 선명하게 보이도록 해 주세요.','책은 고정하고 휴대폰만 움직여 주세요.');
 }
 function lost(message='폰 위치 확인 중'){
  clearSamples();
@@ -441,7 +436,7 @@ function automatic(a){
   seeking('2 / 3 · 같은 글자 비교',short?'조금 더 옆으로':pairs.length>1?'책을 고정해 주세요':'천천히 반대쪽으로',
     short?'옆으로 1cm 더 밀고 잠시 멈춰 주세요.':pairs.length>1?'두 거리값이 달라요. 폰만 천천히 옮겨 주세요.':
     '같은 글자가 계속 보이도록 천천히 돌아오세요.',Math.min(.92,far/3.7),
-    a.t-startedAt>7000?'계속 안 되면 ‘직접 지정’을 눌러 주세요.':'글자가 여러 줄 있는 곳이 좋아요.');
+    a.t-startedAt>7000?'표지 대신 본문을 펼쳐 주세요.':'글자가 여러 줄 있는 곳이 좋아요.');
   return;
  }
  a.baseline=far;
@@ -471,52 +466,168 @@ function showEstimate(a,pairs,tracking){
  const ok=values.length===5&&spread<=.45&&values.every(z=>Math.abs(z-20)<=.5)&&
   Math.abs(first.z-20)<=.5&&Math.abs(second.z-20)<=.5&&Math.max(first.tilt,second.tilt)<=10;
  panel((tracking?'글자 추적 중 · ':'자동 추정 · ')+Math.min(first.count,second.count)+'곳 비교','약 '+measured.toFixed(1)+' cm',
-  ok?'20cm 범위에 들어왔어요.':Math.max(first.tilt,second.tilt)>10?'책과 폰을 더 평행하게 맞춰 주세요.':advice(Math.round(measured*10)/10),ok?'그대로 유지해 주세요.':'책과 폰을 평행하게 유지해 주세요.',1,ok);
+  ok?'20cm 범위에 들어왔어요.':Math.max(first.tilt,second.tilt)>10?'책과 폰을 더 평행하게 맞춰 주세요.':advice(Math.round(measured*10)/10),ok?'그대로 유지해 주세요.':'책과 폰을 평행하게 유지해 주세요.',1,ok,measured);
 }
-// No raw camera access: triangulate one user-selected corner, checked from both sides.
-function triangulate(a,b){
- const v=sub(b.o,a.o),c=dot(a.d,b.d),den=1-c*c;
- if(c<=0||den<.01)return null;
- const u=dot(a.d,v),w=dot(b.d,v);
- const s=(u-c*w)/den,t=(c*u-w)/den;
- if(![s,t].every(z=>z>10&&z<45))return null;
- const P=add(a.o,a.d,s),Q=add(b.o,b.d,t);
- if(norm(sub(P,Q))>.34)return null;
- return add(P,sub(Q,P),.5);
+// Depth and surface measurements are optional. Keep all distances in cm.
+// An immersive session may give a camera preview without giving us its pixels.
+let depthEnabled=false,probes=[],surfacePending=false,tracks={},firstFrame=null;
+let sensorStatus='',textOutput=null,collectingText=false;
+function feature(ss,name){
+ return !ss.enabledFeatures||Array.from(ss.enabledFeatures).includes(name);
 }
-function direct(a){
- const first=marks[0],n=marks.length;
- const dx=n?dot(sub(a.o,first.o),first.r):0;
- const ready=n===0||(n===1?dx>=4:dx<=-4);
- $('act').hidden=!!target;
- $('act').disabled=!ready||!!target;
- $('act').textContent=['첫 위치 지정','오른쪽 지정','왼쪽 지정'][n];
- if(target){
-  const delta=sub(target,a.o),cm=dot(delta,first.d),miss=norm(cross(a.d,delta));
-  if(dot(a.d,first.d)<.99||dot(a.d,delta)<=0||miss>1.5||cm<12||cm>38){
-   panel('직접 지정 · 세 위치','— cm','처음 위치로 돌아와 +를 같은 곳에 맞추세요.','책과 폰을 평행하게 맞춰 주세요.');return;
+function stopProbes(){
+ for(const p of probes){try{p.src.cancel();}catch{}}
+ probes=[];surfacePending=false;
+}
+async function startProbes(ss){
+ if(!feature(ss,'hit-test')||!ss.requestHitTestSource)return;
+ surfacePending=true;
+ try{
+  const viewer=await ss.requestReferenceSpace('viewer');
+  if(session!==ss)return;
+  // Probe the center and four neighboring locations. One hit is never a range.
+  await Promise.all([[0,0],[-.09,0],[.09,0],[0,-.09],[0,.09]].map(async ([x,y],index)=>{
+   try{
+    const opts={space:viewer,entityTypes:['plane']};
+    if(index)opts.offsetRay=new XRRay({x:0,y:0,z:0,w:1},{x,y,z:-1,w:0});
+    const src=await ss.requestHitTestSource(opts);
+    if(session!==ss){src.cancel();return;}
+    probes.push({src,index,x,y});
+   }catch{}
+  }));
+ }catch{}finally{if(session===ss)surfacePending=false;}
+}
+function depthPatch(frame,view){
+ if(!depthEnabled||!frame.getDepthInformation)return null;
+ try{
+  const data=frame.getDepthInformation(view);
+  if(!data?.getDepthInMeters)return null;
+  const p=view.projectionMatrix,values=[],middle=[];
+  // getDepthInMeters accepts normalized view coordinates. Scale the two
+  // axes independently to sample a square patch of the page in camera space.
+  const dx=Math.min(.07,.023*p[0]),dy=Math.min(.07,.023*p[5]);
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+   const v=100*data.getDepthInMeters(.5+i*dx,.5+j*dy);
+   if(!(v>0&&Number.isFinite(v)))continue;
+   values.push(v);
+   if(Math.max(Math.abs(i),Math.abs(j))<=1)middle.push(v);
   }
-  panel('직접 지정 · 세 위치 추정','약 '+cm.toFixed(1)+' cm',advice(cm),
-     '책을 움직였다면 다시 측정해 주세요.',1);return;
- }
- const title=n?'같은 모서리 지정 · '+(n+1)+' / 3':reason+' · 1 / 3';
- const text=!n?'책과 평행하게 들고 글자 모서리에 +를 맞추세요.':
-   ready?'폰을 살짝 돌려 같은 모서리에 +를 맞추세요.':
-    n===1?'폰을 오른쪽으로 옮겨 주세요. →':'← 처음 위치를 지나 왼쪽으로 옮겨 주세요.';
- const progress=n===0?0:Math.min(1,Math.max(0,(n===1?dx:4-dx)/(n===1?4:8)));
- panel(title,ready?'모서리에 + 맞추기':n===1?'오른쪽으로 →':'← 왼쪽으로',text,ready?'위치를 맞춘 후 아래 지정 버튼을 눌러 주세요.':'책은 그대로 두고 막대가 찰 때까지 이동하세요.',progress);
+  if(values.length<19||middle.length<7)return null;
+  const cm=median(middle);
+  if(cm<12||cm>38)return {outside:true};
+  const tolerance=Math.max(.85,.05*cm);
+  if(span(middle)>1.6*tolerance||values.filter(z=>Math.abs(z-cm)<=tolerance).length<values.length*.85)
+   return {mixed:true};
+  return {cm,count:values.length};
+ }catch{return null;}
 }
-$('act').onclick=()=>{
- if(!manual){fallback('직접 지정');return;}
- if(!current||target||performance.now()-lastAt>300||$('act').disabled)return;
- if(marks.length<2){marks.push(current);direct(current);return;}
- const p=triangulate(marks[0],marks[1]),q=triangulate(marks[0],current),r=triangulate(marks[1],current);
- if(!p||!q||!r||norm(sub(p,q))>1.2||norm(sub(p,r))>.9||norm(sub(q,r))>.9){
-  marks=[];reason='위치 불일치 · 다시 지정';direct(current);return;
+function surfacePatch(frame,a){
+ if(probes.length!==5||!frame.getHitTestResults)return null;
+ const values=[];
+ for(const {src,index,x,y} of probes){
+  try{
+   const hits=frame.getHitTestResults(src);
+   if(!hits.length)continue;
+   const pose=hits[0].getPose(space);
+   if(!pose||pose.emulatedPosition)continue;
+   const m=pose.transform.matrix;
+   const d=sub([100*m[12],100*m[13],100*m[14]],a.o);
+   const z=dot(d,a.f);
+   if(!(z>0&&Number.isFinite(z)))continue;
+   // Some runtimes ignore offsetRay. Colocated hits must not count as a patch.
+   if(Math.hypot(dot(d,a.r)/z-x,dot(d,a.u)/z-y)>.035)continue;
+   values[index]=z;
+  }catch{}
  }
- target=r;direct(current);
-};
-$('reset').onclick=()=>{manual=!binding;reason='직접 지정';reset();};
+ const valid=values.filter(Number.isFinite);
+ if(!values[0]||valid.length<5)return null;
+ const cm=values[0];
+ if(cm<12||cm>38)return {outside:true};
+ const tilt=Math.hypot(values[2]-values[1],values[4]-values[3])/(.18*cm);
+ if(tilt>.22||span(valid)>cm*.055||
+    Math.abs((values[1]+values[2])/2-cm)>.38||Math.abs((values[3]+values[4])/2-cm)>.38)return {mixed:true};
+ return {cm,count:valid.length};
+}
+// Reproject earlier center points into the current camera before comparing.
+// Drop history on missing data, tracking resets or a change of surface.
+function stabilize(name,patch,a,t){
+ if(!patch?.cm){tracks[name]=[];return null;}
+ let samples=tracks[name]||[];
+ const now=patch.cm;
+ const distance=p=>dot(sub(p.point,a.o),a.f);
+ if(samples.length&&(t-samples.at(-1).t>380||Math.abs(distance(samples.at(-1))-now)>.95))samples=[];
+ const point=add(a.o,a.d,now/dot(a.d,a.f));
+ samples.push({point,t});
+ tracks[name]=samples=samples.filter(p=>t-p.t<950).slice(-7);
+ const zs=samples.map(distance),cm=median(zs);
+ if(samples.length<4||t-samples[0].t<300||span(zs)>.88||Math.abs(now-cm)>.45)return null;
+ return {cm,steady:samples.length>=6&&span(zs)<=.52&&Math.abs(cm-now)<=.25};
+}
+function showSensor(method,reading,confirmed){
+ const cm=reading.cm,rounded=Math.round(cm*10)/10;
+ const inBand=Math.abs(cm-20)<=.5;
+ const ok=inBand&&confirmed&&reading.steady;
+ panel(method+(confirmed?' · 추정 거리':' · 참고 거리'),'약 '+cm.toFixed(1)+' cm',
+  ok?'20cm 범위에 들어왔어요.':inBand?'20cm 부근으로 추정돼요.':advice(rounded),
+  ok?'책과 폰을 그대로 유지해 주세요.':confirmed?'책과 폰을 평행하게 유지해 주세요.':'글자를 비추며 폰을 옆으로 살짝 옮겨 보세요.',1,ok);
+}
+function readAll(frame,view,a,t){
+ if(firstFrame===null)firstFrame=t;
+ const depth=depthPatch(frame,view),surface=surfacePatch(frame,a);
+ const d=stabilize('depth',depth,a,t),s=stabilize('surface',surface,a,t);
+ textOutput=null;
+ let image=false,why='영상 미지원';
+ if(binding){
+  try{
+   const raw=cameraFrame(view);
+   if(!raw.gray.some(v=>v>1))throw Error('empty image');
+   if(Math.abs(raw.fx/raw.fy-1)>.075)throw Error('intrinsics');
+   collectingText=true;
+   automatic({...a,...raw,t});
+   image=true;
+  }catch(e){
+   why=({'unaligned':'영상 대기','image unavailable':'영상 대기','empty image':'빈 영상','intrinsics':'화면 비율 오류'})[e.message]||'영상 읽기 오류';
+   recent=[];refs=[];lock=null;
+  }finally{collectingText=false;}
+ }
+ const label=(v,enabled)=>v?.cm?'감지':v?.mixed?'혼합':v?.outside?'범위 밖':enabled?'대기':'미지원';
+ sensorStatus=(image?'영상 감지':why)+' · 깊이 '+label(depth,depthEnabled)+' · 표면 '+label(surface,probes.length===5||surfacePending);
+ if(!image)statusLine='';
+ const textValue=textOutput?.cm;
+ if(textValue){
+  // Do not average incompatible estimates or let a farther background
+  // plane overrule directly tracked page text.
+  if(depth?.mixed||d&&Math.abs(d.cm-textValue)>1.4){
+   panel('거리 재확인','책을 크게 비춰 주세요','글자와 깊이 정보가 서로 달라요.','배경을 피하고 글자가 많은 곳을 비춰 주세요.');return;
+  }
+  panel(...textOutput.args);return;
+ }
+ if(d&&s&&Math.abs(d.cm-s.cm)>1.4){
+  panel('거리 재확인','책을 크게 비춰 주세요','여러 거리의 물체가 잡혔어요.','책과 폰 사이의 물체를 치워 주세요.');return;
+ }
+ if(depth?.mixed||(!depth?.cm&&surface?.mixed)){
+  panel('여러 표면 감지','책을 평행하게','민트색 틀 안에 책만 보이게 해 주세요.','책 모서리와 주변 물체를 피하세요.');return;
+ }
+ if(d){
+  const confirmed=!!s&&Math.abs(d.cm-s.cm)<=.7&&s.steady&&d.steady&&Math.abs(s.cm-20)<=.5&&Math.abs(d.cm-20)<=.5;
+  showSensor(confirmed?'깊이 + 표면':'깊이',d,confirmed);return;
+ }
+ if(s&&!depth){
+  showSensor('표면',s,false);return;
+ }
+ if(depth?.cm||surface?.cm&&!depth){
+  if(t-firstFrame>2500&&textOutput){panel(...textOutput.args);return;}
+  panel('자동 거리 측정','잠시 멈춰 주세요','여러 지점의 거리를 확인하고 있어요.',t-firstFrame>4000?'값이 흔들려요. 책을 평평하게 놓고 다시 비춰 주세요.':'책과 폰을 평행하게 유지해 주세요.',.8);return;
+ }
+ if(textOutput){panel(...textOutput.args);return;}
+ const unsupported=!depthEnabled&&probes.length<5&&!surfacePending&&(!binding||!image&&t-firstFrame>3500);
+ const outside=depth?.outside||surface?.outside;
+ panel('자동 거리 측정',unsupported?'자동 측정 미지원':outside?'측정 범위 밖':'책을 비춰 주세요',
+   unsupported?'이 기기에서는 거리 정보를 받을 수 없어요.':outside?'책이 화면을 채우도록 20cm 근처에서 시작하세요.':'책을 고정하고 폰을 좌우로 살짝 옮겨 주세요.',
+   unsupported?'Android Chrome과 Google Play AR 서비스를 확인해 주세요.':
+   t-firstFrame>6000?'계속 안 되면 위쪽 상태 문구를 확인해 주세요.':'책 위에 안경이나 다른 물건을 두지 마세요.');
+}
+$('reset').onclick=reset;
 function draw(frame,t){
  if(t-lastTick>600)clearSamples();
  lastTick=t;
@@ -525,32 +636,15 @@ function draw(frame,t){
  if(!view||pose.emulatedPosition){lost(view?'이동 인식 대기 중':'폰 위치 확인 중');return;}
  const a=poseOf(view);
  if(!a){lost();return;}
- if(current&&norm(sub(current.o,a.o))>4){clearSamples();$('act').textContent=manual?'첫 위치 지정':'직접 지정';}
+ if(current&&norm(sub(current.o,a.o))>4)clearSamples();
  current=a;lastAt=performance.now();
- if(manual){direct(a);return;}
  if(t-lastRead<110)return;
  lastRead=t;
- let raw;
- try{
-  raw=cameraFrame(view);
-  if(!raw.gray.some(v=>v>1))throw Error('empty image');
-  if(Math.abs(raw.fx/raw.fy-1)>.075)throw Error('intrinsics');
- }catch(e){
-  recent=[];refs=[];lock=null;
-  statusLine='';
-  if(++failures>=10){
-   const why={'unaligned':'영상 대기 중','image unavailable':'영상 접근 불가','empty image':'빈 영상','intrinsics':'화면 비율 불일치'}[e.message]||'영상 분석 불가';
-   fallback(why);direct(a);
-  }
-  else panel('카메라 연결 중','영상 확인 중','폰을 세로로 들어 주세요.','글자가 많은 곳을 비춰 주세요.');
-  return;
- }
- failures=0;
- automatic({...a,...raw,t});
+ readAll(frame,view,a,t);
 }
 function release(ss){
  if(session!==ss)return;
- clearInterval(watch);clearSamples();
+ clearInterval(watch);stopProbes();depthEnabled=false;clearSamples();
  if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();
  session=null;gl=null;binding=null;reader=null;space=null;
  starting=false;document.documentElement.classList.remove('live');
@@ -582,7 +676,8 @@ $('start').onclick=async()=>{
  let ss=null;
  try{
   const camera=typeof XRWebGLBinding==='function'&&typeof XRWebGLBinding.prototype.getCameraImage==='function';
-  ss=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:camera?['camera-access']:[],domOverlay:{root:$('stage')}});
+  ss=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:['depth-sensing','hit-test',...(camera?['camera-access']:[])],
+   depthSensing:{usagePreference:['cpu-optimized'],dataFormatPreference:['luminance-alpha','float32']},domOverlay:{root:$('stage')}});
   session=ss;ss.addEventListener('end',()=>release(ss),{once:true});
   if(!ss.domOverlayState)throw Error('Overlay');
   const local=await ss.requestReferenceSpace('local');
@@ -602,7 +697,10 @@ $('start').onclick=async()=>{
   if(camera&&(!ss.enabledFeatures||Array.from(ss.enabledFeatures).includes('camera-access'))){
    try{binding=new XRWebGLBinding(ss,gl);}catch{}
   }
-  manual=!binding;reason='자동 분석 미지원';lastTick=-Infinity;
+  try{depthEnabled=feature(ss,'depth-sensing')&&ss.depthUsage==='cpu-optimized';}
+  catch{depthEnabled=false;}
+  startProbes(ss);
+  lastTick=-Infinity;
   document.documentElement.classList.add('live');
   reset();
   watch=setInterval(()=>{if(session===ss&&current&&performance.now()-lastAt>550)lost();},150);
