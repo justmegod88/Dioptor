@@ -63,34 +63,36 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 
 <header>
 <div class="brand"><span>ACUVUE</span>Chrome AR · 실험 4</div>
-<h1>위에서 천천히 내리기</h1>
-<p>책상에 놓인 종이와 휴대폰 사이의 높이를 재요.</p>
+<h1>수평 · 수직 자동 측정</h1>
+<p>휴대폰을 눕히거나 세우면 자동으로 전환돼요.</p>
 </header>
 <section class="panel">
-<svg id="example" viewBox="0 0 320 138" role="img" aria-label="종이에서 약 50cm 위에 휴대폰을 수평으로 들고 옆으로 움직인 뒤 20cm까지 낮추기" xmlns="http://www.w3.org/2000/svg">
-<rect width="320" height="138" rx="12" fill="#e9f3fc"/>
-<path d="M78 100H228L267 125H45Z" fill="#bcd6ec"/>
-<path d="M78 97H228L267 122H45Z" fill="white" stroke="#accce5"/>
-<path stroke="#accce5" stroke-width="2" d="M94 103H213M88 108H225M82 113H178"/>
-<g stroke="#0065af" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
-<path d="M74 24H103 M81 17L74 24L81 31 M209 24H238 M231 17L238 24L231 31"/>
-<path stroke="#008b86" d="M156 38V64 M149 57L156 64L163 57"/>
-</g>
-<g fill="#073e76"><rect x="113" y="19" width="86" height="10" rx="5"/>
-<rect x="120" y="27" width="13" height="5" rx="2"/></g>
-<rect x="113" y="74" width="86" height="10" rx="5" stroke="#028984" stroke-width="2" stroke-dasharray="4 3" fill="#c1fbf1"/>
-<g font-size="14" font-weight="700"><text x="252" y="29" fill="#00589c">50cm</text><text x="252" y="84" fill="#007470">20cm</text></g>
+<svg id="example" viewBox="0 0 320 138" role="img" aria-label="수평은 종이 위에서 아래로, 수직은 책 정면에서 앞으로 이동" xmlns="http://www.w3.org/2000/svg">
+<rect width="156" height="138" rx="12" fill="#e9f3fc"/>
+<rect x="164" width="156" height="138" rx="12" fill="#e4f6f5"/>
+<g font-size="14" font-weight="700" text-anchor="middle"><text x="78" y="23" fill="#00589c">수평 · 종이 위</text><text x="242" y="23" fill="#006d6a">수직 · 책 앞</text></g>
+<path d="M31 101H117L139 123H14Z" fill="#c0d6ea"/>
+<path d="M31 98H117L139 120H14Z" fill="white" stroke="#accce5"/>
+<path stroke="#accce5" stroke-width="2" d="M38 104H110M34 109H116M30 114H94"/>
+<rect x="42" y="39" width="68" height="9" rx="4" fill="#073e76"/>
+<rect x="48" y="46" width="11" height="5" rx="2" fill="#073e76"/>
+<rect x="186" y="41" width="11" height="70" rx="4" fill="#073e76"/>
+<rect x="195" y="47" width="5" height="12" rx="2" fill="#073e76"/>
+<path d="M266 42L295 31V110L266 121Z" fill="#fff" stroke="#7fbcbf" stroke-width="1.5"/>
+<path d="M295 31L301 33V111L295 110" fill="#8dc7c6"/>
+<path d="M272 57L289 51M272 65L289 59M272 73L284 69" stroke="#579392" stroke-width="3"/>
+<path d="M76 59V87 M69 80L76 87L83 80 M212 76H251 M244 69L251 76L244 83" fill="none" stroke="#008b86" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
 </svg>
 <ol>
-<li>글자가 있는 얇은 종이를 책상에 펼쳐 주세요. 두꺼운 책은 책상 높이로 잘못 잡힐 수 있어요.</li>
-<li>종이에서 약 50cm 위에 폰을 수평으로 들고, 좌우로 천천히 움직여 주세요.</li>
-<li>‘표면 고정’이 뜨면 폰을 천천히 낮추세요. 20cm 근처에서 잠시 멈추세요.</li>
+<li>얇은 종이를 책상에 펼치거나 책을 똑바로 세워 고정하세요. 거치대나 다른 물건이 표지를 가리지 않게 해 주세요.</li>
+<li>약 50cm 거리에서 폰과 종이 또는 표지를 나란히 맞추고, 폰만 좌우로 천천히 움직이세요.</li>
+<li>‘표면 고정’이 뜨면 20cm까지 천천히 다가가 잠시 멈추세요.</li>
 </ol>
 <button id="start">Chrome AR 시작</button>
 <div id="problem" hidden role="status"></div>
 </section>
-<p class="note">카드나 글자 지정은 필요 없어요. 측정 중에는 종이를 움직이지 마세요. 표면이 바뀌면 ‘표면 다시 잡기’를 눌러 주세요.</p>
-<p class="note">수평인 책상에서 거리를 확인하는 실험입니다. 초록색은 추정값이 안정된 상태를 뜻해요. 도수 측정이나 주문에는 사용하지 않아요.</p>
+<p class="note">책을 세울 때는 표지 중앙을 비춰 주세요. 뒤쪽 벽이 잡힐 수 있어요. 책을 옮겼다면 ‘표면 다시 잡기’를 누르세요.</p>
+<p class="note">거리 측정 실험입니다. 초록색은 추정값이 안정된 상태를 뜻해요. 도수 측정이나 주문에는 사용하지 않아요.</p>
 </main>
 <div id="stage">
 <div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div><div id="detail" hidden></div></div>
@@ -103,7 +105,7 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 'use strict';
 const $=id=>document.getElementById(id);
 // WebXR local space has gravity-aligned Y. Distances below are centimeters.
-// This experiment is for a thin page lying on a level table.
+// A level desk uses world Y. Upright covers use their fixed horizontal normal.
 const median=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
 const span=xs=>Math.max(...xs)-Math.min(...xs);
 const horizontal=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -112,7 +114,129 @@ const pos=m=>({x:100*m[12],y:100*m[13],z:100*m[14]});
 const granted=(s,f)=>!s.enabledFeatures||Array.from(s.enabledFeatures).includes(f);
 let session=null,starting=false,space=null,gl=null,probes=[],pending=false,depth=false,anchoring=false;
 let samples=[],base=null,previous=null,lastFrame=-Infinity,lastAt=0,watch=null,endBand=[],begin=null;
+// For a standing cover, estimate the outward direction in the horizontal
+// plane. Local Y stays the gravity axis. The shared tracker works in a
+// surface-relative coordinate system with its Y axis normal to the page.
+let mode='',normal=null,pointProbe=null;
+const direction=(x,z)=>{
+ const len=Math.hypot(x,z);
+ return len>1e-6?{x:x/len,z:z/len}:null;
+};
+const dotXZ=(a,b)=>a.x*b.x+a.z*b.z;
+const axes=(p,n)=>({x:n.z*p.x-n.x*p.z,y:dotXZ(p,n),z:p.y});
+const tiltOf=(m,n)=>Math.acos(Math.min(1,Math.max(-1,n.x*m[8]+n.z*m[10])))*180/Math.PI;
+function fitCover(points,m){
+ if(points.length<3)return null;
+ const back=direction(m[8],m[10]);
+ if(!back)return null;
+ const xy=points.map(q=>axes(q,back));
+ const offset=xy.reduce((s,p)=>s+p.x,0)/xy.length;
+ const width=xy.reduce((s,p)=>s+(p.x-offset)**2,0);
+ if(width<.5||span(xy.map(p=>p.x))<1.3)return null;
+ const slope=xy.reduce((s,p)=>s+(p.x-offset)*p.y,0)/width;
+ return direction(back.x-slope*back.z,back.z+slope*back.x);
+}
+function verticalPlane(frame,cam,m){
+ const points=[];
+ for(const p of probes){
+  try{
+   const hit=frame.getHitTestResults(p.src)[0],pose=hit?.getPose(space),h=pose?.transform.matrix;
+   if(!valid(h)||pose.emulatedPosition)continue;
+   const q=pos(h),dx=q.x-cam.x,dy=q.y-cam.y,dz=q.z-cam.z;
+   const proj=i=>m[i]*dx+m[i+1]*dy+m[i+2]*dz;
+   const z=-proj(8);
+   if(z<=0||Math.hypot(proj(0)/z-p.x,proj(4)/z-p.y)>.033)continue;
+   let n=Math.abs(h[5])<.21?direction(h[4],h[6]):null;
+   if(n&&n.x*m[8]+n.z*m[10]<0)n={x:-n.x,z:-n.z};
+   points[p.index]={...q,hit,n};
+  }catch{}
+ }
+ const center=points[0],all=points.filter(Boolean);
+ if(!center)return null;
+ // A plane with no horizontal normal can be reconstructed only from
+ // points spanning both axes. Reject desktop hits below the cover.
+ const n=center.n||(all.length>=4&&span(all.map(p=>p.y))>1?fitCover(all,m):null);
+ if(!n)return null;
+ if(all.some(p=>Math.abs(dotXZ(p,n)-dotXZ(center,n))>1.1))return {bad:true};
+ return {n,points:all,center,hit:center.hit,count:all.length};
+}
+function verticalDepth(frame,view,cam,m){
+ if(!depth)return null;
+ try{
+  const info=frame.getDepthInformation(view);
+  if(!info)return null;
+  const p=view.projectionMatrix,points=[];
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+   const u=.5+i*.022*p[0],v=.5+j*.022*p[5];
+   const z=100*info.getDepthInMeters(u,v);
+   if(!Number.isFinite(z)||z<=0)continue;
+   const rx=(2*u-1+p[8])/p[0],ry=(1-2*v+p[9])/p[5];
+   const delta=k=>z*(m[k]*rx+m[4+k]*ry-m[8+k]);
+   points.push({x:cam.x+delta(0),y:cam.y+delta(1),z:cam.z+delta(2),middle:Math.abs(i)<=1&&Math.abs(j)<=1});
+  }
+  const mid=points.filter(p=>p.middle);
+  if(points.length<16||mid.length<6)return null;
+  const back=direction(m[8],m[10]),d=median(mid.map(q=>dotXZ(q,back)));
+  const group=points.filter(q=>Math.abs(dotXZ(q,back)-d)<=1.85);
+  if(group.length<.8*points.length||group.filter(q=>q.middle).length<6)return {bad:true};
+  const n=fitCover(group,m);
+  if(!n)return null;
+  return {n,points:group,count:group.length};
+ }catch{return null;}
+}
+function coverObs(p,n){
+ if(!p||p.bad)return p;
+ const heights=p.points.map(q=>dotXZ(q,n));
+ const y=p.center?dotXZ(p.center,n):median(heights);
+ if(heights.filter(h=>Math.abs(h-y)<1.25).length<heights.length*.8)return {bad:true};
+ return {y,count:p.count,hit:p.hit};
+}
+function foreground(frame,cam,m,n,y){
+ if(!pointProbe||!Number.isFinite(y))return false;
+ try{
+  for(const hit of frame.getHitTestResults(pointProbe)){
+   const pose=hit.getPose(space),h=pose?.transform.matrix;
+   if(!valid(h)||pose.emulatedPosition)continue;
+   const p=pos(h),dx=p.x-cam.x,dy=p.y-cam.y,dz=p.z-cam.z;
+   const z=-dx*m[8]-dy*m[9]-dz*m[10];
+   if(z>6&&Math.hypot(dx+z*m[8],dy+z*m[9],dz+z*m[10])<z*.075&&dotXZ(p,n)>y+2.5)return true;
+  }
+ }catch{}
+ return false;
+}
+function vertical(frame,view,m,cam,t,pitch){
+ const plane=verticalPlane(frame,cam,m),map=verticalDepth(frame,view,cam,m);
+ const observed=plane?.n||map?.n;
+ if(!base&&samples.length===0)normal=null;
+ if(!normal&&observed)normal=observed;
+ if(!normal){
+  if(!pending&&!depth&&!probes.some(p=>!p.index)){
+   panel('1 / 2 · 표면 찾기','AR 표면 정보 없음','평면과 깊이 정보를 받지 못했어요.','Chrome과 Google Play AR 서비스를 확인해 주세요.');return;
+  }
+  panel('1 / 2 · 표면 찾기',plane?.bad||map?.bad?'표지 가운데를 비춰 주세요':'천천히 좌우로 ↔',
+    '약 50cm 앞에서 표지의 글자를 비춰 주세요.','책을 세워 고정하고 폰만 좌우로 움직이세요.',
+    '평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(pitch)+'°');return;
+ }
+ const tilt=tiltOf(m,normal);
+ if(tilt>14){
+  samples=[];endBand=[];
+  if(tilt>25)forget();
+  panel('각도 확인','표지와 나란히','휴대폰을 책 정면으로 옮겨 주세요.','책과 폰을 모두 똑바로 세워 주세요.');return;
+ }
+ const p=coverObs(plane,normal),d=coverObs(map,normal);
+ const targetY=base?.y??p?.y??d?.y;
+ if(foreground(frame,cam,m,normal,targetY)){
+  samples=[];endBand=[];
+  if(base&&t-base.last>900)forget();
+  panel('거리 재확인','표지를 다시 비춰 주세요','책보다 뒤쪽의 표면일 수 있어요.','표지 중앙에 글자가 보이도록 맞춰 주세요.');return;
+ }
+ const relative=axes(cam,normal);
+ if(!base)acquire(t,relative,p,d,tilt);
+ else track(frame,t,relative,p,d,tilt);
+}
+
 function panel(kind,main,hint,how,detail='',progress=0,ok=false){
+ if(mode)kind=(mode==='vertical'?'수직':'수평')+' · '+kind;
  for(const [id,msg] of Object.entries({kind,value:main,hint,how,detail})){
   if($(id).textContent!==msg)$(id).textContent=msg;
  }
@@ -124,11 +248,11 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false){
 }
 function forget(){
  try{base?.anchor?.delete();}catch{}
- base=null;samples=[];previous=null;endBand=[];begin=null;
+ normal=null;base=null;samples=[];previous=null;endBand=[];begin=null;
 }
-function reset(heading='종이를 비춰 주세요'){
+function reset(heading='측정할 곳을 비춰 주세요'){
  forget();
- panel('1 / 2 · 표면 찾기',heading,'약 50cm 위에서 아래를 향해 주세요.','종이가 보이도록 좌우로 천천히 움직여 주세요.');
+ panel('1 / 2 · 표면 찾기',heading,'약 50cm 거리에서 시작하세요.','종이나 책 표지를 비추며 좌우로 천천히 움직여 주세요.');
 }
 $('reset').onclick=()=>reset();
 async function prepareHits(ss){
@@ -137,6 +261,12 @@ async function prepareHits(ss){
  try{
   const viewer=await ss.requestReferenceSpace('viewer');
   if(session!==ss)return;
+  // A closer feature can veto a background wall on upright books.
+  try{
+   ss.requestHitTestSource({space:viewer,entityTypes:['point']}).then(src=>{
+    if(session===ss)pointProbe=src;else src.cancel();
+   }).catch(()=>{});
+  }catch{}
   // Center is sufficient with a valid horizontal normal. Neighboring rays
   // check for a book edge or mixed surface and are optional on older devices.
   await Promise.all([[0,0],[-.075,0],[.075,0],[0,-.075],[0,.075]].map(async ([x,y],index)=>{
@@ -203,54 +333,59 @@ function placeAnchor(hit,owner){
  }catch{}
 }
 function acquire(t,cam,plane,map,tilt){
+ const up=mode==='vertical';
  if(begin===null)begin=t;
  const status='평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(tilt)+'°';
- const first=(msg,hint,how='종이와 주변 책상이 함께 보이도록 해 주세요.')=>{
+ const first=(msg,hint,how=up?'책을 고정하고 표지 중앙을 비춰 주세요.':'종이와 주변 책상이 함께 보이도록 해 주세요.')=>{
   samples=[];panel('1 / 2 · 표면 찾기',msg,hint,how,status);
  };
  if(!pending&&!probes.some(p=>!p.index)&&!depth)return first('AR 표면 정보 없음','이 기기에서 평면과 깊이 정보를 받지 못했어요.','Chrome과 Google Play AR 서비스를 확인해 주세요.');
+ if(up&&(plane?.bad||map?.bad))return first('표지 중앙을 비춰 주세요','책 뒤의 벽과 표지가 같이 잡힐 수 있어요.');
  if(plane?.bad||map?.bad&&!plane)return first('높이가 달라요','평평한 종이 가운데를 비춰 주세요.');
  const obs=plane||map;
+ if(up&&!obs)return first('천천히 좌우로 ↔','약 50cm 앞에서 표지를 비춰 주세요.');
  if(!obs)return first('천천히 좌우로 ↔','약 50cm 위에서 종이를 비춰 주세요.',t-begin>6500?'조명을 밝게 하고 글자가 많은 종이를 써 보세요.':'손목을 돌리지 말고 폰 전체를 움직여 주세요.');
  const h=cam.y-obs.y;
+ if(up&&(h<36||h>66))return first(h<36?'조금 더 멀리':'표지를 다시 비춰 주세요','책 앞 약 50cm에서 시작하세요.');
  if(h<36)return first('조금 더 높이 들어 주세요','먼저 50cm 부근에서 책상을 찾을게요.');
  if(h>66)return first('종이를 다시 비춰 주세요','약 50cm 높이에서 종이 중앙을 비춰 주세요.');
  if(plane&&map&&!map.bad&&Math.abs(plane.y-map.y)>2.4)
-  return first('표면이 달라요','책상 위 물건을 치우고 얇은 종이를 펴 주세요.');
+  return first('표면이 달라요',up?'책의 가장자리를 피하고 표지 중앙을 비춰 주세요.':'책상 위 물건을 치우고 얇은 종이를 펴 주세요.');
  const source=plane?'평면':'깊이';
  if(samples.length&&(samples.at(-1).source!==source||t-samples.at(-1).t>400))samples=[];
  samples.push({t,cam,y:obs.y,source});
  samples=samples.filter(s=>t-s.t<2300);
  const tol=plane?.count>=3 ? .7 : .9;
  while(samples.length>1&&span(samples.map(s=>s.y))>tol)samples.shift();
- const lateral=Math.max(...samples.map(s=>horizontal(cam,s.cam)));
- const moved=samples.some(s=>horizontal(s.cam,samples[0].cam)>=2.6)||lateral>=2.6;
+ const lateral=up?span(samples.map(s=>s.cam.x)):Math.max(...samples.map(s=>horizontal(cam,s.cam)));
+ const moved=lateral>=2.6||(!up&&samples.some(s=>horizontal(s.cam,samples[0].cam)>=2.6));
  const elapsed=t-samples[0].t;
  const required=plane?550:900;
  if(!moved||samples.length<6||elapsed<required){
-  panel('1 / 2 · 표면 확인',moved?'높이를 유지해 주세요':'천천히 좌우로 ↔','종이를 가운데 두고 폰을 수평으로 유지하세요.',
+  panel('1 / 2 · 표면 확인',moved?'거리를 유지해 주세요':'천천히 좌우로 ↔',up?'표지와 폰을 나란히 세워 주세요.':'종이를 가운데 두고 폰을 수평으로 유지하세요.',
    '‘표면 고정’이 뜰 때까지 기다려 주세요.',status,Math.min(samples.length/6,elapsed/required,moved?1:lateral/2.6));return;
  }
  base={y:median(samples.map(s=>s.y)),source,start:cam,last:t,anchor:null,miss:0,placed:t};
  samples=[];placeAnchor(plane?.hit,base);
+ if(up)return panel('2 / 2 · 표면 고정','천천히 다가가세요','책 앞 20cm까지 가까이 가세요.','폰과 표지를 나란히 유지하세요.',source+' 기준',.1);
  panel('2 / 2 · 표면 고정','천천히 내려 주세요','종이 위 20cm까지 폰을 낮춰 주세요.','화면이 위를 향하도록 수평을 유지하세요.',source+' 기준',.1);
 }
 function track(frame,t,cam,plane,map,tilt){
- const b=base;
- if(horizontal(cam,b.start)>16||t-b.placed>60000)return reset('표면을 다시 찾을게요');
+ const b=base,up=mode==='vertical';
+ if((up?Math.abs(cam.x-b.start.x)>9||Math.abs(cam.z-b.start.z)>12:horizontal(cam,b.start)>16)||t-b.placed>60000)return reset('표면을 다시 찾을게요');
  let y=b.y,anchored=false;
  if(b.anchor){
   try{
    const p=frame.getPose(b.anchor.anchorSpace,space);
    if(p&&!p.emulatedPosition&&valid(p.transform.matrix)){
-    const h=pos(p.transform.matrix).y;
+    const q=pos(p.transform.matrix),h=up?dotXZ(q,normal):q.y;
     if(Math.abs(h-b.y)>1.4)return reset('AR 기준이 바뀌었어요');
     y=h;anchored=true;
    }
   }catch{}
  }
  const cm=cam.y-y;
- if(cm<9||cm>70)return reset('높이를 다시 확인할게요');
+ if(cm<9||cm>70)return reset('거리를 다시 확인할게요');
  // Do not chase noisy close-up depth values. Use them only to veto a
  // contradictory surface. Never transfer a lock to a different table.
  const pOK=plane&&!plane.bad&&Math.abs(plane.y-y)<=1.1;
@@ -265,6 +400,7 @@ function track(frame,t,cam,plane,map,tilt){
   endBand=[];
   if(!b.miss)b.miss=t;
   if(t-b.miss>=850)return reset('표면을 다시 찾을게요');
+  if(up)return panel('표면 다시 확인 중','표지를 비춰 주세요','다른 물체가 잡혔어요.','표지를 가리는 물건을 치워 주세요.');
   panel('표면 다시 확인 중','종이를 비춰 주세요','높이가 다른 물체가 잡혔어요.','책상 위의 얇은 종이를 가운데 두세요.');return;
  }
  b.miss=0;
@@ -279,11 +415,12 @@ function track(frame,t,cam,plane,map,tilt){
  endBand=endBand.filter(v=>t-v.t<950);
  const stable=endBand.length>=5&&t-endBand[0].t>=500&&span(endBand.map(v=>v.cm))<=.42;
  const label=anchored?'AR 앵커':b.source+' 기준';
- const hint=tilt>7?'폰을 조금 더 수평으로 맞춰 주세요.':
+ const hint=tilt>7?(up?'표지와 폰을 나란히 맞춰 주세요.':'폰을 조금 더 수평으로 맞춰 주세요.'):
+  up&&cm>20.5?'책 쪽으로 천천히 다가가세요.':up&&cm<19.5?'책에서 조금 더 멀어지세요.':
   cm>20.5?'종이 쪽으로 천천히 낮춰 주세요.':cm<19.5?'폰을 조금 더 올려 주세요.':
   stable?'20cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
  panel(fresh?'2 / 2 · 표면 고정':'2 / 2 · 이동량으로 추정','약 '+cm.toFixed(1)+' cm',hint,
-  stable?'20cm에 맞춘 상태를 유지해 주세요.':check?'폰을 종이 위에서 수평으로 유지하세요.':'표면을 다시 확인 중이에요.',
+  stable?'20cm에 맞춘 상태를 유지해 주세요.':check?(up?'책과 폰을 나란히 유지하세요.':'폰을 종이 위에서 수평으로 유지하세요.'):'표면을 다시 확인 중이에요.',
   label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-20)/35,stable);
 }
 function draw(frame,t){
@@ -295,14 +432,21 @@ function draw(frame,t){
   reset('AR 위치를 찾고 있어요');return;
  }
  const cam=pos(m);
+ const tilt=Math.acos(Math.max(-1,Math.min(1,m[9])))*180/Math.PI;
+ const pitch=Math.abs(90-tilt);
+ const next=tilt<=13?'horizontal':pitch<=14?'vertical':'';
+ if(!next){
+  if((mode==='horizontal'&&tilt>28)||(mode==='vertical'&&pitch>28)){forget();mode='';}
+  samples=[];endBand=[];
+  const down=tilt<45;
+  panel('방향 맞추기',down?'화면이 위를 향하게':'폰을 세워 주세요',
+   down?'종이를 측정하려면 바로 내려다보세요.':'책을 측정하려면 정면을 비춰 주세요.',
+   '수평은 종이 위에서, 수직은 책 앞에서 시작하세요.');return;
+ }
+ if(next!==mode){forget();mode=next;}
  if(previous&&Math.hypot(horizontal(cam,previous),cam.y-previous.y)>7){reset('휴대폰을 천천히 움직여 주세요');return;}
  previous=cam;
- const tilt=Math.acos(Math.max(-1,Math.min(1,m[9])))*180/Math.PI;
- if(tilt>13){
-  if(tilt>28)forget();
-  samples=[];endBand=[];
-  panel('수평 맞추기','화면이 위를 향하게','카메라로 책상을 바로 내려다보세요.','폰과 종이를 나란히 맞춰 주세요.','기울기 '+Math.round(tilt)+'°');return;
- }
+ if(mode==='vertical'){vertical(frame,view,m,cam,t,pitch);return;}
  const plane=readPlane(frame,cam,m),map=readDepth(frame,view,cam,m);
  if(!base)acquire(t,cam,plane,map,tilt);
  else track(frame,t,cam,plane,map,tilt);
@@ -311,7 +455,8 @@ function release(ss){
  if(session!==ss)return;
  forget();clearInterval(watch);
  for(const p of probes){try{p.src.cancel();}catch{}}
- probes=[];pending=false;
+ try{pointProbe?.cancel();}catch{}
+ pointProbe=null;mode='';probes=[];pending=false;
  if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();
  gl=null;space=null;session=null;starting=false;depth=false;anchoring=false;
  document.documentElement.classList.remove('live');$('start').disabled=false;
