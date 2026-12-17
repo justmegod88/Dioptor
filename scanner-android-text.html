@@ -49,13 +49,16 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 #rail{position:relative;margin:4px auto 12px;max-width:190px;height:6px;background:#466888;border-radius:9px}
 #fill{position:absolute;width:0;height:100%;background:#69f5ed;border-radius:9px;left:0;transition:width .1s}
 #hint{min-height:1.5em}
+#detail{font-size:12px;color:#a8daff;font-variant-numeric:tabular-nums;margin:8px 0 0;padding-top:7px;border-top:1px solid #ffffff30;white-space:nowrap}
+#value.step{font-size:clamp(20px,5.6vw,26px);margin:6px 0}
+@media(max-height:625px){#guide{width:min(56vw,29vh)}#detail{margin:2px 0 0;padding-top:2px}#value.step{font-size:19px}}
 #value{font-size:clamp(26px,8vw,39px)}
 @media(max-height:625px){#info,#tools{padding:8px}#value{font-size:23px}#hint,#how{font-size:13px}#tools button{min-height:36px}}
 </style></head>
 <body>
 <main>
 <header>
-<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트</div>
+<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트 · 2</div>
 <h1>책 글자로 20cm 맞추기</h1>
 <p>카드 없이 휴대폰과 책 사이의 거리를 확인해요.</p>
 </header>
@@ -75,8 +78,8 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 <path d="M158 69H215 M202 56L215 69L202 82" fill="none" stroke="#006dc4" stroke-width="5" stroke-linecap="round"/>
 </svg>
 <ol><li>책을 고정하고 책과 폰을 평행하게 맞춰 글자가 많은 곳을 비춰 주세요. 안경은 잠시 내려놓으세요.</li>
-<li>글자가 틀 안에 보이도록 폰을 왼쪽으로 살짝 옮겼다가 오른쪽으로 약 5cm 천천히 밀어 주세요.</li>
-<li>숫자가 보이면 폰을 앞뒤로 움직여 맞추고, 초록색이 될 때까지 잠깐 멈춰 주세요.</li></ol>
+<li>글자 왼쪽에서 시작해 폰을 오른쪽으로 약 4cm 천천히 밀어 주세요. 폰을 돌리지 마세요.</li>
+<li>‘잠깐 멈춰 주세요’가 보이면 멈추세요. 거리가 나오면 폰을 앞뒤로 움직여 20cm에 맞춰 주세요.</li></ol>
 <button id="start">거리 측정 시작</button>
 <div id="problem" hidden role="status"></div>
 </section>
@@ -84,7 +87,7 @@ html.live,html.live body{background:transparent!important;overflow:hidden}
 <p class="note">거리 측정용 실험입니다. 도수 측정이나 주문에 연결되지 않아요. 영상은 기기 안에서만 처리하며 저장하거나 전송하지 않아요.</p>
 </main>
 <div id="stage">
-<div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div></div>
+<div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div><div id="detail" hidden></div></div>
 <div id="guide" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 26V2H26M154 2H178V26M178 154V178H154M26 178H2V154"/><path d="M81 90H88M92 90H99M90 81V88M90 92V99" stroke-width="1.7"/></svg></div>
 <div id="tools">
 <p id="how"></p><div id="rail"><div id="fill"></div></div>
@@ -186,7 +189,7 @@ function patches(a){
 // Epipolar search. The optical depth of a point in the current frame is
 // Bz + (1 / inverseDepth) * Az in the reference frame. Sweep the entire
 // disparity interval, including distant backgrounds. Never prefer 20 cm.
-function match(p,b,B){
+function match(p,b,B,wide=false){
  const X=dot(p.dir,b.r),Y=dot(p.dir,b.u),Z=dot(p.dir,b.f);
  if(Z<.75)return null;
  const x0=b.cx+b.fx*X/Z,y0=b.cy+b.fy*Y/Z;
@@ -212,11 +215,21 @@ function match(p,b,B){
   const s=costs[d]=score(d,0);
   if(s>best){best=s;peak=d;}
  }
+ // Pose and image can be slightly misaligned perpendicular to the
+ // epipolar line. On a failed first pass, search a narrow band and
+ // penalize competing peaks across that entire band.
+ if(wide){
+  for(let d=0;d<=end;d++){
+   const s=costs[d]=Math.max(costs[d],score(d,-2),score(d,2));
+   if(s>best){best=s;peak=d;}
+  }
+ }
  if(best<.48||peak<6||peak>=end-1)return null;
  let next=-2;
  for(let d=0;d<=end;d++)if(Math.abs(d-peak)>5)next=Math.max(next,costs[d]);
  let at=peak,off=0;
- for(let d=peak-2;d<=peak+2;d++)for(let h=-2;h<=2;h++){
+ best=-2;
+ for(let d=peak-2;d<=peak+2;d++)for(let h=wide?-3:-2;h<=(wide?3:2);h++){
   const s=score(d,h);
   if(s>best){best=s;at=d;off=h;}
  }
@@ -244,9 +257,10 @@ function fit(rows,a){
  const at=(x,y)=>1/(k*x+l*y+c);
  return {k,l,c,at,z:at((191.5-a.cx)/a.fx,(191.5-a.cy)/a.fy),tilt:Math.atan2(Math.hypot(k,l),c)*180/Math.PI};
 }
-function compare(a,b){
+function compare(a,b,retry=false){
  const offset=sub(a.o,b.o),B=[dot(offset,b.r),dot(offset,b.u),dot(offset,b.f)];
- const rows=a.points.map(p=>match(p,b,B)).filter(Boolean);
+ let rows=a.points.map(p=>match(p,b,B)).filter(Boolean);
+ if(retry&&rows.length<12)rows=a.points.map(p=>match(p,b,B,true)).filter(Boolean);
  if(rows.length<10)return null;
  const mid=median(rows.map(p=>p.z));
  let good=rows.filter(p=>Math.abs(p.z-mid)<mid*.066);
@@ -276,7 +290,7 @@ function savePlane(a,fit){
 function validate(a,ref){
  if(a.t-ref.a.t>20000||norm(sub(a.o,ref.a.o))>13)return null;
  const depths=ref.planes.map(({n,point})=>{
-  const c=dot(a.f,n),z=dot(sub(point,a.o),n)*c/dot(a.d,n);
+  const c=dot(a.f,n),z=dot(sub(point,a.o),n)*dot(a.d,a.f)/dot(a.d,n);
   return {z,tilt:Math.acos(Math.min(1,c))*180/Math.PI};
  });
  if(depths.some(p=>!(p.z>=12&&p.z<=38&&p.tilt<12))||Math.abs(depths[0].z-depths[1].z)>.64)return null;
@@ -297,7 +311,7 @@ function validate(a,ref){
   eligible++;
   const [xx,xy]=project(p.x+2,p.y),[yx,yy]=project(p.x,p.y+2);
   let best=-1;
-  for(let h=-2;h<=2;h++)for(let l=-2;l<=2;l++){
+  for(let h=-3;h<=3;h++)for(let l=-3;l<=3;l++){
    let k=0,sum=0,ss=0,ab=0;
    for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
     const u=Math.round(x+i*(xx-x)+j*(yx-x))+h,v=Math.round(y+i*(xy-y)+j*(yy-y))+l;
@@ -317,12 +331,17 @@ let lock=null,refs=[],recent=[],current=null,marks=[],target=null,manual=false,l
 let lastTick=-Infinity,lastAt=-Infinity,reason='',watch=null,empty=0;
 function panel(title,main,hint,how,progress=0,ok=false){
  write(title,main,hint,ok);
+ const info=$('detail');
+ $('value').classList.toggle('step',!main.startsWith('약 '));
+ info.hidden=manual||!statusLine||main.startsWith('약 ');
+ if(!info.hidden&&info.textContent!==statusLine)info.textContent=statusLine;
  $('stage').classList.toggle('ok',ok);
  if(!manual)$('act').hidden=main.startsWith('약 ');
  if($('how').textContent!==how)$('how').textContent=how;
  $('fill').style.width=Math.round(Math.min(1,progress)*100)+'%';
 }
 function clearSamples(){
+ startedAt=null;statusLine="";
  lock=null;refs=[];recent=[];marks=[];target=null;current=null;lastRead=-Infinity;empty=0;
  $('act').disabled=manual;
  $('act').hidden=false;
@@ -337,66 +356,104 @@ function reset(){
 function fallback(why){
  manual=true;reason=why;reset();
 }
-function lost(){
+function lost(message='폰 위치 확인 중'){
  clearSamples();
- panel('위치 확인 중','— cm','글자가 있는 곳을 다시 비춰 주세요.','폰을 세로로 들고 천천히 좌우로 움직여 주세요.');
-}
-function requestMove(detail,progress=0){
- recent=[];
- panel('글자 자동 추적','— cm',detail,'←　글자를 비추며 좌우로 약 5cm　→',progress);
+ panel('1 / 3 · AR 준비',message,'책 주변까지 보이게 잠시 뒤로 물러나세요.','세로로 들고 천천히 좌우로 움직여 주세요.');
 }
 function advice(cm){
  return cm>20.5?'책에 조금 더 가까이 가세요.':cm<19.5?'책에서 조금 더 멀어지세요.':'책과 폰을 잠시 고정해 주세요.';
 }
+let statusLine='',startedAt=null;
+function report(a,motion=0,matches=0){
+ statusLine='특징점 '+a.points.length+'개 · 옆 이동 '+motion.toFixed(1)+'cm · 비교 '+matches+'/2';
+}
+function seeking(step,action,hint,progress,more){
+ recent=[];
+ panel(step,action,hint,more||'책은 고정하고 휴대폰만 움직여 주세요.',progress);
+}
 function automatic(a){
+ if(startedAt===null)startedAt=a.t;
  a.points=patches(a);
+ report(a);
  if(a.points.length<10){
-  recent=[];
-  if(++empty>=3){refs=[];lock=null;}
-  panel('글자 자동 추적','— cm','가운데 틀을 글자가 많은 곳에 맞춰 주세요.',
-   empty>18?'계속 안 보이면 아래 ‘직접 지정’을 눌러 주세요.':'빛 반사와 그림자를 피하고 초점을 맞춰 주세요.');
+  if(++empty>=4){refs=[];lock=null;}
+  seeking('1 / 3 · 글자 찾기','글자를 비춰 주세요','민트색 틀 안에 글자 여러 줄을 담아 주세요.',0,
+    empty>18?'표지에 글자가 적으면 본문을 펼쳐 주세요.':'그림자와 빛 반사를 피하고 초점을 맞춰 주세요.');
   return;
  }
  empty=0;
  if(lock){
   const estimates=validate(a,lock);
-  if(estimates){showEstimate(a,estimates,true);return;}
+  if(estimates){
+   report(a,lock.baseline,2);
+   showEstimate(a,estimates,true);return;
+  }
   lock=null;recent=[];
  }
- refs=refs.filter(b=>a.t-b.t<6500&&norm(sub(b.o,a.o))<10);
- let far=0;
+ refs=refs.filter(b=>a.t-b.t<8500&&norm(sub(b.o,a.o))<10);
+ let far=0,travel=0;
  const candidates=[];
  for(const b of refs){
   const offset=sub(a.o,b.o),x=Math.abs(dot(offset,a.r)),y=Math.abs(dot(offset,a.u)),z=Math.abs(dot(offset,a.f));
-  if(y>x*.75+.55||z>2.7||dot(b.f,a.f)<.966||dot(b.u,a.u)<.985)continue;
+  travel=Math.max(travel,norm(offset));
+  if(y>x+.75||z>2.7||dot(b.f,a.f)<.966||dot(b.u,a.u)<.985)continue;
   far=Math.max(far,x);
-  if(x>=2.6&&x<=6.6)candidates.push({b,rank:Math.abs(x-4.4)+.85*z+1-dot(b.f,a.f)});
+  if(x>=2-1e-5&&x<=6.6)candidates.push({b,rank:Math.abs(x-3.65)+.85*z+1-dot(b.f,a.f)});
  }
  candidates.sort((x,y)=>x.rank-y.rank);
- // Retain spatially distinct views. Repeated frames at rest are not extra viewpoints.
- if(!refs.some(b=>norm(sub(a.o,b.o))<.78)){
-  refs.push(a);if(refs.length>20)refs.shift();
+ // The spacing for collecting references must be smaller than the
+ // separation used for agreement. Keep intermediate frames even at slow speeds.
+ const near=refs.findIndex(b=>norm(sub(a.o,b.o))<.38);
+ if(near<0){
+  refs.push(a);if(refs.length>28)refs.shift();
+ }else if(a.points.length>refs[near].points.length+5){
+  refs[near]=a;
+ }
+ report(a,far);
+ if(!candidates.length){
+  const skew=travel>2.2&&far<1.6;
+  const still=far<.35&&a.t-startedAt>2800;
+  seeking('2 / 3 · 글자 인식됨',skew?'폰을 평행하게':still?'옆으로 이동해 주세요':'천천히 옆으로 →',
+   skew?'폰을 돌리지 말고 책과 같은 방향으로 밀어 주세요.':
+    far>6?'처음 위치로 천천히 돌아오세요.':'같은 글자를 비추며 옆으로 약 4cm 밀어 주세요.',
+   Math.min(.85,far/3.5),still?'손목을 돌리면 이동 거리가 잡히지 않아요.':'‘잠깐 멈춰 주세요’가 보이면 멈추세요.');return;
  }
  const pairs=[];
- for(const {b} of candidates.slice(0,5)){
-  if(pairs.some(p=>Math.abs(dot(sub(p.origin,b.o),a.r))<.88))continue;
-  const estimate=compare(a,b);
-  if(estimate)pairs.push({...estimate,origin:b.o});
-  if(pairs.length===2)break;
+ let best=null,tried=0,matched=0;
+ for(const {b} of candidates){
+  if(pairs.some(p=>Math.abs(dot(sub(p.origin,b.o),a.r))<.65))continue;
+  if(++tried>5)break;
+  const result=compare(a,b,tried<3);
+  if(!result)continue;
+  matched++;
+  const estimate={...result,origin:b.o};
+  for(const other of pairs){
+   const gap=Math.abs(estimate.z-other.z);
+   if(gap>Math.min(.75,.033*(estimate.z+other.z)/2))continue;
+   if(!best||Math.max(estimate.tilt,other.tilt)<Math.max(best[0].tilt,best[1].tilt))best=[estimate,other];
+  }
+  pairs.push(estimate);
+  if(best&&Math.max(best[0].tilt,best[1].tilt)<=12)break;
  }
- if(pairs.length<2){
-  requestMove(far<3.5?'폰을 돌리지 말고 옆으로 천천히 밀어 주세요.':
-    '글자가 선명한 곳에서 천천히 반대로 돌아오세요.',Math.min(.94,far/4.6));return;
+ report(a,far,best?2:Math.min(1,matched));
+ if(!best){
+  const short=far<3.15&&pairs.length<2;
+  seeking('2 / 3 · 같은 글자 비교',short?'조금 더 옆으로':pairs.length>1?'책을 고정해 주세요':'천천히 반대쪽으로',
+    short?'옆으로 1cm 더 밀고 잠시 멈춰 주세요.':pairs.length>1?'두 거리값이 달라요. 폰만 천천히 옮겨 주세요.':
+    '같은 글자가 계속 보이도록 천천히 돌아오세요.',Math.min(.92,far/3.7),
+    a.t-startedAt>7000?'계속 안 되면 ‘직접 지정’을 눌러 주세요.':'글자가 여러 줄 있는 곳이 좋아요.');
+  return;
  }
- showEstimate(a,pairs,false);
+ a.baseline=far;
+ showEstimate(a,best,false);
 }
 function showEstimate(a,pairs,tracking){
  const [first,second]=pairs,cm=(first.z+second.z)/2;
  if(Math.abs(first.z-second.z)>Math.min(.75,.033*cm)){
-  requestMove('두 거리 값이 달라요. 책을 고정해 주세요.');return;
+  seeking('2 / 3 · 같은 글자 비교','다시 확인 중','책을 고정하고 옆으로 다시 밀어 주세요.',.7);return;
  }
  if(Math.max(first.tilt,second.tilt)>12){
-  recent=[];panel('글자 자동 추적','— cm','휴대폰이 기울어졌어요.','책과 폰을 평행하게 맞춰 주세요.');return;
+  recent=[];panel('3 / 3 · 기울기 확인','폰을 평행하게','휴대폰이 기울어졌어요.','책과 폰을 평행하게 맞춰 주세요.');return;
  }
  if(cm<12||cm>38){
   recent=[];panel('글자 자동 추적','측정 범위 밖',advice(cm),'글자가 많은 곳을 비춰 주세요.');return;
@@ -405,10 +462,10 @@ function showEstimate(a,pairs,tracking){
  recent.push({t:a.t,cm});recent=recent.slice(-5);
  const values=recent.map(p=>p.cm),spread=span(values);
  if(values.length<3||spread>.68){
-  panel('글자 위치 비교 중','— cm','휴대폰을 잠깐 멈춰 주세요.','서로 다른 두 위치에서 거리를 확인하고 있어요.',.95);return;
+  panel('3 / 3 · 거리 확인','잠깐 멈춰 주세요','두 위치에서 같은 글자를 찾았어요.','휴대폰과 책을 그대로 유지해 주세요.',.95);return;
  }
- if(!tracking&&values.length>=4&&spread<=.48){
-  lock={a,planes:pairs.map(p=>savePlane(a,p.plane))};
+ if(!tracking&&values.length>=2&&spread<=.45){
+  lock={a,baseline:a.baseline,planes:pairs.map(p=>savePlane(a,p.plane))};
  }
  const measured=median(values.slice(-3));
  const ok=values.length===5&&spread<=.45&&values.every(z=>Math.abs(z-20)<=.5)&&
@@ -447,7 +504,7 @@ function direct(a){
    ready?'폰을 살짝 돌려 같은 모서리에 +를 맞추세요.':
     n===1?'폰을 오른쪽으로 옮겨 주세요. →':'← 처음 위치를 지나 왼쪽으로 옮겨 주세요.';
  const progress=n===0?0:Math.min(1,Math.max(0,(n===1?dx:4-dx)/(n===1?4:8)));
- panel(title,'— cm',text,ready?'위치를 맞춘 후 아래 지정 버튼을 눌러 주세요.':'책은 그대로 두고 막대가 찰 때까지 이동하세요.',progress);
+ panel(title,ready?'모서리에 + 맞추기':n===1?'오른쪽으로 →':'← 왼쪽으로',text,ready?'위치를 맞춘 후 아래 지정 버튼을 눌러 주세요.':'책은 그대로 두고 막대가 찰 때까지 이동하세요.',progress);
 }
 $('act').onclick=()=>{
  if(!manual){fallback('직접 지정');return;}
@@ -464,7 +521,8 @@ function draw(frame,t){
  if(t-lastTick>600)clearSamples();
  lastTick=t;
  const pose=frame.getViewerPose(space),view=pose?.views[0];
- if(!view||pose.emulatedPosition||$('stage').clientWidth>$('stage').clientHeight){lost();return;}
+ if($('stage').clientWidth>$('stage').clientHeight){lost('세로로 들어 주세요');return;}
+ if(!view||pose.emulatedPosition){lost(view?'이동 인식 대기 중':'폰 위치 확인 중');return;}
  const a=poseOf(view);
  if(!a){lost();return;}
  if(current&&norm(sub(current.o,a.o))>4){clearSamples();$('act').textContent=manual?'첫 위치 지정':'직접 지정';}
@@ -479,8 +537,12 @@ function draw(frame,t){
   if(Math.abs(raw.fx/raw.fy-1)>.075)throw Error('intrinsics');
  }catch(e){
   recent=[];refs=[];lock=null;
-  if(++failures>=10){fallback('영상 분석 불가');direct(a);}
-  else panel('카메라 연결 중','— cm','폰을 세로로 들어 주세요.','글자가 많은 곳을 비춰 주세요.');
+  statusLine='';
+  if(++failures>=10){
+   const why={'unaligned':'영상 대기 중','image unavailable':'영상 접근 불가','empty image':'빈 영상','intrinsics':'화면 비율 불일치'}[e.message]||'영상 분석 불가';
+   fallback(why);direct(a);
+  }
+  else panel('카메라 연결 중','영상 확인 중','폰을 세로로 들어 주세요.','글자가 많은 곳을 비춰 주세요.');
   return;
  }
  failures=0;
