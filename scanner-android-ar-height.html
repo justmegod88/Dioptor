@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#005dad">
+<meta name="referrer" content="no-referrer">
+<title>ACUVUE Scanner · Chrome AR · 20cm 거리 테스트</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#122f4e;word-break:keep-all}
+body{margin:0;background:#f2f7fc}button,input{font:inherit}button{cursor:pointer}
+button{border:0;font-weight:700;border-radius:14px;min-height:48px;padding:10px 16px}
+button:disabled{opacity:.6}
+[hidden]{display:none!important}
+main{max-width:480px;margin:0 auto;padding:0 18px 24px}
+header{background:linear-gradient(120deg,#004f9c,#0876c7);padding:calc(20px + env(safe-area-inset-top)) 22px 46px;margin:0 -18px -26px;color:white;border-bottom-right-radius:42px}
+.brand{display:flex;align-items:center;justify-content:space-between;font-size:13px;opacity:.96}
+.brand span{font-size:22px;font-weight:350;letter-spacing:-.8px}
+h1{font-size:26px;line-height:1.3;letter-spacing:-1.1px;margin:20px 0 6px}
+header p{font-size:14px;margin:0;color:#def0ff}
+.panel{padding:16px;border-radius:22px;border:1px solid #d8e6f3;background:#fff;box-shadow:0 8px 22px #13345608}
+#example{display:block;margin:0 auto 14px;width:100%;max-height:133px;border-radius:12px}
+ol{margin:0;padding:0;list-style:none;counter-reset:step}
+li{counter-increment:step;display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:14px;line-height:1.55;letter-spacing:-.28px}
+li:before{content:counter(step);background:#e4f3ff;color:#005dad;border-radius:50%;min-width:23px;text-align:center;font-weight:750}
+#start{width:100%;background:#005dad;color:#fff;margin:10px 0 0;min-height:54px}
+#problem{margin:12px 0 0;background:#fff1d7;padding:12px;color:#804700;font-size:14px;border-radius:12px}
+.note{font-size:13px;line-height:1.6;color:#4c6782;margin:14px 5px}
+#stage{display:none;position:fixed;inset:0;color:white;background:transparent;text-align:center;overflow:hidden}
+html.live,html.live body{background:transparent!important;overflow:hidden}
+.live #stage{display:block}.live main{display:none}
+#info,#tools{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,420px);border-radius:19px;background:#072342ed;padding:14px 15px;z-index:2}
+#info{top:max(env(safe-area-inset-top),14px)}
+#tools{bottom:max(env(safe-area-inset-bottom),14px)}
+#kind{font-size:13px;color:#b9ddfb}
+#value{font-size:clamp(25px,7.6vw,35px);line-height:1.3;font-variant-numeric:tabular-nums;margin:4px 0}
+#value.ok{color:#79ffcb}
+#hint{font-size:14px}#how{font-size:14px;margin:0 0 11px;color:#e2f1ff}
+#actions{display:flex;gap:8px;justify-content:center}
+#tools button{padding:9px 13px;font-size:14px;min-height:43px;color:white;background:#274764;border:1px solid #5c7996;border-radius:11px}
+
+
+#tools{padding:14px}#tools button{padding:9px 10px;white-space:nowrap}#tools #reset{flex:1}
+#guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(56vw,36vh);aspect-ratio:1;color:#69f5ed;filter:drop-shadow(0 0 2px #00223f)}
+#guide svg{width:100%;height:100%;display:block}
+.ok #guide{color:#79ffb9}
+#actions{flex-wrap:wrap}#how{font-weight:600;min-height:1.5em}#kind{font-weight:600}
+#rail{position:relative;margin:4px auto 12px;max-width:190px;height:6px;background:#466888;border-radius:9px}
+#fill{position:absolute;width:0;height:100%;background:#69f5ed;border-radius:9px;left:0;transition:width .1s}
+#hint{min-height:1.5em}
+#detail{font-size:12px;color:#a8daff;font-variant-numeric:tabular-nums;margin:8px 0 0;padding-top:7px;border-top:1px solid #ffffff30;white-space:pre-line}
+#value.step{font-size:clamp(20px,5.6vw,26px);margin:6px 0}
+@media(max-height:625px){#guide{width:min(56vw,29vh)}#detail{margin:2px 0 0;padding-top:2px}#value.step{font-size:19px}}
+#value{font-size:clamp(26px,8vw,39px)}
+@media(max-height:625px){#info,#tools{padding:8px}#value{font-size:23px}#hint,#how{font-size:13px}#tools button{min-height:36px}}
+#detail{white-space:normal}#tools #reset{background:#0062b0}#kind{letter-spacing:.03em}
+#guide{width:min(47vw,30vh)}#guide svg{opacity:.88}
+@media(max-height:625px){#guide{width:min(44vw,26vh)}}
+</style></head>
+<body>
+<main>
+
+<header>
+<div class="brand"><span>ACUVUE</span>Chrome AR · 실험 4</div>
+<h1>위에서 천천히 내리기</h1>
+<p>책상에 놓인 종이와 휴대폰 사이의 높이를 재요.</p>
+</header>
+<section class="panel">
+<svg id="example" viewBox="0 0 320 138" role="img" aria-label="종이에서 약 50cm 위에 휴대폰을 수평으로 들고 옆으로 움직인 뒤 20cm까지 낮추기" xmlns="http://www.w3.org/2000/svg">
+<rect width="320" height="138" rx="12" fill="#e9f3fc"/>
+<path d="M78 100H228L267 125H45Z" fill="#bcd6ec"/>
+<path d="M78 97H228L267 122H45Z" fill="white" stroke="#accce5"/>
+<path stroke="#accce5" stroke-width="2" d="M94 103H213M88 108H225M82 113H178"/>
+<g stroke="#0065af" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M74 24H103 M81 17L74 24L81 31 M209 24H238 M231 17L238 24L231 31"/>
+<path stroke="#008b86" d="M156 38V64 M149 57L156 64L163 57"/>
+</g>
+<g fill="#073e76"><rect x="113" y="19" width="86" height="10" rx="5"/>
+<rect x="120" y="27" width="13" height="5" rx="2"/></g>
+<rect x="113" y="74" width="86" height="10" rx="5" stroke="#028984" stroke-width="2" stroke-dasharray="4 3" fill="#c1fbf1"/>
+<g font-size="14" font-weight="700"><text x="252" y="29" fill="#00589c">50cm</text><text x="252" y="84" fill="#007470">20cm</text></g>
+</svg>
+<ol>
+<li>글자가 있는 얇은 종이를 책상에 펼쳐 주세요. 두꺼운 책은 책상 높이로 잘못 잡힐 수 있어요.</li>
+<li>종이에서 약 50cm 위에 폰을 수평으로 들고, 좌우로 천천히 움직여 주세요.</li>
+<li>‘표면 고정’이 뜨면 폰을 천천히 낮추세요. 20cm 근처에서 잠시 멈추세요.</li>
+</ol>
+<button id="start">Chrome AR 시작</button>
+<div id="problem" hidden role="status"></div>
+</section>
+<p class="note">카드나 글자 지정은 필요 없어요. 측정 중에는 종이를 움직이지 마세요. 표면이 바뀌면 ‘표면 다시 잡기’를 눌러 주세요.</p>
+<p class="note">수평인 책상에서 거리를 확인하는 실험입니다. 초록색은 추정값이 안정된 상태를 뜻해요. 도수 측정이나 주문에는 사용하지 않아요.</p>
+</main>
+<div id="stage">
+<div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div><div id="detail" hidden></div></div>
+<div id="guide" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 26V2H26M154 2H178V26M178 154V178H154M26 178H2V154"/></svg></div>
+<div id="tools">
+<p id="how"></p><div id="rail"><div id="fill"></div></div>
+<div id="actions"><button id="reset">표면 다시 잡기</button><button id="stop">종료</button></div>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+// WebXR local space has gravity-aligned Y. Distances below are centimeters.
+// This experiment is for a thin page lying on a level table.
+const median=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+const span=xs=>Math.max(...xs)-Math.min(...xs);
+const horizontal=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const valid=m=>m?.length===16&&m.every(Number.isFinite);
+const pos=m=>({x:100*m[12],y:100*m[13],z:100*m[14]});
+const granted=(s,f)=>!s.enabledFeatures||Array.from(s.enabledFeatures).includes(f);
+let session=null,starting=false,space=null,gl=null,probes=[],pending=false,depth=false,anchoring=false;
+let samples=[],base=null,previous=null,lastFrame=-Infinity,lastAt=0,watch=null,endBand=[],begin=null;
+function panel(kind,main,hint,how,detail='',progress=0,ok=false){
+ for(const [id,msg] of Object.entries({kind,value:main,hint,how,detail})){
+  if($(id).textContent!==msg)$(id).textContent=msg;
+ }
+ $('detail').hidden=!detail;
+ $('value').classList.toggle('step',!main.startsWith('약 '));
+ $('value').classList.toggle('ok',ok);
+ $('stage').classList.toggle('ok',ok);
+ $('fill').style.width=Math.round(Math.min(1,Math.max(0,progress))*100)+'%';
+}
+function forget(){
+ try{base?.anchor?.delete();}catch{}
+ base=null;samples=[];previous=null;endBand=[];begin=null;
+}
+function reset(heading='종이를 비춰 주세요'){
+ forget();
+ panel('1 / 2 · 표면 찾기',heading,'약 50cm 위에서 아래를 향해 주세요.','종이가 보이도록 좌우로 천천히 움직여 주세요.');
+}
+$('reset').onclick=()=>reset();
+async function prepareHits(ss){
+ if(!ss.requestHitTestSource||!granted(ss,'hit-test'))return;
+ pending=true;
+ try{
+  const viewer=await ss.requestReferenceSpace('viewer');
+  if(session!==ss)return;
+  // Center is sufficient with a valid horizontal normal. Neighboring rays
+  // check for a book edge or mixed surface and are optional on older devices.
+  await Promise.all([[0,0],[-.075,0],[.075,0],[0,-.075],[0,.075]].map(async ([x,y],index)=>{
+   const opts={space:viewer,entityTypes:['plane']};
+   if(index){
+    if(typeof XRRay!=='function')return;
+    opts.offsetRay=new XRRay({x:0,y:0,z:0,w:1},{x,y,z:-1,w:0});
+   }
+   try{
+    const src=await ss.requestHitTestSource(opts);
+    if(session!==ss){src.cancel();return;}
+    probes.push({index,src,x,y});
+   }catch{}
+  }));
+ }catch{}finally{if(session===ss)pending=false;}
+}
+function readPlane(frame,cam,m){
+ const points=[];
+ for(const p of probes){
+  try{
+   const hit=frame.getHitTestResults(p.src)[0],pose=hit?.getPose(space),mHit=pose?.transform.matrix;
+   if(!valid(mHit)||pose.emulatedPosition)continue;
+   const q=pos(mHit),dx=q.x-cam.x,dy=q.y-cam.y,dz=q.z-cam.z;
+   const proj=i=>m[i]*dx+m[i+1]*dy+m[i+2]*dz;
+   const z=-proj(8);
+   if(z<=0||Math.hypot(proj(0)/z-p.x,proj(4)/z-p.y)>.033)continue;
+   points[p.index]={...q,hit,level:Math.abs(mHit[5])>.9848};
+  }catch{}
+ }
+ const center=points[0],others=points.slice(1).filter(Boolean);
+ if(!center)return null;
+ if(others.some(q=>Math.abs(q.y-center.y)>1.1))return {bad:true};
+ if(!center.level&&(others.length<3||span([center,...others].map(q=>q.y))>.55))return null;
+ return {y:center.y,hit:center.hit,count:1+others.length};
+}
+function readDepth(frame,view,cam,m){
+ if(!depth)return null;
+ try{
+  const info=frame.getDepthInformation(view);
+  if(!info)return null;
+  const p=view.projectionMatrix,heights=[];
+  for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+   const u=.5+i*.018*p[0],v=.5+j*.018*p[5];
+   const z=100*info.getDepthInMeters(u,v);
+   if(!Number.isFinite(z)||z<=0)continue;
+   // Depth is axial. Convert each sample to its world-space height,
+   // compensating for the camera angle and projection center.
+   const x=(2*u-1+p[8])/p[0],y=(1-2*v+p[9])/p[5];
+   heights.push(cam.y+z*(m[1]*x+m[5]*y-m[9]));
+  }
+  if(heights.length<16)return null;
+  const y=median(heights);
+  if(heights.filter(v=>Math.abs(v-y)<1.25).length<heights.length*.8)return {bad:true};
+  return {y,count:heights.length};
+ }catch{return null;}
+}
+function placeAnchor(hit,owner){
+ if(!anchoring||!hit?.createAnchor)return;
+ try{
+  hit.createAnchor().then(anchor=>{
+   if(base===owner)owner.anchor=anchor;
+   else anchor.delete();
+  }).catch(()=>{});
+ }catch{}
+}
+function acquire(t,cam,plane,map,tilt){
+ if(begin===null)begin=t;
+ const status='평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(tilt)+'°';
+ const first=(msg,hint,how='종이와 주변 책상이 함께 보이도록 해 주세요.')=>{
+  samples=[];panel('1 / 2 · 표면 찾기',msg,hint,how,status);
+ };
+ if(!pending&&!probes.some(p=>!p.index)&&!depth)return first('AR 표면 정보 없음','이 기기에서 평면과 깊이 정보를 받지 못했어요.','Chrome과 Google Play AR 서비스를 확인해 주세요.');
+ if(plane?.bad||map?.bad&&!plane)return first('높이가 달라요','평평한 종이 가운데를 비춰 주세요.');
+ const obs=plane||map;
+ if(!obs)return first('천천히 좌우로 ↔','약 50cm 위에서 종이를 비춰 주세요.',t-begin>6500?'조명을 밝게 하고 글자가 많은 종이를 써 보세요.':'손목을 돌리지 말고 폰 전체를 움직여 주세요.');
+ const h=cam.y-obs.y;
+ if(h<36)return first('조금 더 높이 들어 주세요','먼저 50cm 부근에서 책상을 찾을게요.');
+ if(h>66)return first('종이를 다시 비춰 주세요','약 50cm 높이에서 종이 중앙을 비춰 주세요.');
+ if(plane&&map&&!map.bad&&Math.abs(plane.y-map.y)>2.4)
+  return first('표면이 달라요','책상 위 물건을 치우고 얇은 종이를 펴 주세요.');
+ const source=plane?'평면':'깊이';
+ if(samples.length&&(samples.at(-1).source!==source||t-samples.at(-1).t>400))samples=[];
+ samples.push({t,cam,y:obs.y,source});
+ samples=samples.filter(s=>t-s.t<2300);
+ const tol=plane?.count>=3 ? .7 : .9;
+ while(samples.length>1&&span(samples.map(s=>s.y))>tol)samples.shift();
+ const lateral=Math.max(...samples.map(s=>horizontal(cam,s.cam)));
+ const moved=samples.some(s=>horizontal(s.cam,samples[0].cam)>=2.6)||lateral>=2.6;
+ const elapsed=t-samples[0].t;
+ const required=plane?550:900;
+ if(!moved||samples.length<6||elapsed<required){
+  panel('1 / 2 · 표면 확인',moved?'높이를 유지해 주세요':'천천히 좌우로 ↔','종이를 가운데 두고 폰을 수평으로 유지하세요.',
+   '‘표면 고정’이 뜰 때까지 기다려 주세요.',status,Math.min(samples.length/6,elapsed/required,moved?1:lateral/2.6));return;
+ }
+ base={y:median(samples.map(s=>s.y)),source,start:cam,last:t,anchor:null,miss:0,placed:t};
+ samples=[];placeAnchor(plane?.hit,base);
+ panel('2 / 2 · 표면 고정','천천히 내려 주세요','종이 위 20cm까지 폰을 낮춰 주세요.','화면이 위를 향하도록 수평을 유지하세요.',source+' 기준',.1);
+}
+function track(frame,t,cam,plane,map,tilt){
+ const b=base;
+ if(horizontal(cam,b.start)>16||t-b.placed>60000)return reset('표면을 다시 찾을게요');
+ let y=b.y,anchored=false;
+ if(b.anchor){
+  try{
+   const p=frame.getPose(b.anchor.anchorSpace,space);
+   if(p&&!p.emulatedPosition&&valid(p.transform.matrix)){
+    const h=pos(p.transform.matrix).y;
+    if(Math.abs(h-b.y)>1.4)return reset('AR 기준이 바뀌었어요');
+    y=h;anchored=true;
+   }
+  }catch{}
+ }
+ const cm=cam.y-y;
+ if(cm<9||cm>70)return reset('높이를 다시 확인할게요');
+ // Do not chase noisy close-up depth values. Use them only to veto a
+ // contradictory surface. Never transfer a lock to a different table.
+ const pOK=plane&&!plane.bad&&Math.abs(plane.y-y)<=1.1;
+ const dOK=map&&!map.bad&&Math.abs(map.y-y)<=1.3;
+ // A farther background hit while descending cannot move the locked height.
+ // Treat it as missing unless a nearer obstruction is visible.
+ const fartherPlane=plane&&!plane.bad&&plane.y<y-4;
+ const fartherDepth=map&&!map.bad&&map.y<y-4;
+ const conflict=plane?.bad||plane&&!pOK&&!fartherPlane||
+  map&&!map.bad&&!fartherDepth&&Math.abs(map.y-y)>2.5||map?.bad&&!pOK;
+ if(conflict){
+  endBand=[];
+  if(!b.miss)b.miss=t;
+  if(t-b.miss>=850)return reset('표면을 다시 찾을게요');
+  panel('표면 다시 확인 중','종이를 비춰 주세요','높이가 다른 물체가 잡혔어요.','책상 위의 얇은 종이를 가운데 두세요.');return;
+ }
+ b.miss=0;
+ if((pOK||dOK)&&!fartherPlane&&!fartherDepth)b.last=t;
+ const gap=t-b.last;
+ if(gap>8000)return reset('표면을 다시 찾을게요');
+ const fresh=gap<550;
+ const live=!!(pOK||dOK);
+ const check=live&&tilt<=7&&!fartherPlane&&!fartherDepth&&!map?.bad;
+ if(!check||Math.abs(cm-20)>.5)endBand=[];
+ else endBand.push({cm,t});
+ endBand=endBand.filter(v=>t-v.t<950);
+ const stable=endBand.length>=5&&t-endBand[0].t>=500&&span(endBand.map(v=>v.cm))<=.42;
+ const label=anchored?'AR 앵커':b.source+' 기준';
+ const hint=tilt>7?'폰을 조금 더 수평으로 맞춰 주세요.':
+  cm>20.5?'종이 쪽으로 천천히 낮춰 주세요.':cm<19.5?'폰을 조금 더 올려 주세요.':
+  stable?'20cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
+ panel(fresh?'2 / 2 · 표면 고정':'2 / 2 · 이동량으로 추정','약 '+cm.toFixed(1)+' cm',hint,
+  stable?'20cm에 맞춘 상태를 유지해 주세요.':check?'폰을 종이 위에서 수평으로 유지하세요.':'표면을 다시 확인 중이에요.',
+  label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-20)/35,stable);
+}
+function draw(frame,t){
+ const pose=frame.getViewerPose(space),view=pose?.views[0],m=view?.transform?.matrix;
+ lastAt=performance.now();
+ if(t-lastFrame>600)forget();
+ lastFrame=t;
+ if(!view||!valid(m)||pose.emulatedPosition||session.visibilityState!=='visible'){
+  reset('AR 위치를 찾고 있어요');return;
+ }
+ const cam=pos(m);
+ if(previous&&Math.hypot(horizontal(cam,previous),cam.y-previous.y)>7){reset('휴대폰을 천천히 움직여 주세요');return;}
+ previous=cam;
+ const tilt=Math.acos(Math.max(-1,Math.min(1,m[9])))*180/Math.PI;
+ if(tilt>13){
+  if(tilt>28)forget();
+  samples=[];endBand=[];
+  panel('수평 맞추기','화면이 위를 향하게','카메라로 책상을 바로 내려다보세요.','폰과 종이를 나란히 맞춰 주세요.','기울기 '+Math.round(tilt)+'°');return;
+ }
+ const plane=readPlane(frame,cam,m),map=readDepth(frame,view,cam,m);
+ if(!base)acquire(t,cam,plane,map,tilt);
+ else track(frame,t,cam,plane,map,tilt);
+}
+function release(ss){
+ if(session!==ss)return;
+ forget();clearInterval(watch);
+ for(const p of probes){try{p.src.cancel();}catch{}}
+ probes=[];pending=false;
+ if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();
+ gl=null;space=null;session=null;starting=false;depth=false;anchoring=false;
+ document.documentElement.classList.remove('live');$('start').disabled=false;
+}
+function loop(t,frame){
+ const ss=frame.session;if(ss!==session)return;
+ try{
+  const layer=ss.renderState.baseLayer;
+  if(layer){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  }
+  draw(frame,t);
+ }catch(e){reset('AR 확인 중 · '+e.name);}
+ if(ss===session)ss.requestAnimationFrame(loop);
+}
+$('stop').onclick=async()=>{
+ const ss=session;if(!ss)return;
+ try{await ss.end();}catch{}finally{release(ss);}
+};
+function problem(text){$('problem').hidden=false;$('problem').textContent=text;}
+$('start').onclick=async()=>{
+ if(starting||session)return;
+ if(!navigator.xr?.requestSession){problem('Android Chrome에서 열고 Google Play AR 서비스를 확인해 주세요.');return;}
+ $('problem').hidden=true;starting=true;$('start').disabled=true;
+ let ss=null;
+ try{
+  ss=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],
+   optionalFeatures:['hit-test','anchors','depth-sensing'],
+   depthSensing:{usagePreference:['cpu-optimized'],dataFormatPreference:['luminance-alpha','float32']},
+   domOverlay:{root:$('stage')}});
+  session=ss;ss.addEventListener('end',()=>release(ss),{once:true});
+  if(!ss.domOverlayState)throw Error('Overlay');
+  const local=await ss.requestReferenceSpace('local');
+  if(session!==ss)return;
+  space=local;
+  const invalidate=()=>{if(session===ss)reset('표면을 다시 찾을게요');};
+  space.addEventListener('reset',invalidate);ss.addEventListener('visibilitychange',invalidate);
+  const ctx=document.createElement('canvas').getContext('webgl',{alpha:true,xrCompatible:true});
+  if(!ctx)throw Error('WebGL');
+  if(ctx.makeXRCompatible)await ctx.makeXRCompatible();
+  if(session!==ss)return;
+  gl=ctx;ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,gl,{alpha:true})});
+  try{depth=granted(ss,'depth-sensing')&&ss.depthUsage==='cpu-optimized';}catch{depth=false;}
+  anchoring=granted(ss,'anchors');
+  prepareHits(ss);
+  lastFrame=-Infinity;lastAt=performance.now();
+  document.documentElement.classList.add('live');reset();
+  watch=setInterval(()=>{if(session===ss&&performance.now()-lastAt>550)reset('AR 위치 확인 중');},150);
+  ss.requestAnimationFrame(loop);
+ }catch(e){
+  if(ss){try{await ss.end();}catch{}release(ss);}
+  problem(['NotAllowedError','SecurityError'].includes(e.name)?'Chrome의 카메라와 증강 현실 권한을 허용해 주세요.':'AR을 열 수 없어요. Android Chrome과 Google Play AR 서비스를 확인해 주세요. ('+e.name+')');
+ }finally{starting=false;$('start').disabled=false;}
+};
+
+</script></body></html>
