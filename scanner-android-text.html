@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#005dad">
+<meta name="referrer" content="no-referrer">
+<title>ACUVUE Scanner · 20cm 글자 거리 테스트</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#122f4e;word-break:keep-all}
+body{margin:0;background:#f2f7fc}button,input{font:inherit}button{cursor:pointer}
+button{border:0;font-weight:700;border-radius:14px;min-height:48px;padding:10px 16px}
+button:disabled{opacity:.6}
+[hidden]{display:none!important}
+main{max-width:480px;margin:0 auto;padding:0 18px 24px}
+header{background:linear-gradient(120deg,#004f9c,#0876c7);padding:calc(20px + env(safe-area-inset-top)) 22px 46px;margin:0 -18px -26px;color:white;border-bottom-right-radius:42px}
+.brand{display:flex;align-items:center;justify-content:space-between;font-size:13px;opacity:.96}
+.brand span{font-size:22px;font-weight:350;letter-spacing:-.8px}
+h1{font-size:26px;line-height:1.3;letter-spacing:-1.1px;margin:20px 0 6px}
+header p{font-size:14px;margin:0;color:#def0ff}
+.panel{padding:16px;border-radius:22px;border:1px solid #d8e6f3;background:#fff;box-shadow:0 8px 22px #13345608}
+#example{display:block;margin:0 auto 14px;width:100%;max-height:133px;border-radius:12px}
+ol{margin:0;padding:0;list-style:none;counter-reset:step}
+li{counter-increment:step;display:flex;align-items:flex-start;gap:9px;margin:10px 0;font-size:14px;line-height:1.55;letter-spacing:-.28px}
+li:before{content:counter(step);background:#e4f3ff;color:#005dad;border-radius:50%;min-width:23px;text-align:center;font-weight:750}
+#start{width:100%;background:#005dad;color:#fff;margin:10px 0 0;min-height:54px}
+#problem{margin:12px 0 0;background:#fff1d7;padding:12px;color:#804700;font-size:14px;border-radius:12px}
+.note{font-size:13px;line-height:1.6;color:#4c6782;margin:14px 5px}
+#stage{display:none;position:fixed;inset:0;color:white;background:transparent;text-align:center;overflow:hidden}
+html.live,html.live body{background:transparent!important;overflow:hidden}
+.live #stage{display:block}.live main{display:none}
+#info,#tools{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,420px);border-radius:19px;background:#072342ed;padding:14px 15px;z-index:2}
+#info{top:max(env(safe-area-inset-top),14px)}
+#tools{bottom:max(env(safe-area-inset-bottom),14px)}
+#kind{font-size:13px;color:#b9ddfb}
+#value{font-size:clamp(25px,7.6vw,35px);line-height:1.3;font-variant-numeric:tabular-nums;margin:4px 0}
+#value.ok{color:#79ffcb}
+#hint{font-size:14px}#how{font-size:14px;margin:0 0 11px;color:#e2f1ff}
+#actions{display:flex;gap:8px;justify-content:center}
+#tools button{padding:9px 13px;font-size:14px;min-height:43px;color:white;background:#274764;border:1px solid #5c7996;border-radius:11px}
+
+#tools #act.primary{background:#006ac4;flex:1;border-color:#3887c8}
+#tools{padding:14px}#tools button{padding:9px 10px;white-space:nowrap}#tools #act[hidden]+button{flex:1}
+#guide{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(56vw,36vh);aspect-ratio:1;color:#69f5ed;filter:drop-shadow(0 0 2px #00223f)}
+#guide svg{width:100%;height:100%;display:block}
+.ok #guide{color:#79ffb9}
+#actions{flex-wrap:wrap}#how{font-weight:600;min-height:1.5em}#kind{font-weight:600}
+#rail{position:relative;margin:4px auto 12px;max-width:190px;height:6px;background:#466888;border-radius:9px}
+#fill{position:absolute;width:0;height:100%;background:#69f5ed;border-radius:9px;left:0;transition:width .1s}
+#hint{min-height:1.5em}
+#value{font-size:clamp(26px,8vw,39px)}
+@media(max-height:625px){#info,#tools{padding:8px}#value{font-size:23px}#hint,#how{font-size:13px}#tools button{min-height:36px}}
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><span>ACUVUE</span>안드로이드 거리 테스트</div>
+<h1>책 글자로 20cm 맞추기</h1>
+<p>카드 없이 휴대폰과 책 사이의 거리를 확인해요.</p>
+</header>
+<section class="panel">
+<svg id="example" viewBox="0 0 320 138" role="img" aria-label="책과 평행하게 든 휴대폰을 오른쪽으로 천천히 밀기" xmlns="http://www.w3.org/2000/svg">
+<rect width="320" height="138" rx="12" fill="#e9f3fc"/>
+<rect x="65" y="18" width="190" height="109" rx="6" fill="#c7daed"/>
+<rect x="65" y="13" width="190" height="109" rx="6" fill="white" stroke="#bacfe3"/>
+<path stroke="#e1edf8" stroke-width="5" d="M75 13V122"/>
+<path stroke="#c6d7e8" stroke-width="3" d="M86 30H238 M86 39H220 M86 48H233 M86 57H224 M86 66H240 M86 75H235 M86 84H240 M86 93H220 M86 102H234"/>
+<rect x="172" y="9" width="64" height="120" rx="11" stroke="#1473b9" stroke-width="2" stroke-dasharray="5 4" fill="#eaf6ff" opacity=".85"/>
+<rect x="84" y="8" width="64" height="122" rx="11" fill="#073563"/>
+<rect x="88" y="13" width="56" height="112" rx="7" fill="#fff"/>
+<path stroke="#7b9cba" stroke-width="3" d="M94 27H132 M94 35H137 M94 43H127 M94 94H132 M94 102H137 M94 110H127"/>
+<text x="116" y="76" text-anchor="middle" font-size="23" font-weight="700" fill="#103967">가</text>
+<path d="M94 61V51H104M128 51H138V61M138 78V88H128M104 88H94V78" fill="none" stroke="#00b4aa" stroke-width="3"/>
+<path d="M158 69H215 M202 56L215 69L202 82" fill="none" stroke="#006dc4" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<ol><li>책을 고정하고 책과 폰을 평행하게 맞춰 글자가 많은 곳을 비춰 주세요. 안경은 잠시 내려놓으세요.</li>
+<li>글자가 틀 안에 보이도록 폰을 왼쪽으로 살짝 옮겼다가 오른쪽으로 약 5cm 천천히 밀어 주세요.</li>
+<li>숫자가 보이면 폰을 앞뒤로 움직여 맞추고, 초록색이 될 때까지 잠깐 멈춰 주세요.</li></ol>
+<button id="start">거리 측정 시작</button>
+<div id="problem" hidden role="status"></div>
+</section>
+<p class="note">자동 분석을 지원하지 않는 기기에서는 같은 글자의 모서리를 세 번 지정해 거리를 추정해요.</p>
+<p class="note">거리 측정용 실험입니다. 도수 측정이나 주문에 연결되지 않아요. 영상은 기기 안에서만 처리하며 저장하거나 전송하지 않아요.</p>
+</main>
+<div id="stage">
+<div id="info"><div id="kind"></div><h2 id="value"></h2><div id="hint"></div></div>
+<div id="guide" aria-hidden="true"><svg viewBox="0 0 180 180" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M2 26V2H26M154 2H178V26M178 154V178H154M26 178H2V154"/><path d="M81 90H88M92 90H99M90 81V88M90 92V99" stroke-width="1.7"/></svg></div>
+<div id="tools">
+<p id="how"></p><div id="rail"><div id="fill"></div></div>
+<div id="actions"><button id="act" hidden></button><button id="reset">다시 측정</button><button id="stop">종료</button></div>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let session=null,starting=false,gl=null,binding=null,reader=null,space=null;
+function problem(text){$('problem').hidden=false;$('problem').textContent=text;}
+function write(kind,value,hint,ok=false){
+ for(const [id,s] of [['kind',kind],['value',value],['hint',hint]])if($(id).textContent!==s)$(id).textContent=s;
+ $('value').classList.toggle('ok',ok);
+}
+function makeReader(gl){
+ const w=384,h=384,androidFB=gl.createFramebuffer();
+ if(!androidFB)throw Error('Framebuffer unavailable');
+ function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error("Camera shader: "+gl.getShaderInfoLog(sh));return sh;}
+ const vs=shader(gl.VERTEX_SHADER,"attribute vec2 p; varying vec2 uv; void main(){uv=(p+1.0)*0.5;gl_Position=vec4(p,0.0,1.0);}");
+ const fs=shader(gl.FRAGMENT_SHADER,"precision mediump float; varying vec2 uv; uniform sampler2D cameraImage; uniform vec2 cropScale; void main(){gl_FragColor=vec4(texture2D(cameraImage,(uv-0.5)*cropScale+0.5).rgb,1.0);}");
+ const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error("Camera program linking failed");
+ const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,androidFB);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Analysis framebuffer creation failed");
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+ return {androidFB,program,buffer,texture,position:gl.getAttribLocation(program,"p"),crop:gl.getUniformLocation(program,"cropScale"),sampler:gl.getUniformLocation(program,"cameraImage"),pixels:new Uint8Array(w*h*4)};
+}
+
+function cameraFrame(view){
+ const c=view.camera,W=c?.width,H=c?.height;
+ if(!c||!W||!H)throw Error('unaligned');
+ const tex=binding.getCameraImage(c);
+ if(!tex)throw Error('image unavailable');
+ const w=384,h=384,sw=Math.min(W,H);
+ const r=reader||(reader=makeReader(gl));
+  // Sample the browser-owned camera texture without attaching or modifying it.
+  gl.bindFramebuffer(gl.FRAMEBUFFER,r.androidFB);
+  try{
+   gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);
+   gl.useProgram(r.program);gl.bindBuffer(gl.ARRAY_BUFFER,r.buffer);gl.enableVertexAttribArray(r.position);gl.vertexAttribPointer(r.position,2,gl.FLOAT,false,0,0);
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(r.sampler,0);gl.uniform2f(r.crop,sw/W,sw/H);
+   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,r.pixels);
+   if(gl.getError()!==gl.NO_ERROR)throw Error("Analysis image read failed");
+  }finally{gl.bindTexture(gl.TEXTURE_2D,null);gl.disableVertexAttribArray(r.position);gl.bindFramebuffer(gl.FRAMEBUFFER,session.renderState.baseLayer?.framebuffer||null);}
+
+ const p=view.projectionMatrix, sx=w*W/(2*sw), sy=h*H/(2*sw);
+ const gray=new Uint8Array(w*h);
+ for(let i=0,k=0;i<gray.length;i++,k+=4)gray[i]=(r.pixels[k]+2*r.pixels[k+1]+r.pixels[k+2])>>2;
+ // readPixels rows run upwards. Intrinsics refer to the centered square, not the DOM overlay.
+ return {gray,fx:p[0]*sx,fy:p[5]*sy,cx:w/2-.5-p[8]*sx,cy:h/2-.5-p[9]*sy};
+}
+// Camera coordinates are right, up, forward. World coordinates and depths use cm.
+const N=384;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]);
+const norm=a=>Math.hypot(...a);
+const unit=a=>a.map(x=>x/norm(a));
+const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+const span=a=>Math.max(...a)-Math.min(...a);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function poseOf(view){
+ const m=view.transform.matrix,p=view.projectionMatrix;
+ if(![m,p].every(a=>a?.length===16&&a.every(Number.isFinite))||p[0]<=0||p[5]<=0)return null;
+ const axis=(i,k=1)=>[m[i]*k,m[i+1]*k,m[i+2]*k];
+ const r=axis(0),u=axis(4),f=axis(8,-1),o=axis(12,100);
+ return {o,r,u,f,d:unit(add(add(f,r,p[8]/p[0]),u,p[9]/p[5]))};
+}
+// Find one corner per cell, so that a bold title cannot outvote the rest of the page.
+function patches(a){
+ const out=[],g=a.gray;
+ for(let j=0;j<6;j++)for(let i=0;i<6;i++){
+  let top=1600,x,y;
+  for(let v=87+j*36;v<=117+j*36;v+=5)for(let h=87+i*36;h<=117+i*36;h+=5){
+   let xx=0,xy=0,yy=0;
+   for(let dy=-4;dy<=4;dy+=2)for(let dx=-4;dx<=4;dx+=2){
+    const k=(v+dy)*N+h+dx,X=g[k+1]-g[k-1],Y=g[k+N]-g[k-N];
+    xx+=X*X;xy+=X*Y;yy+=Y*Y;
+   }
+   const score=(xx*yy-xy*xy)/(xx+yy+1);
+   if(score>top){top=score;x=h;y=v;}
+  }
+  if(!x)continue;
+  const vals=new Float32Array(81);
+  let mean=0,sq=0,k=0;
+  for(let dy=-8;dy<=8;dy+=2)for(let dx=-8;dx<=8;dx+=2){
+   const q=g[(y+dy)*N+x+dx];vals[k++]=q;mean+=q;sq+=q*q;
+  }
+  const dev=Math.sqrt(sq-mean*mean/81);
+  if(dev<90)continue;
+  for(let k=0;k<81;k++)vals[k]=(vals[k]-mean/81)/dev;
+  const rx=(x-a.cx)/a.fx,ry=(y-a.cy)/a.fy;
+  out.push({rx,ry,dir:add(add(a.f,a.r,rx),a.u,ry),x,y,vals,i,j});
+ }
+ return out;
+}
+// Epipolar search. The optical depth of a point in the current frame is
+// Bz + (1 / inverseDepth) * Az in the reference frame. Sweep the entire
+// disparity interval, including distant backgrounds. Never prefer 20 cm.
+function match(p,b,B){
+ const X=dot(p.dir,b.r),Y=dot(p.dir,b.u),Z=dot(p.dir,b.f);
+ if(Z<.75)return null;
+ const x0=b.cx+b.fx*X/Z,y0=b.cy+b.fy*Y/Z;
+ const dx=b.fx*(B[0]-X/Z*B[2]),dy=b.fy*(B[1]-Y/Z*B[2]),L=Math.hypot(dx,dy);
+ if(L<500)return null;
+ const ux=dx/L,uy=dy/L,g=b.gray,vals=p.vals;
+ function score(d,h){
+  const x=Math.round(x0+ux*d-uy*h),y=Math.round(y0+uy*d+ux*h);
+  if(x<9||x>=N-9||y<9||y>=N-9)return -2;
+  let ab=0,sum=0,ss=0,k=0;
+  for(let row=(y-8)*N+x-8;row<=(y+8)*N+x-8;row+=2*N){
+   for(let t=row;t<=row+16;t+=2){
+    const v=g[t];ab+=vals[k++]*v;sum+=v;ss+=v*v;
+   }
+  }
+  const n=ss-sum*sum/81;
+  return n<4000?-2:ab/Math.sqrt(n);
+ }
+ const end=Math.min(330,L/Math.max(4,9*Z+B[2]));
+ let best=-2,peak=0;
+ const costs=new Float32Array(Math.ceil(end)+1);
+ for(let d=0;d<=end;d++){
+  const s=costs[d]=score(d,0);
+  if(s>best){best=s;peak=d;}
+ }
+ if(best<.48||peak<6||peak>=end-1)return null;
+ let next=-2;
+ for(let d=0;d<=end;d++)if(Math.abs(d-peak)>5)next=Math.max(next,costs[d]);
+ let at=peak,off=0;
+ for(let d=peak-2;d<=peak+2;d++)for(let h=-2;h<=2;h++){
+  const s=score(d,h);
+  if(s>best){best=s;at=d;off=h;}
+ }
+ if(best<.72||best-next<.085)return null;
+ const left=score(at-1,off),right=score(at+1,off);
+ const shift=(right-left)/(2*Math.max(.001,2*best-left-right));
+ const disparity=at+Math.max(-.5,Math.min(.5,shift));
+ const z=(L/disparity-B[2])/Z;
+ return z>9&&z<115?{...p,z,inv:1/z}:null;
+}
+// On a flat page, 1/z is affine in normalized image coordinates.
+// Solve for the slope and the intercept at the center of the crop.
+function fit(rows,a){
+ let u=0,v=0,w=0;
+ for(const p of rows){u+=p.rx;v+=p.ry;w+=p.inv;}
+ u/=rows.length;v/=rows.length;w/=rows.length;
+ let xx=0,xy=0,yy=0,xw=0,yw=0;
+ for(const p of rows){
+  const x=p.rx-u,y=p.ry-v;
+  xx+=x*x;xy+=x*y;yy+=y*y;xw+=x*(p.inv-w);yw+=y*(p.inv-w);
+ }
+ const det=xx*yy-xy*xy;
+ if(det<.00005)return null;
+ const k=(xw*yy-yw*xy)/det,l=(yw*xx-xw*xy)/det,c=w-k*u-l*v;
+ const at=(x,y)=>1/(k*x+l*y+c);
+ return {k,l,c,at,z:at((191.5-a.cx)/a.fx,(191.5-a.cy)/a.fy),tilt:Math.atan2(Math.hypot(k,l),c)*180/Math.PI};
+}
+function compare(a,b){
+ const offset=sub(a.o,b.o),B=[dot(offset,b.r),dot(offset,b.u),dot(offset,b.f)];
+ const rows=a.points.map(p=>match(p,b,B)).filter(Boolean);
+ if(rows.length<10)return null;
+ const mid=median(rows.map(p=>p.z));
+ let good=rows.filter(p=>Math.abs(p.z-mid)<mid*.066);
+ if(good.length<9)return null;
+ let plane=fit(good,a);
+ if(!plane)return null;
+ for(const tolerance of [.039,.028]){
+  good=rows.filter(p=>Math.abs(p.z-plane.at(p.rx,p.ry))<mid*tolerance);
+  if(good.length<9||good.length<rows.length*.68)return null;
+  plane=fit(good,a);
+  if(!plane)return null;
+ }
+ if(span(good.map(p=>p.x))<82||span(good.map(p=>p.y))<76||
+   !good.some(p=>p.x<188)||!good.some(p=>p.x>196)||!good.some(p=>p.y<188)||!good.some(p=>p.y>196)||
+   good.filter(p=>Math.hypot(p.x-191.5,p.y-191.5)<75).length<3)return null;
+ // Reject a second surface in the center even when the background fills most cells.
+ const conflicts=rows.filter(p=>Math.hypot(p.x-191.5,p.y-191.5)<76&&Math.abs(p.z-plane.at(p.rx,p.ry))>mid*.08);
+ if(conflicts.length>=2||!Number.isFinite(plane.z))return null;
+ return {plane,z:plane.z,tilt:plane.tilt,count:good.length};
+}
+// After triangulation, verify the same page on every frame, including while
+// moving forward. Store two independent planes, never an assumed range.
+function savePlane(a,fit){
+ const n=unit(add(add(a.f,a.r,fit.k/fit.c),a.u,fit.l/fit.c));
+ return {n,point:add(a.o,a.f,1/fit.c)};
+}
+function validate(a,ref){
+ if(a.t-ref.a.t>20000||norm(sub(a.o,ref.a.o))>13)return null;
+ const depths=ref.planes.map(({n,point})=>{
+  const c=dot(a.f,n),z=dot(sub(point,a.o),n)*c/dot(a.d,n);
+  return {z,tilt:Math.acos(Math.min(1,c))*180/Math.PI};
+ });
+ if(depths.some(p=>!(p.z>=12&&p.z<=38&&p.tilt<12))||Math.abs(depths[0].z-depths[1].z)>.64)return null;
+ const b=ref.a;
+ // Project the patch center and two offsets onto the current camera.
+ // Their differences include both magnification and rotation.
+ function project(x,y){
+  const ray=add(add(b.f,b.r,(x-b.cx)/b.fx),b.u,(y-b.cy)/b.fy);
+  const distance=ref.planes.reduce((s,p)=>s+dot(sub(p.point,b.o),p.n)/dot(ray,p.n),0)/2;
+  const d=add(sub(b.o,a.o),ray,distance),z=dot(d,a.f);
+  return [a.cx+a.fx*dot(d,a.r)/z,a.cy+a.fy*dot(d,a.u)/z];
+ }
+ const good=[];
+ let eligible=0;
+ for(const p of b.points){
+  const [x,y]=project(p.x,p.y);
+  if(!(x>25&&x<N-25&&y>25&&y<N-25))continue;
+  eligible++;
+  const [xx,xy]=project(p.x+2,p.y),[yx,yy]=project(p.x,p.y+2);
+  let best=-1;
+  for(let h=-2;h<=2;h++)for(let l=-2;l<=2;l++){
+   let k=0,sum=0,ss=0,ab=0;
+   for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++){
+    const u=Math.round(x+i*(xx-x)+j*(yx-x))+h,v=Math.round(y+i*(xy-y)+j*(yy-y))+l;
+    const val=a.gray[u+N*v];
+    sum+=val;ss+=val*val;ab+=val*p.vals[k++];
+   }
+   const sq=ss-sum*sum/81;
+   if(sq>4000)best=Math.max(best,ab/Math.sqrt(sq));
+  }
+  if(best>.73)good.push({x,y});
+ }
+ if(good.length<9||good.length<.62*eligible||span(good.map(p=>p.x))<75||span(good.map(p=>p.y))<65||
+   good.filter(p=>Math.hypot(p.x-191.5,p.y-191.5)<75).length<3)return null;
+ return depths.map(d=>({...d,count:good.length}));
+}
+let lock=null,refs=[],recent=[],current=null,marks=[],target=null,manual=false,lastRead=-Infinity,failures=0;
+let lastTick=-Infinity,lastAt=-Infinity,reason='',watch=null,empty=0;
+function panel(title,main,hint,how,progress=0,ok=false){
+ write(title,main,hint,ok);
+ $('stage').classList.toggle('ok',ok);
+ if(!manual)$('act').hidden=main.startsWith('약 ');
+ if($('how').textContent!==how)$('how').textContent=how;
+ $('fill').style.width=Math.round(Math.min(1,progress)*100)+'%';
+}
+function clearSamples(){
+ lock=null;refs=[];recent=[];marks=[];target=null;current=null;lastRead=-Infinity;empty=0;
+ $('act').disabled=manual;
+ $('act').hidden=false;
+}
+function reset(){
+ clearSamples();failures=0;
+ $('act').hidden=false;
+ $('act').classList.toggle('primary',manual);
+ $('act').textContent=manual?'첫 위치 지정':'직접 지정';
+ panel(manual?'직접 지정':'자동 측정','준비 중','글자가 선명하게 보이도록 해 주세요.','책은 고정하고 휴대폰만 움직여 주세요.');
+}
+function fallback(why){
+ manual=true;reason=why;reset();
+}
+function lost(){
+ clearSamples();
+ panel('위치 확인 중','— cm','글자가 있는 곳을 다시 비춰 주세요.','폰을 세로로 들고 천천히 좌우로 움직여 주세요.');
+}
+function requestMove(detail,progress=0){
+ recent=[];
+ panel('글자 자동 추적','— cm',detail,'←　글자를 비추며 좌우로 약 5cm　→',progress);
+}
+function advice(cm){
+ return cm>20.5?'책에 조금 더 가까이 가세요.':cm<19.5?'책에서 조금 더 멀어지세요.':'책과 폰을 잠시 고정해 주세요.';
+}
+function automatic(a){
+ a.points=patches(a);
+ if(a.points.length<10){
+  recent=[];
+  if(++empty>=3){refs=[];lock=null;}
+  panel('글자 자동 추적','— cm','가운데 틀을 글자가 많은 곳에 맞춰 주세요.',
+   empty>18?'계속 안 보이면 아래 ‘직접 지정’을 눌러 주세요.':'빛 반사와 그림자를 피하고 초점을 맞춰 주세요.');
+  return;
+ }
+ empty=0;
+ if(lock){
+  const estimates=validate(a,lock);
+  if(estimates){showEstimate(a,estimates,true);return;}
+  lock=null;recent=[];
+ }
+ refs=refs.filter(b=>a.t-b.t<6500&&norm(sub(b.o,a.o))<10);
+ let far=0;
+ const candidates=[];
+ for(const b of refs){
+  const offset=sub(a.o,b.o),x=Math.abs(dot(offset,a.r)),y=Math.abs(dot(offset,a.u)),z=Math.abs(dot(offset,a.f));
+  if(y>x*.75+.55||z>2.7||dot(b.f,a.f)<.966||dot(b.u,a.u)<.985)continue;
+  far=Math.max(far,x);
+  if(x>=2.6&&x<=6.6)candidates.push({b,rank:Math.abs(x-4.4)+.85*z+1-dot(b.f,a.f)});
+ }
+ candidates.sort((x,y)=>x.rank-y.rank);
+ // Retain spatially distinct views. Repeated frames at rest are not extra viewpoints.
+ if(!refs.some(b=>norm(sub(a.o,b.o))<.78)){
+  refs.push(a);if(refs.length>20)refs.shift();
+ }
+ const pairs=[];
+ for(const {b} of candidates.slice(0,5)){
+  if(pairs.some(p=>Math.abs(dot(sub(p.origin,b.o),a.r))<.88))continue;
+  const estimate=compare(a,b);
+  if(estimate)pairs.push({...estimate,origin:b.o});
+  if(pairs.length===2)break;
+ }
+ if(pairs.length<2){
+  requestMove(far<3.5?'폰을 돌리지 말고 옆으로 천천히 밀어 주세요.':
+    '글자가 선명한 곳에서 천천히 반대로 돌아오세요.',Math.min(.94,far/4.6));return;
+ }
+ showEstimate(a,pairs,false);
+}
+function showEstimate(a,pairs,tracking){
+ const [first,second]=pairs,cm=(first.z+second.z)/2;
+ if(Math.abs(first.z-second.z)>Math.min(.75,.033*cm)){
+  requestMove('두 거리 값이 달라요. 책을 고정해 주세요.');return;
+ }
+ if(Math.max(first.tilt,second.tilt)>12){
+  recent=[];panel('글자 자동 추적','— cm','휴대폰이 기울어졌어요.','책과 폰을 평행하게 맞춰 주세요.');return;
+ }
+ if(cm<12||cm>38){
+  recent=[];panel('글자 자동 추적','측정 범위 밖',advice(cm),'글자가 많은 곳을 비춰 주세요.');return;
+ }
+ if(recent.length&&(a.t-recent.at(-1).t>450||Math.abs(cm-recent.at(-1).cm)>.72))recent=[];
+ recent.push({t:a.t,cm});recent=recent.slice(-5);
+ const values=recent.map(p=>p.cm),spread=span(values);
+ if(values.length<3||spread>.68){
+  panel('글자 위치 비교 중','— cm','휴대폰을 잠깐 멈춰 주세요.','서로 다른 두 위치에서 거리를 확인하고 있어요.',.95);return;
+ }
+ if(!tracking&&values.length>=4&&spread<=.48){
+  lock={a,planes:pairs.map(p=>savePlane(a,p.plane))};
+ }
+ const measured=median(values.slice(-3));
+ const ok=values.length===5&&spread<=.45&&values.every(z=>Math.abs(z-20)<=.5)&&
+  Math.abs(first.z-20)<=.5&&Math.abs(second.z-20)<=.5&&Math.max(first.tilt,second.tilt)<=10;
+ panel((tracking?'글자 추적 중 · ':'자동 추정 · ')+Math.min(first.count,second.count)+'곳 비교','약 '+measured.toFixed(1)+' cm',
+  ok?'20cm 범위에 들어왔어요.':Math.max(first.tilt,second.tilt)>10?'책과 폰을 더 평행하게 맞춰 주세요.':advice(Math.round(measured*10)/10),ok?'그대로 유지해 주세요.':'책과 폰을 평행하게 유지해 주세요.',1,ok);
+}
+// No raw camera access: triangulate one user-selected corner, checked from both sides.
+function triangulate(a,b){
+ const v=sub(b.o,a.o),c=dot(a.d,b.d),den=1-c*c;
+ if(c<=0||den<.01)return null;
+ const u=dot(a.d,v),w=dot(b.d,v);
+ const s=(u-c*w)/den,t=(c*u-w)/den;
+ if(![s,t].every(z=>z>10&&z<45))return null;
+ const P=add(a.o,a.d,s),Q=add(b.o,b.d,t);
+ if(norm(sub(P,Q))>.34)return null;
+ return add(P,sub(Q,P),.5);
+}
+function direct(a){
+ const first=marks[0],n=marks.length;
+ const dx=n?dot(sub(a.o,first.o),first.r):0;
+ const ready=n===0||(n===1?dx>=4:dx<=-4);
+ $('act').hidden=!!target;
+ $('act').disabled=!ready||!!target;
+ $('act').textContent=['첫 위치 지정','오른쪽 지정','왼쪽 지정'][n];
+ if(target){
+  const delta=sub(target,a.o),cm=dot(delta,first.d),miss=norm(cross(a.d,delta));
+  if(dot(a.d,first.d)<.99||dot(a.d,delta)<=0||miss>1.5||cm<12||cm>38){
+   panel('직접 지정 · 세 위치','— cm','처음 위치로 돌아와 +를 같은 곳에 맞추세요.','책과 폰을 평행하게 맞춰 주세요.');return;
+  }
+  panel('직접 지정 · 세 위치 추정','약 '+cm.toFixed(1)+' cm',advice(cm),
+     '책을 움직였다면 다시 측정해 주세요.',1);return;
+ }
+ const title=n?'같은 모서리 지정 · '+(n+1)+' / 3':reason+' · 1 / 3';
+ const text=!n?'책과 평행하게 들고 글자 모서리에 +를 맞추세요.':
+   ready?'폰을 살짝 돌려 같은 모서리에 +를 맞추세요.':
+    n===1?'폰을 오른쪽으로 옮겨 주세요. →':'← 처음 위치를 지나 왼쪽으로 옮겨 주세요.';
+ const progress=n===0?0:Math.min(1,Math.max(0,(n===1?dx:4-dx)/(n===1?4:8)));
+ panel(title,'— cm',text,ready?'위치를 맞춘 후 아래 지정 버튼을 눌러 주세요.':'책은 그대로 두고 막대가 찰 때까지 이동하세요.',progress);
+}
+$('act').onclick=()=>{
+ if(!manual){fallback('직접 지정');return;}
+ if(!current||target||performance.now()-lastAt>300||$('act').disabled)return;
+ if(marks.length<2){marks.push(current);direct(current);return;}
+ const p=triangulate(marks[0],marks[1]),q=triangulate(marks[0],current),r=triangulate(marks[1],current);
+ if(!p||!q||!r||norm(sub(p,q))>1.2||norm(sub(p,r))>.9||norm(sub(q,r))>.9){
+  marks=[];reason='위치 불일치 · 다시 지정';direct(current);return;
+ }
+ target=r;direct(current);
+};
+$('reset').onclick=()=>{manual=!binding;reason='직접 지정';reset();};
+function draw(frame,t){
+ if(t-lastTick>600)clearSamples();
+ lastTick=t;
+ const pose=frame.getViewerPose(space),view=pose?.views[0];
+ if(!view||pose.emulatedPosition||$('stage').clientWidth>$('stage').clientHeight){lost();return;}
+ const a=poseOf(view);
+ if(!a){lost();return;}
+ if(current&&norm(sub(current.o,a.o))>4){clearSamples();$('act').textContent=manual?'첫 위치 지정':'직접 지정';}
+ current=a;lastAt=performance.now();
+ if(manual){direct(a);return;}
+ if(t-lastRead<110)return;
+ lastRead=t;
+ let raw;
+ try{
+  raw=cameraFrame(view);
+  if(!raw.gray.some(v=>v>1))throw Error('empty image');
+  if(Math.abs(raw.fx/raw.fy-1)>.075)throw Error('intrinsics');
+ }catch(e){
+  recent=[];refs=[];lock=null;
+  if(++failures>=10){fallback('영상 분석 불가');direct(a);}
+  else panel('카메라 연결 중','— cm','폰을 세로로 들어 주세요.','글자가 많은 곳을 비춰 주세요.');
+  return;
+ }
+ failures=0;
+ automatic({...a,...raw,t});
+}
+function release(ss){
+ if(session!==ss)return;
+ clearInterval(watch);clearSamples();
+ if(gl)gl.getExtension('WEBGL_lose_context')?.loseContext();
+ session=null;gl=null;binding=null;reader=null;space=null;
+ starting=false;document.documentElement.classList.remove('live');
+ $('start').disabled=false;
+}
+function loop(t,frame){
+ const ss=session;if(!ss||ss!==frame.session)return;
+ try{
+  const layer=ss.renderState.baseLayer;
+  if(layer){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);
+   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  }
+  if(ss.visibilityState!=='visible')lost();
+  else draw(frame,t);
+ }catch(e){
+  clearSamples();panel('카메라 정보 오류','— cm','종료 후 다시 열어 주세요.',e.name);
+ }
+ if(session===ss)ss.requestAnimationFrame(loop);
+}
+$('stop').onclick=async()=>{
+ const ss=session;if(!ss)return;
+ try{await ss.end();}catch{}finally{release(ss);}
+};
+$('start').onclick=async()=>{
+ if(starting||session)return;
+ if(!navigator.xr?.requestSession){problem('Android Chrome에서 열고 Google Play AR 서비스가 켜져 있는지 확인해 주세요.');return;}
+ $('problem').hidden=true;starting=true;$('start').disabled=true;
+ let ss=null;
+ try{
+  const camera=typeof XRWebGLBinding==='function'&&typeof XRWebGLBinding.prototype.getCameraImage==='function';
+  ss=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:camera?['camera-access']:[],domOverlay:{root:$('stage')}});
+  session=ss;ss.addEventListener('end',()=>release(ss),{once:true});
+  if(!ss.domOverlayState)throw Error('Overlay');
+  const local=await ss.requestReferenceSpace('local');
+  if(session!==ss)return;
+  space=local;
+  const invalidate=()=>{if(session===ss)lost();};
+  local.addEventListener('reset',invalidate);
+  ss.addEventListener('visibilitychange',invalidate);
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('webgl',{alpha:true,xrCompatible:true});
+  if(!ctx)throw Error('WebGL');
+  if(ctx.makeXRCompatible)await ctx.makeXRCompatible();
+  if(session!==ss)return;
+  gl=ctx;
+  ss.updateRenderState({baseLayer:new XRWebGLLayer(ss,gl,{alpha:true})});
+  binding=null;
+  if(camera&&(!ss.enabledFeatures||Array.from(ss.enabledFeatures).includes('camera-access'))){
+   try{binding=new XRWebGLBinding(ss,gl);}catch{}
+  }
+  manual=!binding;reason='자동 분석 미지원';lastTick=-Infinity;
+  document.documentElement.classList.add('live');
+  reset();
+  watch=setInterval(()=>{if(session===ss&&current&&performance.now()-lastAt>550)lost();},150);
+  ss.requestAnimationFrame(loop);
+ }catch(e){
+  if(ss){try{await ss.end();}catch{}release(ss);}
+  const denied=e.name==='NotAllowedError'||e.name==='SecurityError';
+  problem(denied?'Chrome의 카메라와 증강 현실 권한을 확인해 주세요.':'AR을 시작하지 못했어요. Android Chrome과 Google Play AR 서비스를 확인해 주세요. ('+e.name+')');
+ }finally{
+  starting=false;$('start').disabled=false;
+ }
+};
+</script>
+</body>
+</html>
