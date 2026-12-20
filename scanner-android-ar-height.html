@@ -554,6 +554,14 @@ html.android255 #arMode255{flex-wrap:wrap}
 /* The fixed 0° mark belongs to lens alignment, not the live book angle. */
 html.android255 body.ar-camera255 #guide>svg>text:last-child{display:none}
 html.android255 #arDistanceState255{font-size:.73rem}
+#arAdjust255{display:none}
+html.android255 body.ar-camera255 #arAdjust255:not(:empty){
+ display:block;position:absolute;top:24%;left:50%;transform:translateX(-50%);pointer-events:none;
+ z-index:5;width:max-content;max-width:94%;padding:9px 14px;border-radius:14px;
+ text-align:center;white-space:pre-line;word-break:keep-all;line-height:1.45;font-size:clamp(.92rem,4vw,1.08rem);
+ background:#102e54f5;color:white;font-weight:650;box-shadow:0 3px 14px #071f4233
+}
+html.android255 #arAdjust255::first-line{font-size:.79rem;color:#ffe298}
 html.android255 #arDistance255.collecting255{overflow:hidden}
 html.android255 #arDistance255.collecting255::after{content:"";position:absolute;bottom:0;left:0;height:3px;width:var(--found255);background:#52caff}
 html.android255 #arDistance255.collecting255 strong{color:#a2dfff}
@@ -694,7 +702,7 @@ if(window.needsChrome255){
                 font-family="-apple-system,sans-serif" opacity=".6">0°</text>
         </svg>
       </div>
-      <div id="arDistance255" class="hidden"><div>책까지 거리<small id="arDistanceState255" class="hidden" aria-live="off"></small></div><strong id="arValue255">— cm</strong></div><div class="empty" id="empty">
+      <div id="arAdjust255"></div><div id="arDistance255" class="hidden"><div>책까지 거리<small id="arDistanceState255" class="hidden" aria-live="off"></small></div><strong id="arValue255">— cm</strong></div><div class="empty" id="empty">
         <div class="intro-status">카메라 대기</div>
         <img class="intro-photo" src="data:image/webp;base64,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" alt="" draggable="false">
         <div class="intro-copy"><b>작은 글자가 많은 책을<br>준비해 주세요</b></div>
@@ -2798,12 +2806,22 @@ function foreground(frame,cam,m,n,y){
 // In view space, the sign of the normal component tells us which edge
 // of the phone needs to move towards the cover. Avoid alternating axes
 // when the two corrections have nearly the same size.
-function alignCover(m,n){
+function coverEdge(m,n){
  const right=m[0]*n.x+m[1]*n.y+m[2]*n.z,top=m[4]*n.x+m[5]*n.y+m[6]*n.z;
  const vertical=Math.abs(top)>Math.abs(right)+(base?.adjustTop ? -.018 : .018);
  if(base)base.adjustTop=vertical;
- if(vertical)return top>0?'폰 위쪽을 책 쪽으로 살짝 기울여 주세요.':'폰 위쪽을 몸 쪽으로 살짝 기울여 주세요.';
- return right>0?'폰 오른쪽을 책 쪽으로 살짝 돌려 주세요.':'폰 왼쪽을 책 쪽으로 살짝 돌려 주세요.';
+ if(vertical)return top>0?'폰 위쪽을 책 쪽으로 기울이세요':'폰 위쪽을 내 쪽으로 당기세요';
+ return right>0?'폰 오른쪽을 책 쪽으로 돌리세요':'폰 왼쪽을 책 쪽으로 돌리세요';
+}
+function alignCover(m,n){return coverEdge(m,n)+'.';}
+// Short directions for the edge facing away from the target. The same
+// dot products also work when the book itself is leaning.
+function edgeHint(m,up){
+ if(!up){
+  const edge=Math.abs(m[5])>=Math.abs(m[1])?(m[5]>0?'위쪽':'아래쪽'):(m[1]>0?'오른쪽':'왼쪽');
+  return '폰 '+edge+'을 종이 쪽으로 낮추세요';
+ }
+ return coverEdge(m,normal);
 }
 // A single early hit may have a poor normal. A later, stable cross-section
 // can correct it, but only around the original world point. Never translate
@@ -2924,6 +2942,10 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimate
  if(base&&!grace&&!ok)base.tapUntil=0;
  if(!ok&&st.refMode&&st.refN&&((estimated&&!briefGap)||!inRange||Math.abs(cm-20)>.5)){firstPose=null;api().clearReferenceFrames();}
  const label=$('arDistance255');
+ // Keep the distance visible while explaining the remaining capture gate.
+ const adjust=base&&nowPose&&!st.ref&&!needClear&&!estimated&&inRange&&
+  Math.abs(cm-20)<=.5&&kind.includes('7° 이내');
+ write('arAdjust255',adjust?'거리 맞음 · 각도만 7° 이내로\n'+edgeHint(nowPose.m,mode==='vertical'):'');
  label.classList.remove('hidden');
  label.classList.toggle('good',ok);
  $('arDistanceState255').classList.remove('hidden');
@@ -3288,30 +3310,37 @@ function acquire(t,cam,plane,map,tilt){
  const required=hasPlane?550:900, sweep=samples.filter(s=>s.wide).length>=4?1.6:2;
  const elapsed=t-samples[0].t;
  let progress=Math.min(samples.length/6,elapsed/required,lateral/sweep);
+ let travelDone=lateral>=sweep;
  // With a stand the phone may barely move sideways. Require a longer
  // sequence of consistent multi-ray fits for the shorter sweep.
  if(broad&&(!up||dot3(plane.n,normal)>.99939)){
   const fits=samples.filter(s=>s.broad&&(!up||dot3(s.fit,normal)>.99939));
   if(fits.length>=8&&span(fits.map(s=>s.y))<=.42){
    const move=Math.max(span(fits.map(s=>s.cam.x)),up?0:span(fits.map(s=>s.cam.z)));
+   if(move>=.55)travelDone=true;
    progress=Math.max(progress,Math.min(1,(t-fits[0].t)/800,move/.55));
   }
  }
  // With depth alone require a coherent patch throughout a smaller sweep.
- if(dense&&samples.length>=12&&samples.every(s=>s.dense)&&span(samples.map(s=>s.y))<=.35)
-  progress=Math.max(progress,Math.min(1,elapsed/1100,lateral/1));
+ if(dense&&samples.length>=12&&samples.every(s=>s.dense)&&span(samples.map(s=>s.y))<=.35){
+  if(lateral>=1)travelDone=true;
+  progress=Math.max(progress,Math.min(1,elapsed/1100,lateral));
+ }
  // A stationary stand can lock without a sweep only if the depth patch
  // and all five rays keep agreeing on both position and orientation.
  let holding=false;
- if(paired){
-  let i=samples.length-1;
-  while(i>0&&samples[i-1].paired&&samples[i].t-samples[i-1].t<=160&&
-    (!up||dot3(samples[i-1].fit,plane.n)>.99939))i--;
-  const run=samples.slice(i);
-  if(run.length>=5&&span(run.map(s=>s.y))<=.35&&span(run.map(s=>s.cam.x))<.55&&
+ // A missing depth frame should not erase a solid multi-ray history.
+ // Never count incomplete pairs or lock while either source is missing.
+ if(samples.length>=5){
+  const run=samples.filter(s=>t-s.t<=1350);
+  const pairs=run.filter(s=>s.paired&&(!up||dot3(s.fit,normal)>.99939));
+  if(pairs.length>=5&&pairs.length>=run.length*.8&&t-pairs.at(-1).t<=150&&
+     pairs.every((s,i)=>!i||s.t-pairs[i-1].t<=200)&&
+     span(run.map(s=>s.y))<=.35&&span(run.map(s=>s.cam.x))<.55&&
      span(run.map(s=>s.cam.y))<.55&&span(run.map(s=>s.cam.z))<.55){
    holding=true;
-   progress=Math.max(progress,Math.min(1,run.length/14,(t-run[0].t)/1050));
+   const verified=pairs.at(-1)===samples.at(-1);
+   progress=Math.max(progress,Math.min(verified?1:.98,pairs.length/14,(pairs.at(-1).t-pairs[0].t)/1050));
   }
  }
  // Require a clean finish after any interruption. Near starts need a
@@ -3321,9 +3350,11 @@ function acquire(t,cam,plane,map,tilt){
   progress=Math.min(progress,.95);
  if(near)progress=Math.min(progress,samples.length/14,elapsed/1050);
  if(progress<1){
-  const moving=!holding&&lateral<sweep&&progress<.95;
-  panel('1 / 2 · 표면 확인',moving?'천천히 좌우로 ↔':'잠시 멈춰 주세요',
-   moving?'폰을 돌리지 말고 좌우로 2cm만 옮겨 주세요.':'지금 위치에서 잠시 멈춰 주세요.',
+  // At 95–99% the missing condition can still be lateral movement.
+  // A percentage alone cannot decide when to tell the user to stop.
+  const moving=!holding&&!travelDone;
+  panel('1 / 2 · 표면 확인',moving?'표면 찾기 · 좌우로 ↔':'표면 확인 · 잠시 멈춤',
+   moving?(progress>=.75?'폰을 옆으로 조금만 더 옮겨 주세요.':'폰을 돌리지 말고 좌우로 2cm만 옮겨 주세요.'):'같은 글자를 비추며 잠시 멈춰 주세요.',
    '',status,progress);return;
  }
  base={y:median(samples.map(s=>s.y)),source,start:cam,last:t,anchor:null,miss:0,placed:t};
@@ -3392,6 +3423,8 @@ function guideApproach(b,t,cam,tilt,plane,map){
  return true;
 }
 function track(frame,t,cam,plane,map,tilt){
+ // Float32 poses can put a nominal 7° just above the threshold.
+ tilt=Math.round(tilt*10000)/10000;
  const b=base,up=mode==='vertical';
  if((up?Math.abs(cam.x-b.start.x)>9||Math.abs(cam.z-b.start.z)>12:horizontal(cam,b.start)>16)||t-b.placed>60000)return reset('표면을 다시 찾을게요');
  let y=b.y,anchored=false;
@@ -3475,13 +3508,19 @@ function track(frame,t,cam,plane,map,tilt){
  const brief=!!(last&&t-last.t<=170&&Math.abs(cm-last.cm)<=.15&&tilt<=7&&
     Math.abs(cm-20)<=.5&&gapPose(last.pose,nowPose)&&
     ((!plane&&!map)||(map?.bad&&matching&&!disagreement)));
+ // Keep earlier samples through one small angle spike. Never count it
+ // or authorize a shot beyond the original seven-degree limit.
+ const angleSpike=!!(last&&tilt>7&&tilt<=7.6&&live&&!map?.bad&&!disagreement&&!outside&&
+   Math.abs(cm-20)<=.5&&Math.abs(cm-last.cm)<=.15&&t-last.t<=100&&
+   t-(b.spikeAt??-Infinity)>500&&gapPose(last.pose,nowPose));
+ if(angleSpike)b.spikeAt=t;
  // One noisy depth frame may interrupt an otherwise stable hold.
  // Do not count it, enable a tap, or keep evidence through a second one.
  const skip=!!(last&&matching&&map&&!map.bad&&Math.abs(map.y-y)<=.75&&
     Math.abs(plane.y-y)<=.2&&Math.abs(cm-20)<=.25&&tilt<=7&&
     t-last.t<=100&&gapPose(last.pose,nowPose)&&!check&&!b.skipped);
  b.skipped=skip;
- if(!skip&&(Math.abs(cm-20)>.5||tilt>7||outside||(!check&&!brief)))endBand=[];
+ if(!skip&&!angleSpike&&(Math.abs(cm-20)>.5||tilt>7||outside||(!check&&!brief)))endBand=[];
  else if(check)endBand.push({cm,t,pose:nowPose});
  endBand=endBand.filter(v=>t-v.t<950);
  // Only the latest half second needs to be steady after an approach.
@@ -3498,11 +3537,11 @@ function track(frame,t,cam,plane,map,tilt){
   cm>20.5?'종이 쪽으로 천천히 낮춰 주세요.':cm<19.5?'폰을 조금 더 올려 주세요.':
   outside?([plane,map].some(v=>v&&!v.bad&&cam.y-v.y>20.5)?'조금 더 가까이 옮겨 주세요.':'조금 더 멀리 옮겨 주세요.'):
   stable?'20cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
- const angleLabel=(up?'각도 ':'표면 고정 · ')+Math.ceil(tilt-1e-4)+'°'+(up?' → 7° 이내':'');
+ const angleLabel='각도 '+(Math.ceil(tilt*10)/10)+'° → 7° 이내';
  const estimated=!!(disagreement||!fresh||map?.bad);
  const status=up&&tilt>7?(estimated?'추정 · ':'')+angleLabel:
   disagreement?'표면 재확인 중':!fresh?'2 / 2 · 이동량으로 추정':tilt>7?angleLabel:
-  map?.bad?'깊이 재확인 중':channels+' · '+Math.round(tilt)+'°';
+  map?.bad?'깊이 재확인 중':check&&Math.abs(cm-20)<=.5&&!stable?'거리·각도 확인 · 잠시 멈춤':channels+' · '+Math.round(tilt)+'°';
  if(skip)return panel('거리 재확인','≈ '+cm.toFixed(1)+' cm','그대로 잠깐 멈춰 주세요.','','',0,false,cm,true);
  if(!estimated)b.guide={cam,y,t,settled:stable};
  if(estimated&&!brief){
