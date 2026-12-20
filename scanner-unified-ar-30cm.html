@@ -826,7 +826,7 @@ if(window.needsChrome255){
       </ol>
       <h3>정확도를 올리려면</h3>
       <ul>
-        <li><b>거리 맞추기</b>  거리가 달라지면 오차가 커져요. 거치대를 사용해 30cm에 가깝게 유지해 주세요. 아이폰은 29.5~30.5cm, 안드로이드는 29~31cm, 기울기 10° 이내에서 촬영해요.</li>
+        <li><b>거리 맞추기</b>  거리가 달라지면 오차가 커져요. 거치대를 사용해 30cm에 가깝게 유지해 주세요. 아이폰은 29.5~30.5cm, 안드로이드는 29~31cm, 기울기 15° 이내에서 촬영해요.</li>
         <li><b>안경테를 초록색 수평선에 맞추세요.</b>  이 선이 축의 0° 기준입니다. 테를 기울이면 측정되는 축도 달라집니다.</li>
         <li>휴대폰을 책 표면과  <b>평행</b> 하게 유지하세요. 기울기가 큰 이미지는 제외됩니다.</li>
         <li>렌즈 반사광을 피하고, 화면 중앙과 주변에 작은 글자가 보여야 합니다.</li>
@@ -2486,7 +2486,7 @@ let mode='',normal=null,pointProbe=null;
 let facing=[],offAngleSince=null,searchPercent=null,features=[];
 // Android capture limits in degrees and cm. Keep these separate from
 // the search cone, camera motion checks, and lens alignment checks.
-const captureTilt=10,minCm=29,maxCm=31;
+const captureTilt=15,minCm=29,maxCm=31;
 const inBand=cm=>Number.isFinite(cm)&&cm>=minCm-1e-5&&cm<=maxCm+1e-5;
 const startMin=28, startMax=66, searchTilt=24;
 function clearSearch(){samples=[];facing=[];features=[];normal=null;offAngleSince=null;searchPercent=null;}
@@ -2746,7 +2746,7 @@ function recheckCover(t,hint,estimate=null,tilt=null){
  if(age>=12000)return reset('표면을 다시 찾을게요');
  // If pose guidance is unavailable, keep the original lock for recovery.
  if(nearby&&tilt>captureTilt)hint=alignCover(nowPose.m,normal);
- panel('거리 재확인',nearby&&tilt>captureTilt?'각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내':'표지 재확인 중',hint,'');
+ panel('거리 재확인',nearby&&tilt>captureTilt?'각도 '+Math.ceil(tilt-1e-4)+'° → 15° 이내':'표지 재확인 중',hint,'');
 }
 function vertical(frame,view,m,cam,t,pitch){
  const map=verticalDepth(frame,view,cam,m),plane=verticalPlane(frame,cam,m,map,t);
@@ -2834,8 +2834,8 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimate
  const label=$('arDistance255');
  // Keep the distance visible while explaining the remaining capture gate.
  const adjust=base&&nowPose&&!st.ref&&!needClear&&!estimated&&inRange&&
-  inBand(cm)&&kind.includes('10° 이내');
- write('arAdjust255',adjust?'거리 맞음 · 각도만 10° 이내로\n'+edgeHint(nowPose.m,mode==='vertical'):'');
+  inBand(cm)&&kind.includes('15° 이내');
+ write('arAdjust255',adjust?'거리 맞음 · 각도만 15° 이내로\n'+edgeHint(nowPose.m,mode==='vertical'):'');
  label.classList.remove('hidden');
  label.classList.toggle('good',ok);
  $('arDistanceState255').classList.remove('hidden');
@@ -3263,7 +3263,7 @@ function acquire(t,cam,plane,map,tilt){
  if(Math.abs(obs.y-base.y)<=.55&&(!map||Math.abs(map.y-base.y)<=.55))
   base.guide={cam,y:base.y,t};
  if(up&&tilt>captureTilt){
-  panel('각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
+  panel('각도 '+Math.ceil(tilt-1e-4)+'° → 15° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
  }
  panel('2 / 2 · 표면 고정','약 '+cm.toFixed(1)+' cm',cm<minCm?'조금 더 멀리 옮겨 주세요.':cm<=maxCm?'그대로 잠시 멈춰 주세요.':up?'책 앞 30cm까지 천천히 다가가세요.':'종이 위 30cm까지 천천히 낮춰 주세요.','','',0,false,cm);
 }
@@ -3316,7 +3316,7 @@ function guideApproach(b,t,cam,tilt,plane,map){
   cm>32?(up?'책을 고정하고 천천히 다가가세요.':'종이 쪽으로 천천히 낮춰 주세요.'):
   cm<28?'조금 더 멀리 옮겨 주세요.':
   '글자에 +를 두고 좌우로 1~2cm 움직여 주세요.';
- const status=tilt>captureTilt?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내':retry?'40cm에서 다시 접근':'글자 위에서 좌우로 1cm';
+ const status=tilt>captureTilt?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 15° 이내':retry?'40cm에서 다시 접근':'글자 위에서 좌우로 1cm';
  panel(status,'≈ '+cm.toFixed(1)+' cm',hint,'','',0,false,cm,true);
  return true;
 }
@@ -3348,7 +3348,7 @@ function confirmPrintedSurface(frame,t,b,y,cam,tilt){
  return hits.length>=6&&t-hits[0].t>=320&&span(hits.map(r=>r.v))<=.35;
 }
 function track(frame,t,cam,plane,map,tilt){
- // Float32 poses can put a nominal 10° just above the threshold.
+ // Float32 poses can put a nominal 15° just above the threshold.
  tilt=Math.round(tilt*10000)/10000;
  const b=base,up=mode==='vertical';
  if((up?Math.abs(cam.x-b.start.x)>9||Math.abs(cam.z-b.start.z)>12:horizontal(cam,b.start)>16)||t-b.placed>60000)return reset('표면을 다시 찾을게요');
@@ -3455,7 +3455,7 @@ function track(frame,t,cam,plane,map,tilt){
  const stable=check&&endBand.length>=5&&t-endBand[0].t>=400&&span(endBand.map(v=>v.cm))<=.42;
  const channels=printed?'글자 위치 확인':plane&&map?'평면+깊이':plane?'평면':'깊이';
  const label=anchored?'AR 앵커':channels+' 기준';
- const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 10° 이내로 줄여 주세요.'):
+ const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 15° 이내로 줄여 주세요.'):
   brief?'그대로 잠깐 멈춰 주세요.':
   !fresh||disagreement?'글자가 보이도록 폰을 살짝 옆으로 옮겨 주세요.':
   cm>maxCm&&cm<=33?'약 '+Math.round((cm-30)*10)+'mm 더 가까이 옮겨 주세요.':
@@ -3464,7 +3464,7 @@ function track(frame,t,cam,plane,map,tilt){
   cm>maxCm?'종이 쪽으로 천천히 낮춰 주세요.':cm<minCm?'폰을 조금 더 올려 주세요.':
   outside?([plane,map].some(v=>v&&!v.bad&&cam.y-v.y>maxCm)?'조금 더 가까이 옮겨 주세요.':'조금 더 멀리 옮겨 주세요.'):
   stable?'30cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
- const angleLabel='각도 '+(Math.ceil(tilt*10)/10)+'° → 10° 이내';
+ const angleLabel='각도 '+(Math.ceil(tilt*10)/10)+'° → 15° 이내';
  const estimated=!!(disagreement||!fresh||map?.bad);
  const status=up&&tilt>captureTilt?(estimated?'추정 · ':'')+angleLabel:
   disagreement?'표면 재확인 중':!fresh?'2 / 2 · 이동량으로 추정':tilt>captureTilt?angleLabel:
@@ -3504,7 +3504,8 @@ function draw(frame,t){
  const cam=pos(m);
  const tilt=Math.acos(Math.max(-1,Math.min(1,m[9])))*180/Math.PI;
  const pitch=Math.abs(90-tilt);
- const next=tilt<=13?'horizontal':pitch<=searchTilt?'vertical':'';
+ // Leave room above the capture limit to show tilt guidance on a flat target.
+ const next=tilt<=captureTilt+3?'horizontal':pitch<=searchTilt?'vertical':'';
  if(!next){
   if(base)base.guide=null;
   if((mode==='horizontal'&&tilt>28)||(mode==='vertical'&&pitch>28)){forget();mode='';}
