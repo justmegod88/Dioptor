@@ -2660,9 +2660,9 @@ let samples=[],base=null,previous=null,lastFrame=-Infinity,lastAt=0,watch=null,e
 // Track a standing cover in a fixed 3D frame. Its normal defines distance
 // and the two in-plane axes measure lateral and vertical travel.
 let mode='',normal=null,pointProbe=null;
-let facing=[],offAngleSince=null,searchPercent=null;
+let facing=[],offAngleSince=null,searchPercent=null,features=[];
 const startMin=28, startMax=66, searchTilt=24;
-function clearSearch(){samples=[];facing=[];normal=null;offAngleSince=null;searchPercent=null;}
+function clearSearch(){samples=[];facing=[];features=[];normal=null;offAngleSince=null;searchPercent=null;}
 // A missing plane for a few frames is common during a lateral sweep.
 // Retain only recent observations. Missing data never counts as a hit.
 function pruneSearch(t){
@@ -2719,7 +2719,17 @@ function fitCover(points,m){
  const n=unit(back.x-a*back.z,-b,back.z+a*back.x);
  return n&&Math.abs(n.y)<=.31?n:null;
 }
-function verticalPlane(frame,cam,m){
+// With no center ray, require all four surrounding plane hits and
+// confirmation at the center. Never bootstrap from a ring alone.
+function centerSupport(map,n,y,t,up){
+ if(map){
+  if(map.bad||Math.abs(map.y-y)>.4)return false;
+  if(map.count>=20&&(!up||dot3(map.n,n)>.996))return true;
+ }
+ const point=features.at(-1);
+ return point?.t===t&&Math.abs(dot3(point.p,n)-y)<=.35;
+}
+function verticalPlane(frame,cam,m,map,t){
  const points=[];
  for(const p of probes){
   try{
@@ -2737,10 +2747,17 @@ function verticalPlane(frame,cam,m){
  }
  const center=points[0],all=points.filter(Boolean);
  // A missing central ray must not discard four matching, opposing rays.
- // Only verify an existing lock, never start or rotate one this way.
  if(!center){
-  if(!base||all.length!==4)return null;
+  if(all.length!==4)return null;
   const fit=fitCover(all,m);
+  if(!base){
+   if(!fit||tiltOf(m,fit)>searchTilt||all.some(q=>q.n&&dot3(q.n,fit)<.996))return {bad:true};
+   const heights=all.map(q=>dot3(q,fit));
+   if(span(heights)>.35)return {bad:true};
+   const d=coverObs(map,fit);
+   if(!centerSupport(d,fit,median(heights),t,true))return d?{bad:true}:null;
+   return {points:all,n:fit,count:4,ring:true,fitted:true};
+  }
   if(!fit||dot3(fit,normal)<.996||span(all.map(p=>p.y))<1||
      !all.every(q=>Math.abs(dot3(q,normal)-base.y)<.4))return {bad:true};
   return {points:all,count:4,ring:true};
@@ -2789,6 +2806,52 @@ function coverObs(p,n){
  if(heights.filter(h=>Math.abs(h-y)<1.25).length<heights.length*.8)return {bad:true};
  const point=p.center||p.points.find(q=>dot3(q,n)===y);
  return {y,point,count:p.count,hit:p.hit,fitted:p.fitted,n:p.n,ring:p.ring};
+}
+// Remember the first short sweep while the runtime is still building
+// planes. A point can support motion evidence, never a distance by itself.
+function sampleFeature(frame,cam,m,t){
+ features=features.filter(s=>t-s.t<=2000);
+ if(!pointProbe)return;
+ try{
+  for(const hit of frame.getHitTestResults(pointProbe)){
+   const pose=hit.getPose(space),h=pose?.transform.matrix;
+   if(!valid(h)||pose.emulatedPosition)continue;
+   const p=pos(h),dx=p.x-cam.x,dy=p.y-cam.y,dz=p.z-cam.z;
+   const z=-dx*m[8]-dy*m[9]-dz*m[10];
+   if(z<startMin||z>startMax||Math.hypot(dx+z*m[8],dy+z*m[9],dz+z*m[10])>z*.06)continue;
+   features.push({p,cam,t});break;
+  }
+ }catch{}
+}
+function surfaceMotion(rows){
+ // Use a real in-plane displacement, not a sum of hand tremors.
+ // Find the farthest sample from the first position, then its farthest peer.
+ if(rows.length<2)return 0;
+ let origin=rows[0],longest=0;
+ for(let pass=0;pass<2;pass++){
+  let far=origin;
+  for(const q of rows){
+   const d=(origin.x-q.x)**2+(origin.z-q.z)**2;
+   if(d>longest){longest=d;far=q;}
+  }
+  origin=far;
+ }
+ return Math.sqrt(longest);
+}
+function earlierSweep(t,y,up){
+ if(features.length<6)return false;
+ const n=up?normal:{x:0,y:1,z:0};
+ const last=features.at(-1);
+ if(t-last.t>1250||last.t<samples[0].t-250)return false;
+ const rows=[];
+ for(let i=features.length-1;i>=0;i--){
+  const s=features[i];
+  if(Math.abs(dot3(s.p,n)-y)>.45||i+1<features.length&&features[i+1].t-s.t>220)break;
+  rows.push(s);
+ }
+ if(rows.length<6||last.t-rows.at(-1).t<350)return false;
+ const project=p=>up?axes(p,n):p;
+ return surfaceMotion(rows.map(s=>project(s.cam)))>=1.6&&surfaceMotion(rows.map(s=>project(s.p)))>=1.2;
 }
 function foreground(frame,cam,m,n,y){
  if(!pointProbe||!Number.isFinite(y))return false;
@@ -2859,7 +2922,7 @@ function recheckCover(t,hint,estimate=null,tilt=null){
  panel('거리 재확인',nearby&&tilt>7?'각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내':'표지 재확인 중',hint,'');
 }
 function vertical(frame,view,m,cam,t,pitch){
- const plane=verticalPlane(frame,cam,m),map=verticalDepth(frame,view,cam,m);
+ const map=verticalDepth(frame,view,cam,m),plane=verticalPlane(frame,cam,m,map,t);
  const pTilt=plane?.n?tiltOf(m,plane.n):Infinity;
  // When depth and the center hit agree on distance, a full depth patch
  // can resolve an ambiguous single-ray normal.
@@ -2925,7 +2988,11 @@ function write(id,s){if($(id).textContent!==s)$(id).textContent=s;}
 function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimated=false,briefGap=false){
  if(!base&&!needClear&&main.includes('좌우')&&kind.includes('찾기')){
   if(begin===null)begin=lastFrame;
-  hint=lastFrame-begin>5500?'흰 여백을 피해 글자가 많은 부분을 비춰 주세요.':'글자에 +를 두고 폰을 좌우로 2cm 움직여 주세요.';
+  const hasPoints=features.length>=3&&lastFrame-features.at(-1).t<300;
+  if(lastFrame-begin>3000){
+   main=hasPoints?'표면 찾는 중 · 좌우로 ↔':'무늬 찾는 중 · 좌우로 ↔';
+   hint=hasPoints?'책을 고정하고 폰만 좌우로 천천히 옮겨 주세요.':'반사광을 피해 작은 글자가 많은 면을 비춰 주세요.';
+  }else hint='글자에 +를 두고 폰을 좌우로 2cm 움직여 주세요.';
  }
  if(mode==='vertical'&&main.includes('가운데')&&kind.includes('찾기'))
   hint='책의 큰 글자를 화면 중앙 +에 맞춰 주세요.';
@@ -3211,7 +3278,7 @@ async function prepareHits(ss){
   }));
  }catch{}finally{if(session===ss)pending=false;}
 }
-function readPlane(frame,cam,m){
+function readPlane(frame,cam,m,map,t){
  const points=[];
  for(const p of probes){
   try{
@@ -3226,7 +3293,13 @@ function readPlane(frame,cam,m){
  }
  const center=points[0],others=points.slice(1).filter(Boolean);
  if(!center){
-  if(!base||others.length!==4)return null;
+  if(others.length!==4)return null;
+  if(!base){
+   const ys=others.map(q=>q.y),y=median(ys);
+   if(!others.every(q=>q.level)||span(ys)>.35)return {bad:true};
+   if(!centerSupport(map,{x:0,y:1,z:0},y,t,false))return map?{bad:true}:null;
+   return {y,count:4,ring:true};
+  }
   if(!others.every(q=>q.level&&Math.abs(q.y-base.y)<.4))return {bad:true};
   return {y:median(others.map(q=>q.y)),count:4,ring:true};
  }
@@ -3300,12 +3373,12 @@ function acquire(t,cam,plane,map,tilt){
  // A switch between plane and depth need not erase evidence when
  // both measurements describe the same surface in world space.
  if(near&&samples.some(s=>!s.paired))samples=[];
- const broad=!!(up?plane?.fitted:plane?.count===5);
+ const broad=!!(up?plane?.fitted:plane?.count===5||plane?.ring);
  const dense=!!(!plane&&map?.count>=20&&(!up||dot3(map.n,normal)>.996));
  samples.push({t,cam,y:obs.y,source,point:obs.point,worldCam:nowPose.cam,wide:plane?.count>=3,fit:plane?.fitted&&plane.n,broad,dense,paired});
  const tol=samples.some(s=>s.wide) ? .7 : .9;
  while(samples.length>1&&span(samples.map(s=>s.y))>tol)samples.shift();
- const lateral=up?span(samples.map(s=>s.cam.x)):Math.max(span(samples.map(s=>s.cam.x)),span(samples.map(s=>s.cam.z)));
+ const lateral=surfaceMotion(samples.map(s=>s.cam));
  const hasPlane=samples.filter(s=>s.source==='평면').length>=3;
  const required=hasPlane?550:900, sweep=samples.filter(s=>s.wide).length>=4?1.6:2;
  const elapsed=t-samples[0].t;
@@ -3316,7 +3389,7 @@ function acquire(t,cam,plane,map,tilt){
  if(broad&&(!up||dot3(plane.n,normal)>.99939)){
   const fits=samples.filter(s=>s.broad&&(!up||dot3(s.fit,normal)>.99939));
   if(fits.length>=8&&span(fits.map(s=>s.y))<=.42){
-   const move=Math.max(span(fits.map(s=>s.cam.x)),up?0:span(fits.map(s=>s.cam.z)));
+   const move=surfaceMotion(fits.map(s=>s.cam));
    if(move>=.55)travelDone=true;
    progress=Math.max(progress,Math.min(1,(t-fits[0].t)/800,move/.55));
   }
@@ -3325,6 +3398,16 @@ function acquire(t,cam,plane,map,tilt){
  if(dense&&samples.length>=12&&samples.every(s=>s.dense)&&span(samples.map(s=>s.y))<=.35){
   if(lateral>=1)travelDone=true;
   progress=Math.max(progress,Math.min(1,elapsed/1100,lateral));
+ }
+ // An earlier scan can satisfy only the movement requirement. Still
+ // require a fresh sequence of fitted plane or dense depth readings.
+ if(!near&&!travelDone&&(broad||dense)&&features.length>=6){
+  const stable=samples.filter(s=>s.broad||s.dense);
+  if(stable.length>=6&&span(stable.map(s=>s.y))<=.35&&
+     stable.every((s,i)=>!i||s.t-stable[i-1].t<=160)&&earlierSweep(t,obs.y,up)){
+   travelDone=true;
+   progress=Math.max(progress,Math.min(1,stable.length/9,(t-stable[0].t)/(broad?600:900)));
+  }
  }
  // A stationary stand can lock without a sweep only if the depth patch
  // and all five rays keep agreeing on both position and orientation.
@@ -3362,7 +3445,7 @@ function acquire(t,cam,plane,map,tilt){
   const pivot=samples.find(s=>s.y===base.y).point;
   Object.assign(base,{pivot:{x:pivot.x,y:pivot.y,z:pivot.z},initialNormal:normal,worldStart:nowPose.cam,candidates:[]});
  }
- samples=[];placeAnchor(plane?.hit,base);
+ samples=[];features=[];placeAnchor(plane?.hit,base);
  const cm=cam.y-base.y;
  if(Math.abs(obs.y-base.y)<=.55&&(!map||Math.abs(map.y-base.y)<=.55))
   base.guide={cam,y:base.y,t};
@@ -3579,7 +3662,7 @@ function draw(frame,t){
  if(!next){
   if(base)base.guide=null;
   if((mode==='horizontal'&&tilt>28)||(mode==='vertical'&&pitch>28)){forget();mode='';}
-  samples=[];endBand=[];
+  samples=[];features=[];endBand=[];
   const down=tilt<45;
   panel('방향 맞추기',down?'화면이 위를 향하게':'폰을 세워 주세요',
    down?'종이를 측정하려면 바로 내려다보세요.':'책을 측정하려면 정면을 비춰 주세요.',
@@ -3598,8 +3681,9 @@ function draw(frame,t){
  if(needClear)return panel('다시 시작','','','');
  if(api().state().ref)return holdTarget(t,cam,m);
  if(refPose)return reset('안경 없이 다시 시작해 주세요');
+ if(!base)sampleFeature(frame,cam,m,t);
  if(mode==='vertical'){vertical(frame,view,m,cam,t,pitch);return;}
- const plane=readPlane(frame,cam,m),map=readDepth(frame,view,cam,m);
+ const map=readDepth(frame,view,cam,m),plane=readPlane(frame,cam,m,map,t);
  if(foreground(frame,cam,m,{x:0,y:1,z:0},base?.y??plane?.y??map?.y)){
   if(base)base.guide=null;
   if(!base)clearSearch();
