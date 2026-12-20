@@ -2753,9 +2753,15 @@ function refineCover(plane,map,m,t){
  b.start=axes(b.worldStart,normal);
  b.candidates=[];endBand=[];
 }
-function recheckCover(t,hint){
+function recheckCover(t,hint,estimate=null){
  endBand=[];
  if(t-base.last>=6000)return reset('표면을 다시 찾을게요');
+ // Only guide positioning during a brief disagreement. Do not count a
+ // predicted distance as a confirmed reading or a reference frame.
+ if(Number.isFinite(estimate)&&t-base.last<2500){
+  panel('추정 · 표지 재확인','≈ '+estimate.toFixed(1)+' cm',hint,'','',0,false,estimate,true);
+  return;
+ }
  panel('거리 재확인','표지 재확인 중',hint,'');
 }
 function vertical(frame,view,m,cam,t,pitch){
@@ -2815,7 +2821,7 @@ window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<900;
 const gap=(p,q)=>Math.hypot(horizontal(p.cam,q.cam),p.cam.y-q.cam.y);
 const sameAngle=(p,q,k)=>[0,8].every(i=>p.m[i]*q.m[i]+p.m[i+1]*q.m[i+1]+p.m[i+2]*q.m[i+2]>=k);
 function write(id,s){if($(id).textContent!==s)$(id).textContent=s;}
-function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null){
+function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimated=false){
  if(!base&&!needClear&&main.includes('좌우')&&kind.includes('찾기')){
   if(begin===null)begin=lastFrame;
   hint=lastFrame-begin>5500?'흰 여백을 피해 글자가 많은 부분을 비춰 주세요.':'글자에 +를 두고 폰을 좌우로 3cm 움직여 주세요.';
@@ -2826,8 +2832,8 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null){
  const prefix=mode==='vertical'?'수직 · ':mode==='horizontal'?'수평 · ':'';
  const inRange=Number.isFinite(cm);
  if(needClear){ok=false;main='안경을 빼 주세요';hint='안경을 빼고 아래 ‘다시 잡기’를 눌러 주세요.';}
- reading={cm,ok};
- if(!ok&&st.refMode&&st.refN&&(!inRange||Math.abs(cm-20)>.5)){firstPose=null;api().clearReferenceFrames();}
+ reading={cm:estimated?null:cm,ok:ok&&!estimated};
+ if(!ok&&st.refMode&&st.refN&&(estimated||!inRange||Math.abs(cm-20)>.5)){firstPose=null;api().clearReferenceFrames();}
  const label=$('arDistance255');
  label.classList.remove('hidden');
  label.classList.toggle('good',ok);
@@ -3207,6 +3213,15 @@ function track(frame,t,cam,plane,map,tilt){
    }
   }catch{}
  }
+ // At close range an anchor correction can cancel the last centimetre
+ // of camera travel. Prefer the original locked surface when the current
+ // cross-section and depth patch both agree better with that plane.
+ if(anchored&&up&&Math.abs(cam.y-b.y-20)<=5&&plane?.fitted&&map&&!map.bad&&
+    dotXZ(plane.n,normal)>.996&&Math.abs(plane.y-b.y)<=.35&&
+    Math.abs(map.y-b.y)<=.45&&Math.abs(plane.y-map.y)<=.4&&
+    Math.abs(plane.y-b.y)<Math.abs(plane.y-y)&&Math.abs(map.y-b.y)<Math.abs(map.y-y)){
+  y=b.y;anchored=false;
+ }
  const cm=cam.y-y;
  if(cm<9||cm>70)return reset('거리를 다시 확인할게요');
  // Do not chase noisy close-up depth values. Use them only to veto a
@@ -3220,7 +3235,11 @@ function track(frame,t,cam,plane,map,tilt){
  const conflict=plane?.bad||plane&&!pOK&&!fartherPlane||
   map&&!map.bad&&!fartherDepth&&Math.abs(map.y-y)>2.5||map?.bad&&!pOK;
  if(conflict){
-  if(up)return recheckCover(t,'거리를 유지하고 +를 표지 글자에 맞춰 주세요.');
+  if(up){
+   const close=Math.abs(cm-20)<=5&&Math.abs(cam.x-b.start.x)<7;
+   const blocked=plane&&!plane.bad&&plane.y>y+2.5||map&&!map.bad&&map.y>y+2.5;
+   return recheckCover(t,'폰을 살짝 옆으로 옮겨 책의 글자를 비춰 주세요.',close&&!blocked?cm:null);
+  }
   endBand=[];
   if(!b.miss)b.miss=t;
   if(t-b.miss>=850)return reset('표면을 다시 찾을게요');
@@ -3242,6 +3261,9 @@ function track(frame,t,cam,plane,map,tilt){
  const stable=check&&endBand.length>=5&&t-endBand[0].t>=500&&span(endBand.map(v=>v.cm))<=.42;
  const label=anchored?'AR 앵커':b.source+' 기준';
  const hint=tilt>7?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 7° 이내로 줄여 주세요.'):
+  !fresh?'글자가 보이도록 폰을 살짝 옆으로 옮겨 주세요.':
+  cm>20.5&&cm<=23?'약 '+Math.round((cm-20)*10)+'mm 더 가까이 옮겨 주세요.':
+  cm<19.5&&cm>=17?'약 '+Math.round((20-cm)*10)+'mm 더 멀리 옮겨 주세요.':
   up&&cm>20.5?'책 쪽으로 천천히 다가가세요.':up&&cm<19.5?'책에서 조금 더 멀어지세요.':
   cm>20.5?'종이 쪽으로 천천히 낮춰 주세요.':cm<19.5?'폰을 조금 더 올려 주세요.':
   stable?'20cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
@@ -3256,6 +3278,12 @@ function draw(frame,t){
  if(t-lastFrame>600)forget();
  lastFrame=t;
  if(!view||!valid(m)||pose.emulatedPosition||session.visibilityState!=='visible'){
+  if(base&&mode==='vertical'&&session.visibilityState==='visible'&&
+     !api().state().ref&&t-base.last<500){
+   endBand=[];base.candidates=[];
+   panel('거리 재확인','위치 재확인 중','글자를 비추고 잠시 멈춰 주세요.','');
+   return;
+  }
   reset('AR 위치를 찾고 있어요');return;
  }
  const cam=pos(m);
