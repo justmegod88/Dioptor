@@ -2777,7 +2777,7 @@ function refineCover(plane,map,m,t){
  normal=medianNormal(rows);
  b.y=dot3(b.pivot,normal);
  b.start=axes(b.worldStart,normal);
- b.candidates=[];b.surface=null;endBand=[];
+ b.candidates=[];b.surface=null;b.guide=null;endBand=[];
 }
 // A stand can stay still for several seconds during a bad hit. Retain
 // the original frame near the target, never its permission to capture.
@@ -2785,9 +2785,8 @@ function recheckCover(t,hint,estimate=null,tilt=null){
  endBand=[];base.fitRun=0;base.candidates=[];
  const age=t-base.last;
  const nearby=Number.isFinite(estimate)&&Math.abs(estimate-20)<=5;
- if(age>=(nearby?12000:6000))return reset('표면을 다시 찾을게요');
- // Keep the search alive, but never show a predicted number during a
- // conflict. Moving the phone does not independently verify the book.
+ if(age>=12000)return reset('표면을 다시 찾을게요');
+ // If pose guidance is unavailable, keep the original lock for recovery.
  if(nearby&&tilt>7)hint=alignCover(nowPose.m,normal);
  panel('거리 재확인',nearby&&tilt>7?'각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내':'표지 재확인 중',hint,'');
 }
@@ -2814,13 +2813,14 @@ function vertical(frame,view,m,cam,t,pitch){
     '평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(pitch)+'°');return;
  }
  if(base&&foreground(frame,cam,m,normal,base.y)){
-  base.candidates=[];
+  base.candidates=[];base.guide=null;
   return recheckCover(t,'표지를 가린 물건을 치우고 글자를 비춰 주세요.');
  }
  refineCover(plane,map,m,t);
  const tilt=tiltOf(m,normal);
  if(tilt>searchTilt){
   endBand=[];
+  if(base)base.guide=null;
   const hint=alignCover(m,normal);
   if(offAngleSince===null)offAngleSince=t;
   if(base&&t-offAngleSince>3500)forget();
@@ -3261,6 +3261,8 @@ function acquire(t,cam,plane,map,tilt){
  }
  samples=[];placeAnchor(plane?.hit,base);
  const cm=cam.y-base.y;
+ if(Math.abs(obs.y-base.y)<=.55&&(!map||Math.abs(map.y-base.y)<=.55))
+  base.guide={cam,y:base.y,t};
  if(up&&tilt>7){
   panel('각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
  }
@@ -3269,7 +3271,7 @@ function acquire(t,cam,plane,map,tilt){
 // Estimate the coordinate of the same surface in XR space, not a
 // moving average of camera distance. A median here does not delay a
 // real change in camera position. Never jump across a step to a new object.
-function currentSurface(b,t,wide,plane,map){
+function currentSurface(b,t,wide,plane,map,anchorY){
  const dual=!!(plane&&map);
  if(!plane&&!map||plane&&!wide||map&&(map.bad||map.count<20||
      mode==='vertical'&&dot3(map.n,normal)<.985))return null;
@@ -3277,7 +3279,10 @@ function currentSurface(b,t,wide,plane,map){
  const y=dual?(plane.y+map.y)/2:(plane||map).y;
  // One source may correct only small, slow offsets, and must cover
  // multiple rays or a dense depth patch. Keep the original lock intact.
- if(Math.abs(y-b.y)>(dual?1.25:.55))return null;
+ // Larger gradual corrections require agreement from two sources.
+ // The per-update step and multi-frame spread limits still apply.
+ const paired=dual||(anchorY!=null&&Math.abs(y-anchorY)<=.35);
+ if(Math.abs(y-b.y)>(paired?1.5:.55))return null;
  const type=dual?'both':plane?'plane':'depth';
  const s=b.surface||(b.surface={rows:[],y:b.y,last:t});
  if(t-s.last>180||s.type!==type)s.rows=[];
@@ -3289,6 +3294,30 @@ function currentSurface(b,t,wide,plane,map){
     span(s.rows.map(r=>r.y))>(dual ? .35 : .25))return null;
  s.y=median(s.rows.map(r=>r.y));
  return s.y;
+}
+// Project the current pose onto the last verified surface. This is a
+// display-only bridge: never feed it back into the lock or capture checks.
+function guideApproach(b,t,cam,tilt,plane,map){
+ const g=b.guide,up=mode==='vertical';
+ if(!g||t-g.t>8000)return false;
+ const cm=cam.y-g.y;
+ if(cm<14||cm>55||horizontal(cam,g.cam)>8||
+    [plane,map].some(o=>o&&!o.bad&&Math.abs(o.y-g.y)>2.5)){
+  b.guide=null;return false;
+ }
+ // Once a hold has succeeded, missing observations must revoke it.
+ if(Math.abs(cam.y-g.cam.y)<.4&&(g.settled||
+    plane&&!plane.bad&&map&&!map.bad&&Math.abs(plane.y-map.y)<.45&&
+    Math.abs((plane.y+map.y)/2-g.y)>.55))return false;
+ // Keep accumulating live plane fits for recovery, never hold samples.
+ endBand=[];
+ const hint=tilt>7?(up?alignCover(nowPose.m,normal):'폰을 종이와 나란히 맞춰 주세요.'):
+  cm>22?(up?'책을 고정하고 천천히 다가가세요.':'종이 쪽으로 천천히 낮춰 주세요.'):
+  cm<18?'조금 더 멀리 옮겨 주세요.':
+  '글자에 +를 두고 좌우로 1~2cm 움직여 주세요.';
+ const status=tilt>7?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내':'이동량 추정 · 확인 중';
+ panel(status,'≈ '+cm.toFixed(1)+' cm',hint,'','',0,false,cm,true);
+ return true;
 }
 function track(frame,t,cam,plane,map,tilt){
  const b=base,up=mode==='vertical';
@@ -3323,7 +3352,7 @@ function track(frame,t,cam,plane,map,tilt){
     (!map||Math.abs(map.y-b.y)<Math.abs(map.y-y))){
   y=b.y;anchored=false;
  }
- const measuredY=currentSurface(b,t,wide,plane,map);
+ const measuredY=currentSurface(b,t,wide,plane,map,anchored?y:null);
  if(measuredY!==null){y=measuredY;anchored=false;}
  const cm=cam.y-y;
  if(cm<9||cm>70)return reset('거리를 다시 확인할게요');
@@ -3338,7 +3367,10 @@ function track(frame,t,cam,plane,map,tilt){
  const split=plane&&map&&!plane.bad&&!map.bad&&Math.abs(plane.y-map.y)>.75;
  const conflict=split||wrongDirection||plane?.bad||plane&&!pOK&&!fartherPlane||
   map&&!map.bad&&!fartherDepth&&!dOK||map?.bad&&!pOK;
+ if(fartherPlane||fartherDepth||wrongDirection||anchored&&b.guide&&Math.abs(y-b.guide.y)>1)
+  b.guide=null;
  if(conflict){
+  if(guideApproach(b,t,cam,tilt,plane,map))return;
   if(up){
    const close=Math.abs(cm-20)<=5&&Math.abs(cam.x-b.start.x)<7;
    const blocked=plane&&!plane.bad&&plane.y>y+2.5||map&&!map.bad&&map.y>y+2.5;
@@ -3353,9 +3385,9 @@ function track(frame,t,cam,plane,map,tilt){
  b.miss=0;
  if((pOK||dOK)&&!fartherPlane&&!fartherDepth)b.last=t;
  const gap=t-b.last;
- if(gap>8000&&up&&Math.abs(cm-20)<=5&&Math.abs(y-b.y)<=.55)
+ if(gap>8000&&up)
   return recheckCover(t,'큰 글자가 중앙에 오게 폰을 옆으로 1~2cm 옮겨 주세요.',cm,tilt);
- if(gap>8000)return reset('표면을 다시 찾을게요');
+ if(gap>12000)return reset('표면을 다시 찾을게요');
  const live=!!(pOK||dOK)&&!fartherPlane&&!fartherDepth;
  const fresh=gap<550&&live;
  const disagreement=(plane&&!plane.bad&&Math.abs(plane.y-y)>.55)||
@@ -3399,11 +3431,11 @@ function track(frame,t,cam,plane,map,tilt){
  const status=up&&tilt>7?(estimated?'추정 · ':'')+angleLabel:
   disagreement?'표면 재확인 중':!fresh?'2 / 2 · 이동량으로 추정':tilt>7?angleLabel:
   map?.bad?'깊이 재확인 중':channels+' · '+Math.round(tilt)+'°';
- // A lost or inconsistent reading is never an actionable distance.
- // Keep only the short, motion-checked handoff grace period.
- if(skip)return panel('거리 재확인','거리 확인 중','그대로 잠깐 멈춰 주세요.','');
+ if(skip)return panel('거리 재확인','≈ '+cm.toFixed(1)+' cm','그대로 잠깐 멈춰 주세요.','','',0,false,cm,true);
+ if(!estimated)b.guide={cam,y,t,settled:stable};
  if(estimated&&!brief){
   endBand=[];
+  if(guideApproach(b,t,cam,tilt,plane,map))return;
   const reason=disagreement?'거리 불일치':map?.bad?'깊이 재확인 중':up?'표지 재확인 중':'종이 재확인 중';
   return panel('거리 재확인',reason,hint,'');
  }
@@ -3423,7 +3455,7 @@ function draw(frame,t){
    // A dropped pose isn't a measurement. Resume the preceding window only
    // after a valid pose returns in the same place and orientation.
    if(!endBand.length||t-endBand.at(-1).t>120)endBand=[];
-   base.poseGap=true;base.candidates=[];base.fitRun=0;
+   base.poseGap=true;base.candidates=[];base.fitRun=0;base.guide=null;
    panel('거리 재확인','위치 재확인 중','글자를 비추고 잠시 멈춰 주세요.','');
    return;
   }
@@ -3434,6 +3466,7 @@ function draw(frame,t){
  const pitch=Math.abs(90-tilt);
  const next=tilt<=13?'horizontal':pitch<=searchTilt?'vertical':'';
  if(!next){
+  if(base)base.guide=null;
   if((mode==='horizontal'&&tilt>28)||(mode==='vertical'&&pitch>28)){forget();mode='';}
   samples=[];endBand=[];
   const down=tilt<45;
@@ -3457,6 +3490,7 @@ function draw(frame,t){
  if(mode==='vertical'){vertical(frame,view,m,cam,t,pitch);return;}
  const plane=readPlane(frame,cam,m),map=readDepth(frame,view,cam,m);
  if(foreground(frame,cam,m,{x:0,y:1,z:0},base?.y??plane?.y??map?.y)){
+  if(base)base.guide=null;
   if(!base)clearSearch();
   else if(t-base.last>3000)return reset('종이를 다시 비춰 주세요');
   endBand=[];
