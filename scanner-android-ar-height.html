@@ -1748,15 +1748,15 @@ function showScanGuide255(){
  $("guideCaptureArt255").textContent=manual?"촬영":"20.0";
  $("guideCaptureUnit255").textContent=manual?"":"cm";
  if(window.isAndroid255&&!manual){
-  $("guideStep1Title255").textContent="약 50cm에서 시작";
-  $("guideStep1Text255").textContent="글자에 +를 두고 좌우로 3cm 이동";
-  $("guideDistance1Art255").textContent="50";
+  $("guideStep1Title255").textContent="약 40cm에서 시작";
+  $("guideStep1Text255").textContent="글자를 비추며 좌우로 2cm 이동";
+  $("guideDistance1Art255").textContent="40";
   $("guideDistance1Art255").setAttribute("x","158");
   $("guideUnit1Art255").setAttribute("x","170");
   $("guideStep2Title255").textContent="표면 고정 후 20cm로";
   $("guideStep2Text255").textContent="종이나 책과 나란히 유지";
-  $("guideStep3Title255").textContent="20cm에서 잠시 멈추기";
-  $("guideStep3Text255").textContent="초록색이 되면 촬영 안내 확인";
+  $("guideStep3Title255").textContent="20cm에서 자동 촬영";
+  $("guideStep3Text255").textContent="촬영 완료까지 안경 없이 고정";
   document.querySelector(".guide-intro255").textContent="안경은 내려놓으세요. 작은 글자가 많은 종이를 책상에 펴거나 책을 세워 고정해 주세요.";
  }
  scanGuideFocus255=document.activeElement;
@@ -1834,33 +1834,49 @@ function startARCam255(){
  return cameraOpening255;
 }
 
-async function openCamera255(){
+async function openCamera255(transfer){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
     toast("이 브라우저는 카메라를 지원하지 않습니다."); return false;}
-  stopCam();
+  if(!transfer)stopCam();
   try{
-    S.stream=await navigator.mediaDevices.getUserMedia({
+    const request=()=>navigator.mediaDevices.getUserMedia({
       video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1440},
              frameRate:{ideal:30}},audio:false});
+    let stream;
+    try{stream=await request();}catch(error){
+      if(!transfer||error.name!=="NotReadableError")throw error;
+      // The XR camera may still be closing.
+      await new Promise(resolve=>setTimeout(resolve,300));
+      if(transfer.cancelled)return false;
+      stream=await request();
+    }
+    if(transfer?.cancelled){stream.getTracks().forEach(track=>track.stop());return false;}
+    S.stream=stream;
     $("vid").srcObject=S.stream;
     await $("vid").play();
+    if(transfer?.cancelled)return false;
     var afOn=await setupAutoFocus();
+    if(transfer?.cancelled)return false;
     $("vid").classList.remove("hidden");
     $("empty").classList.add("hidden");
     resetAutoSequence();
     S.samples=[]; S.reference=null; S.motion=null; S.refSamples=[]; S.refMode=false;
     S.last=null; S.bad=0; setReferenceUI(); renderLive();
-    setBanner("먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
+    setBanner(transfer?"20cm 유지 · 안경 없이 잠시 멈춰 주세요":"먼저 안경 없이 ‘타깃 촬영’을 눌러 주세요","warn");
     clearInterval(S.timer);
     S.timer=setInterval(tick,320);
     return true;
   }catch(e){
+    if(transfer?.cancelled)return false;
     setBanner("화면을 눌러 카메라를 다시 켜 주세요","warn");
     toast("카메라 권한을 허용한 뒤 촬영 화면을 눌러 주세요. (HTTPS 필요)");
     stopCam();return false;
   }
 }
 function stopCam(){
+  if(window.isAndroid255&&androidTransfer255){
+    androidTransfer255.cancelled=true;androidTransfer255=null;manualMode255(false);
+  }
   ARSnapActive=false;window.ARStop255?.();$("arPreview255").classList.add("hidden");$("arDistance255").classList.add("hidden");
   resetAutoSequence();
   clearInterval(S.timer); S.timer=null;
@@ -2124,7 +2140,7 @@ async function toggleVoice255(){
  scanFinished255=false;resetAutoSequence();S.samples=[];S.reference=null;S.motion=null;S.refMode=false;S.refSamples=[];document.body.classList.remove("has-lens-scan","scan-results-view255","scan-result-compact255");S.results={R:null,L:null};S.autoSaveCooldownUntil=0;setEye("R");renderResults();renderEyeTabs();setReferenceUI();
  if(window.ARManual255){VO.preparing=true;speak255("prepare","안경을 치우고 직접 이십 센티미터로 맞춰 주세요. 십 초 뒤 타깃을 촬영합니다.",true);scheduleReference(seq,10000);return;}
  VO.preparing=false;
- speak255("prepare",window.isAndroid255?"안경을 빼고 종이나 세운 책을 약 오십 센티미터 거리에서 비춰 주세요. 좌우로 살짝 움직여 표면이 고정되면 이십 센티미터까지 다가가 멈춰 주세요.":"안경을 치우고 작은 글자가 많은 책을 삼십에서 사십 센티미터 거리에서 비춰 주세요. 좌우로 살짝 움직인 뒤 휴대폰을 책에 천천히 가까이 가져가 주세요. 이십 센티미터에서 초록색 숫자가 표시되면 그대로 고정해 주세요.",true);
+ speak255("prepare",window.isAndroid255?"안경을 빼고 종이나 세운 책을 약 사십 센티미터 거리에서 비춰 주세요. 좌우로 살짝 움직여 표면이 고정되면 이십 센티미터까지 다가가 멈춰 주세요.":"안경을 치우고 작은 글자가 많은 책을 삼십에서 사십 센티미터 거리에서 비춰 주세요. 좌우로 살짝 움직인 뒤 휴대폰을 책에 천천히 가까이 가져가 주세요. 이십 센티미터에서 초록색 숫자가 표시되면 그대로 고정해 주세요.",true);
  setBanner("안경 없이 책 전체를 비춰 주세요","warn");
 }
 function voiceBanner255(msg){
@@ -2530,10 +2546,44 @@ $("resetBtn").addEventListener("click",function(){
   scrollScanner255("top");
   toast("스캔과 우·좌안 저장 결과를 모두 삭제했습니다.");
 });
-$("arModeBtn255").addEventListener("click",function(){if(cameraOpening255){toast("카메라 연결 중입니다.");return;}const next=!window.ARManual255;stopCam();manualMode255(next);setBanner(next?"수동: 직접 20cm로 맞춰 주세요":"자동 AR: 카메라를 시작해 주세요","warn");});
+$("arModeBtn255").addEventListener("click",function(){if(cameraOpening255){toast("카메라 연결 중입니다.");return;}if(window.isAndroid255&&androidTransfer255){stopCam();startARCam255();return;}
+ const next=!window.ARManual255;stopCam();manualMode255(next);setBanner(next?"수동: 직접 20cm로 맞춰 주세요":"자동 AR: 카메라를 시작해 주세요","warn");});
 $("arLaunchFallback255").addEventListener("click",function(){if(window.ARFallbackURL255)location.assign(window.ARFallbackURL255);});
 window.ARUseManual255=()=>{if(!S.stream){manualMode255(true);setBanner("AR 미지원 · 수동으로 20cm를 맞춰 주세요","warn");return startManualCam255();}return Promise.resolve(false);};
 if(window.isAndroid255){
+var androidTransfer255=null;
+// Phones without XR camera textures need a separate camera stream.
+window.ARTransfer255=async()=>{
+ if(cameraOpening255||androidTransfer255||!ARSnapActive||scanFinished255||document.hidden)return;
+ const transfer=androidTransfer255={started:performance.now(),cancelled:false};
+ const run=async()=>{
+  setBanner("20cm 확인 · 안경 없이 그대로 유지해 주세요","ok");
+  await window.ARStop255();
+  if(transfer.cancelled)return;
+  manualMode255(true);
+  $("arModeLabel255").textContent="카메라 전환 중";
+  const ok=await openCamera255(transfer);
+  if(transfer.cancelled)return;
+  if(!ok){stopCam();setBanner("화면을 눌러 거리 측정을 다시 시작해 주세요.","warn");return;}
+  // An old pose after a permission prompt cannot authorize capture.
+  if(performance.now()-transfer.started>5000||document.hidden){
+   stopCam();setBanner("시간이 지났어요. 화면을 눌러 거리를 다시 맞춰 주세요.","warn");return;
+  }
+  $("arModeLabel255").textContent="거리 추적 종료 · 20cm 유지";
+  $("arModeBtn255").textContent="거리 다시 측정";
+  cancelVoicePrep();VO.done=false;
+  startReference();scrollScanner255("scan");
+ };
+ cameraOpening255=run().catch(()=>{
+  if(!transfer.cancelled){stopCam();setBanner("화면을 눌러 거리 측정을 다시 시작해 주세요.","warn");}
+ }).finally(()=>{cameraOpening255=null;});
+ return cameraOpening255;
+};
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden&&androidTransfer255&&!S.reference){
+  stopCam();setBanner("화면을 눌러 거리를 다시 확인해 주세요.","warn");
+ }
+});
 window.ARUseManual255=async(message)=>{
  if(S.stream&&S.timer)return true;
  if(S.stream)stopCam();
@@ -2809,7 +2859,7 @@ function vertical(frame,view,m,cam,t,pitch){
    panel('1 / 2 · 표면 찾기','AR 표면 정보 없음','평면과 깊이 정보를 받지 못했어요.','Chrome과 Google Play AR 서비스를 확인해 주세요.');return;
   }
   panel('1 / 2 · 표면 찾기',plane?.bad||map?.bad?'표지 가운데를 비춰 주세요':'천천히 좌우로 ↔',
-    '약 50cm 앞에서 표지의 글자를 비춰 주세요.','책을 세워 고정하고 폰만 좌우로 움직이세요.',
+    '약 40cm 앞에서 표지의 글자를 비춰 주세요.','책을 세워 고정하고 폰만 좌우로 움직이세요.',
     '평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(pitch)+'°');return;
  }
  if(base&&foreground(frame,cam,m,normal,base.y)){
@@ -2857,7 +2907,7 @@ function write(id,s){if($(id).textContent!==s)$(id).textContent=s;}
 function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimated=false,briefGap=false){
  if(!base&&!needClear&&main.includes('좌우')&&kind.includes('찾기')){
   if(begin===null)begin=lastFrame;
-  hint=lastFrame-begin>5500?'흰 여백을 피해 글자가 많은 부분을 비춰 주세요.':'글자에 +를 두고 폰을 좌우로 3cm 움직여 주세요.';
+  hint=lastFrame-begin>5500?'흰 여백을 피해 글자가 많은 부분을 비춰 주세요.':'글자에 +를 두고 폰을 좌우로 2cm 움직여 주세요.';
  }
  if(mode==='vertical'&&main.includes('가운데')&&kind.includes('찾기'))
   hint='책의 큰 글자를 화면 중앙 +에 맞춰 주세요.';
@@ -2887,15 +2937,15 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimate
  $('arSwayHint255').classList.toggle('is-visible255',!needClear&&!base&&main.includes('좌우'));
  const manual=!androidBinding;
  if(manual){
-  write('refTitle','AR 거리 확인 후 일반 카메라로 전환');
-  write('refState',ok?'20cm를 유지하세요. 전환 후 거리 추적은 종료돼요.':'이 기기에서는 AR과 렌즈 촬영을 따로 진행해요.');
-  write('refBtn','카메라로 계속');
+  write('refTitle','20cm에서 타깃 자동 촬영');
+  write('refState','안경 없이 촬영이 끝날 때까지 폰을 고정해 주세요.');
+  write('refBtn','바로 촬영');
   $('refBtn').disabled=!(ok||grace);
  }else if(!st.ref){
   $('refBtn').disabled=!ready();
  }
  if(!ok||manual||!previewOk){
-  const text=!ok?hint:manual?'20cm 유지 · ‘카메라로 계속’을 눌러 주세요.':cameraHint||'카메라 영상 연결 중';
+  const text=!ok?hint:manual?'20cm 확인 · 그대로 멈추면 자동 촬영해요.':cameraHint||'카메라 영상 연결 중';
   if(text!==st.banner)api().notice(text);
  }
 }
@@ -2953,8 +3003,7 @@ window.ARManualTarget255=async()=>{
  }
  handingOff=true;
  try{
-  await window.ARStop255();
-  await window.ARUseManual255('거리 추적 종료 · 20cm를 유지하고 타깃 촬영을 눌러 주세요.');
+  await window.ARTransfer255();
  }finally{handingOff=false;}
 };
 function liveCropRect255(W,H,sw,sh,crop){
@@ -3109,7 +3158,7 @@ function forget(){
 }
 function reset(heading='측정할 곳을 비춰 주세요'){
  forget();
- panel('1 / 2 · 표면 찾기',heading,'약 50cm 거리에서 시작하세요.','종이나 책 표지를 비추며 좌우로 천천히 움직여 주세요.');
+ panel('1 / 2 · 표면 찾기',heading,'약 40cm 거리에서 시작하세요.','종이나 책 표지를 비추며 좌우로 천천히 움직여 주세요.');
 }
 $('arReacquire255').onclick=()=>{forget();needClear=false;reset();};
 async function prepareHits(ss){
@@ -3198,6 +3247,15 @@ function acquire(t,cam,plane,map,tilt){
  if(begin===null)begin=t;
  const status='평면 '+(plane?.count||0)+'점 · 깊이 '+(map?.count||0)+'점 · 기울기 '+Math.round(tilt)+'°';
  const first=(msg,hint,how=up?'책을 고정하고 표지 중앙을 비춰 주세요.':'종이와 주변 책상이 함께 보이도록 해 주세요.')=>{
+  // Do not erase a sweep on a brief missing ray or mixed depth patch.
+  // Rejected frames never supply evidence or complete acquisition.
+  const last=samples.at(-1);
+  if(last&&t-last.t<=220&&(!plane&&!map||plane?.bad||map?.bad||
+      plane&&map&&Math.abs(plane.y-map.y)>.75)){
+   last.interrupted=true;
+   panel('1 / 2 · 표면 확인','천천히 좌우로 ↔','같은 글자를 비추며 천천히 움직여 주세요.','',status,(searchPercent||0)/100);
+   return;
+  }
   if(plane||map)clearSearch();
   panel('1 / 2 · 표면 찾기',msg,hint,how,status);
  };
@@ -3205,53 +3263,67 @@ function acquire(t,cam,plane,map,tilt){
  if(up&&(plane?.bad||map?.bad))return first('표지 중앙을 비춰 주세요','책 뒤의 벽과 표지가 같이 잡힐 수 있어요.');
  if(plane?.bad||map?.bad)return first('높이가 달라요','평평한 종이 가운데를 비춰 주세요.');
  const obs=plane||map;
- if(up&&!obs)return first('천천히 좌우로 ↔','약 50cm 앞에서 표지를 비춰 주세요.');
- if(!obs)return first('천천히 좌우로 ↔','약 50cm 위에서 종이를 비춰 주세요.',t-begin>6500?'조명을 밝게 하고 글자가 많은 종이를 써 보세요.':'손목을 돌리지 말고 폰 전체를 움직여 주세요.');
+ if(up&&!obs)return first('천천히 좌우로 ↔','약 40cm 앞에서 표지를 비춰 주세요.');
+ if(!obs)return first('천천히 좌우로 ↔','약 40cm 위에서 종이를 비춰 주세요.',t-begin>6500?'조명을 밝게 하고 글자가 많은 종이를 써 보세요.':'손목을 돌리지 말고 폰 전체를 움직여 주세요.');
  const h=cam.y-obs.y;
- if(h<startMin)return first('조금 더 멀리',up?'책에서 30~50cm 정도 떨어져 주세요.':'종이 위 30~50cm에서 시작하세요.');
- if(h>startMax)return first('중앙을 다시 맞춰 주세요',up?'책 뒤의 벽을 피하고 글자가 많은 곳을 비춰 주세요.':'약 50cm 위에서 종이 중앙을 비춰 주세요.');
+ const paired=!!(plane?.count===5&&map?.count>=20&&Math.abs(plane.y-map.y)<=.4&&
+  (!up||plane.fitted&&dot3(plane.n,map.n)>.996));
+ // Allow starting closer only with a full plane and agreeing depth.
+ const near=h<startMin;
+ if(near&&(h<19.5||!paired))return first('조금 더 멀리',up?'책에서 30~50cm 정도 떨어져 주세요.':'종이 위 30~50cm에서 시작하세요.');
+ if(h>startMax)return first('중앙을 다시 맞춰 주세요',up?'책 뒤의 벽을 피하고 글자가 많은 곳을 비춰 주세요.':'약 40cm 위에서 종이 중앙을 비춰 주세요.');
  if(plane&&map&&Math.abs(plane.y-map.y)>.75)
   return first('두 거리 불일치',up?'책 뒤 배경을 피해 글자 위에서 좌우로 움직여 주세요.':'종이 중앙에서 좌우로 천천히 움직여 주세요.');
  const source=plane?'평면':'깊이';
  // A switch between plane and depth need not erase evidence when
  // both measurements describe the same surface in world space.
- const paired=up&&plane?.fitted&&plane.count===5&&map?.count>=20&&
-  Math.abs(plane.y-map.y)<=.4&&dot3(plane.n,map.n)>.996;
- samples.push({t,cam,y:obs.y,source,point:obs.point,worldCam:nowPose.cam,wide:plane?.count>=3,fit:plane?.fitted&&plane.n,paired});
+ if(near&&samples.some(s=>!s.paired))samples=[];
+ const broad=!!(up?plane?.fitted:plane?.count===5);
+ const dense=!!(!plane&&map?.count>=20&&(!up||dot3(map.n,normal)>.996));
+ samples.push({t,cam,y:obs.y,source,point:obs.point,worldCam:nowPose.cam,wide:plane?.count>=3,fit:plane?.fitted&&plane.n,broad,dense,paired});
  const tol=samples.some(s=>s.wide) ? .7 : .9;
  while(samples.length>1&&span(samples.map(s=>s.y))>tol)samples.shift();
  const lateral=up?span(samples.map(s=>s.cam.x)):Math.max(span(samples.map(s=>s.cam.x)),span(samples.map(s=>s.cam.z)));
  const hasPlane=samples.filter(s=>s.source==='평면').length>=3;
- const required=hasPlane?550:900, sweep=samples.filter(s=>s.wide).length>=4?1.6:2.2;
+ const required=hasPlane?550:900, sweep=samples.filter(s=>s.wide).length>=4?1.6:2;
  const elapsed=t-samples[0].t;
  let progress=Math.min(samples.length/6,elapsed/required,lateral/sweep);
  // With a stand the phone may barely move sideways. Require a longer
  // sequence of consistent multi-ray fits for the shorter sweep.
- if(up&&plane?.fitted&&dot3(plane.n,normal)>.99939){
-  const fits=samples.filter(s=>s.fit&&dot3(s.fit,normal)>.99939);
+ if(broad&&(!up||dot3(plane.n,normal)>.99939)){
+  const fits=samples.filter(s=>s.broad&&(!up||dot3(s.fit,normal)>.99939));
   if(fits.length>=8&&span(fits.map(s=>s.y))<=.42){
-   const move=span(fits.map(s=>s.cam.x));
-   progress=Math.max(progress,Math.min(1,(t-fits[0].t)/1200,move/.55));
+   const move=Math.max(span(fits.map(s=>s.cam.x)),up?0:span(fits.map(s=>s.cam.z)));
+   progress=Math.max(progress,Math.min(1,(t-fits[0].t)/800,move/.55));
   }
  }
+ // With depth alone require a coherent patch throughout a smaller sweep.
+ if(dense&&samples.length>=12&&samples.every(s=>s.dense)&&span(samples.map(s=>s.y))<=.35)
+  progress=Math.max(progress,Math.min(1,elapsed/1100,lateral/1));
  // A stationary stand can lock without a sweep only if the depth patch
  // and all five rays keep agreeing on both position and orientation.
  let holding=false;
  if(paired){
   let i=samples.length-1;
   while(i>0&&samples[i-1].paired&&samples[i].t-samples[i-1].t<=160&&
-    dot3(samples[i-1].fit,plane.n)>.99939)i--;
+    (!up||dot3(samples[i-1].fit,plane.n)>.99939))i--;
   const run=samples.slice(i);
   if(run.length>=5&&span(run.map(s=>s.y))<=.35&&span(run.map(s=>s.cam.x))<.55&&
      span(run.map(s=>s.cam.y))<.55&&span(run.map(s=>s.cam.z))<.55){
    holding=true;
-   progress=Math.max(progress,Math.min(1,run.length/16,(t-run[0].t)/1500));
+   progress=Math.max(progress,Math.min(1,run.length/14,(t-run[0].t)/1050));
   }
  }
+ // Require a clean finish after any interruption. Near starts need a
+ // longer dual-source observation even when the lateral sweep is fast.
+ const recent=samples.slice(-8);
+ if(recent.slice(-3).some(s=>s.interrupted)||recent.filter(s=>s.interrupted).length>2)
+  progress=Math.min(progress,.95);
+ if(near)progress=Math.min(progress,samples.length/14,elapsed/1050);
  if(progress<1){
-  const moving=!holding&&lateral<sweep;
+  const moving=!holding&&lateral<sweep&&progress<.95;
   panel('1 / 2 · 표면 확인',moving?'천천히 좌우로 ↔':'잠시 멈춰 주세요',
-   moving?'폰을 돌리지 말고 좌우로 3cm만 옮겨 주세요.':'지금 위치에서 잠시 멈춰 주세요.',
+   moving?'폰을 돌리지 말고 좌우로 2cm만 옮겨 주세요.':'지금 위치에서 잠시 멈춰 주세요.',
    '',status,progress);return;
  }
  base={y:median(samples.map(s=>s.y)),source,start:cam,last:t,anchor:null,miss:0,placed:t};
@@ -3266,7 +3338,7 @@ function acquire(t,cam,plane,map,tilt){
  if(up&&tilt>7){
   panel('각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
  }
- panel('2 / 2 · 표면 고정','약 '+cm.toFixed(1)+' cm',up?'책 앞 20cm까지 천천히 다가가세요.':'종이 위 20cm까지 천천히 낮춰 주세요.','','',0,false,cm);
+ panel('2 / 2 · 표면 고정','약 '+cm.toFixed(1)+' cm',cm<=20.5?'그대로 잠시 멈춰 주세요.':up?'책 앞 20cm까지 천천히 다가가세요.':'종이 위 20cm까지 천천히 낮춰 주세요.','','',0,false,cm);
 }
 // Estimate the coordinate of the same surface in XR space, not a
 // moving average of camera distance. A median here does not delay a
@@ -3532,7 +3604,14 @@ function loop(t,frame){
    draw(frame,t);
    if(base?.tapUntil&&rangeOk()){
     const tapUntil=base.tapUntil;base.tapUntil=0;
-    if(performance.now()<=tapUntil&&!androidBinding){window.ARManualTarget255();return;}
+    if(performance.now()<=tapUntil&&!androidBinding){window.ARManualTarget255();if(session!==ss)return;}
+   }
+   // Only transition on a fresh, stable reading, never on a projected
+   // distance, a missed frame or a sideways sweep through 20 cm.
+   if(!androidBinding&&!handingOff&&!needClear&&rangeOk()&&endBand.length>=5&&
+      endBand.at(-1).t===t&&endBand.every(v=>gap(v.pose,nowPose)<=.55&&sameAngle(v.pose,nowPose,.99939))){
+    window.ARManualTarget255();
+    if(session!==ss)return;
    }
    if(androidBinding&&t-lastCapture>=(reading?.ok?340:180)){
     lastCapture=t;
