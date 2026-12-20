@@ -826,7 +826,7 @@ if(window.needsChrome255){
       </ol>
       <h3>정확도를 올리려면</h3>
       <ul>
-        <li><b>거리 맞추기</b>  거리가 달라지면 오차가 커져요. 거치대를 사용해 30cm에서 ±5mm 이내로 유지해 주세요.</li>
+        <li><b>거리 맞추기</b>  거리가 달라지면 오차가 커져요. 거치대를 사용해 30cm에 가깝게 유지해 주세요. 아이폰은 29.5~30.5cm, 안드로이드는 29~31cm, 기울기 10° 이내에서 촬영해요.</li>
         <li><b>안경테를 초록색 수평선에 맞추세요.</b>  이 선이 축의 0° 기준입니다. 테를 기울이면 측정되는 축도 달라집니다.</li>
         <li>휴대폰을 책 표면과  <b>평행</b> 하게 유지하세요. 기울기가 큰 이미지는 제외됩니다.</li>
         <li>렌즈 반사광을 피하고, 화면 중앙과 주변에 작은 글자가 보여야 합니다.</li>
@@ -961,7 +961,8 @@ function totalDistance(){
   return 300;
 }
 function geom(){
-  return {a:150,b:150,e:75,eM:.075};
+  var mm=S.reference?.targetMm||300;
+  return {a:mm/2,b:mm/2,e:mm/4,eM:mm/4000};
 }
 function syncGeom(){}
 
@@ -1620,12 +1621,14 @@ function finishReference(){
     avg=list[list.length-1].gray;
     inPts=selectDotFeatures(avg,W,H,true);outPts=selectDotFeatures(avg,W,H,false);
   }
-  S.reference={gray:avg,W:W,H:H,inPts:inPts,outPts:outPts,
+  var distances=list.map(function(f){return f.cm;}).filter(Number.isFinite);
+  var targetMm=window.isAndroid255&&distances.length===list.length?10*median(distances):300;
+  S.reference={gray:avg,W:W,H:H,targetMm:targetMm,inPts:inPts,outPts:outPts,
                sharpIn:edgeSharpness(avg,W,H,true),
                sharpOut:edgeSharpness(avg,W,H,false),
                invA:[1,0,0,1],outPitchPx:1};
   S.motion=null;
-  lastD=300;
+  lastD=targetMm;
   S.samples=[]; S.noLens=0; setReferenceUI(); renderLive(false);
   setBanner("타깃 촬영 완료 · 안경을 15cm 지점에 놓고 한쪽 렌즈 중심을 +에 맞춰 주세요","ok");
   toast("타깃 사진이 저장되었습니다.");
@@ -1867,7 +1870,7 @@ function holdLensSamples(reason){
   var count=S.autoSamples.length;
   setBanner((count?"렌즈 측정 "+count+"/5 보류 · ":"")+reason,"warn");
 }
-function arProcessSnapshot(d,W,H,manualTarget=false){
+function arProcessSnapshot(d,W,H,manualTarget=false,cm){
  if(!ARSnapActive||scanFinished255||!window.ARReady255?.())return;
    /* 기준 촬영은 분석보다 먼저 처리한다. 5장의 평균으로 센서 노이즈를 줄인다. */
   if(S.refMode){
@@ -1884,7 +1887,7 @@ function arProcessSnapshot(d,W,H,manualTarget=false){
       // Manual fallback: a new independently validated image, never mixed with old poses.
       S.refSamples=[{gray:gray,W:W,H:H}];finishReference();return;
     }
-    S.refSamples.push({gray:gray,W:W,H:H});
+    S.refSamples.push({gray:gray,W:W,H:H,cm:cm});
     setReferenceUI();renderLive(false);
     setBanner("그대로 유지해 주세요","warn");
     if(S.refSamples.length>=REF_SAMPLE_TARGET)finishReference();
@@ -1967,7 +1970,7 @@ window.AROptics255={
    setEye("R");renderResults();renderEyeTabs();setReferenceUI();renderLive(false);
  },
  startReference:function(){if(ARSnapActive&&!S.reference&&!S.refMode)startReference();},
- frame:function(d,w,h,manualTarget=false){if(!ARSnapActive)return;arProcessSnapshot(d,w,h,manualTarget);},
+ frame:function(d,w,h,manualTarget=false,cm){if(!ARSnapActive)return;arProcessSnapshot(d,w,h,manualTarget,cm);},
  pause:function(){resetAutoSequence();S.samples=[];S.last=null;renderLive(false);setReferenceUI();$("saveBtn").disabled=true;},
  clearReferenceFrames:function(){if(S.refMode&&S.refSamples.length){S.refSamples=[];setReferenceUI();}},
  notice:function(msg,cls){setBanner(msg,cls||"warn");},
@@ -2481,6 +2484,10 @@ let samples=[],base=null,previous=null,lastFrame=-Infinity,lastAt=0,watch=null,e
 // and the two in-plane axes measure lateral and vertical travel.
 let mode='',normal=null,pointProbe=null;
 let facing=[],offAngleSince=null,searchPercent=null,features=[];
+// Android capture limits in degrees and cm. Keep these separate from
+// the search cone, camera motion checks, and lens alignment checks.
+const captureTilt=10,minCm=29,maxCm=31;
+const inBand=cm=>Number.isFinite(cm)&&cm>=minCm-1e-5&&cm<=maxCm+1e-5;
 const startMin=28, startMax=66, searchTilt=24;
 function clearSearch(){samples=[];facing=[];features=[];normal=null;offAngleSince=null;searchPercent=null;}
 // A missing plane for a few frames is common during a lateral sweep.
@@ -2738,8 +2745,8 @@ function recheckCover(t,hint,estimate=null,tilt=null){
  const nearby=Number.isFinite(estimate)&&Math.abs(estimate-30)<=5;
  if(age>=12000)return reset('표면을 다시 찾을게요');
  // If pose guidance is unavailable, keep the original lock for recovery.
- if(nearby&&tilt>7)hint=alignCover(nowPose.m,normal);
- panel('거리 재확인',nearby&&tilt>7?'각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내':'표지 재확인 중',hint,'');
+ if(nearby&&tilt>captureTilt)hint=alignCover(nowPose.m,normal);
+ panel('거리 재확인',nearby&&tilt>captureTilt?'각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내':'표지 재확인 중',hint,'');
 }
 function vertical(frame,view,m,cam,t,pitch){
  const map=verticalDepth(frame,view,cam,m),plane=verticalPlane(frame,cam,m,map,t);
@@ -2823,12 +2830,12 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimate
  const inRange=Number.isFinite(cm);
  if(needClear){ok=false;main='안경을 빼 주세요';hint='안경을 빼고 아래 ‘다시 잡기’를 눌러 주세요.';}
  reading={cm:estimated?null:cm,ok:ok&&!estimated};
- if(!ok&&st.refMode&&st.refN&&((estimated&&!briefGap)||!inRange||Math.abs(cm-30)>.5)){firstPose=null;api().clearReferenceFrames();}
+ if(!ok&&st.refMode&&st.refN&&(!inBand(cm)||!briefGap)){firstPose=null;api().clearReferenceFrames();}
  const label=$('arDistance255');
  // Keep the distance visible while explaining the remaining capture gate.
  const adjust=base&&nowPose&&!st.ref&&!needClear&&!estimated&&inRange&&
-  Math.abs(cm-30)<=.5&&kind.includes('7° 이내');
- write('arAdjust255',adjust?'거리 맞음 · 각도만 7° 이내로\n'+edgeHint(nowPose.m,mode==='vertical'):'');
+  inBand(cm)&&kind.includes('10° 이내');
+ write('arAdjust255',adjust?'거리 맞음 · 각도만 10° 이내로\n'+edgeHint(nowPose.m,mode==='vertical'):'');
  label.classList.remove('hidden');
  label.classList.toggle('good',ok);
  $('arDistanceState255').classList.remove('hidden');
@@ -2870,9 +2877,10 @@ function holdTarget(t,cam,m){
   return reset('표면을 다시 잡아 주세요');
  const diff=mode==='vertical'?dot3(cam,normal)-dot3(p.cam,normal):cam.y-p.cam.y;
  const cm=p.cm+diff;
- const ok=Math.abs(cm-30)<=.5&&gap(p,nowPose)<=1.2&&sameAngle(p,nowPose,.997);
+ const angle=mode==='vertical'?tiltOf(m,normal):tiltOf(m,{x:0,y:1,z:0});
+ const ok=inBand(cm)&&Math.abs(cm-p.cm)<=1.00001&&angle<=captureTilt+.0001&&gap(p,nowPose)<=1.2&&sameAngle(p,nowPose,.997);
  if(!ok&&reading?.ok)api().pause();
- panel('기준 위치 추적','약 '+cm.toFixed(1)+' cm',cm>30.5?'책에 조금 더 가까이 가세요.':cm<29.5?'책에서 조금 더 멀어지세요.':'타깃을 촬영한 위치와 각도로 돌아가세요.','','',0,ok,cm);
+ panel('기준 위치 추적','약 '+cm.toFixed(1)+' cm',cm>maxCm?'책에 조금 더 가까이 가세요.':cm<minCm?'책에서 조금 더 멀어지세요.':'타깃을 촬영한 위치와 각도로 돌아가세요.','','',0,ok,cm);
 }
 function processARFrame(d,w,h){
  if(!ready()||!nowPose||!base)return;
@@ -2884,7 +2892,7 @@ function processARFrame(d,w,h){
   firstPose=null;api().clearReferenceFrames();api().notice('휴대폰을 고정해 주세요.');return;
  }
  lastProcessed=performance.now();
- api().frame(d,w,h);
+ api().frame(d,w,h,false,reading.cm);
  const after=api().state();
  const snapshot={...nowPose,mode,base,cm:reading.cm};
  if(!st.refN&&after.refN)firstPose=snapshot;
@@ -3173,16 +3181,13 @@ function acquire(t,cam,plane,map,tilt){
  const h=cam.y-obs.y;
  const paired=!!(plane?.count===5&&map?.count>=20&&Math.abs(plane.y-map.y)<=.4&&
   (!up||plane.fitted&&dot3(plane.n,map.n)>.996));
- // Allow starting closer only with a full plane and agreeing depth.
- const near=h<startMin;
- if(near&&(h<29.5||!paired))return first('조금 더 멀리',up?'책에서 30~50cm 정도 떨어져 주세요.':'종이 위 30~50cm에서 시작하세요.');
+ if(h<minCm-1e-5)return first('조금 더 멀리',up?'책에서 30~50cm 정도 떨어져 주세요.':'종이 위 30~50cm에서 시작하세요.');
  if(h>startMax)return first('중앙을 다시 맞춰 주세요',up?'책 뒤의 벽을 피하고 글자가 많은 곳을 비춰 주세요.':'약 40cm 위에서 종이 중앙을 비춰 주세요.');
  if(plane&&map&&Math.abs(plane.y-map.y)>.75)
   return first('두 거리 불일치',up?'책 뒤 배경을 피해 글자 위에서 좌우로 움직여 주세요.':'종이 중앙에서 좌우로 천천히 움직여 주세요.');
  const source=plane?'평면':'깊이';
  // A switch between plane and depth need not erase evidence when
  // both measurements describe the same surface in world space.
- if(near&&samples.some(s=>!s.paired))samples=[];
  const broad=!!(up?plane?.fitted:plane?.count===5||plane?.ring);
  const dense=!!(!plane&&map?.count>=20&&(!up||dot3(map.n,normal)>.996));
  samples.push({t,cam,y:obs.y,source,point:obs.point,worldCam:nowPose.cam,wide:plane?.count>=3,fit:plane?.fitted&&plane.n,broad,dense,paired});
@@ -3211,7 +3216,7 @@ function acquire(t,cam,plane,map,tilt){
  }
  // An earlier scan can satisfy only the movement requirement. Still
  // require a fresh sequence of fitted plane or dense depth readings.
- if(!near&&!travelDone&&(broad||dense)&&features.length>=6){
+ if(!travelDone&&(broad||dense)&&features.length>=6){
   const stable=samples.filter(s=>s.broad||s.dense);
   if(stable.length>=6&&span(stable.map(s=>s.y))<=.35&&
      stable.every((s,i)=>!i||s.t-stable[i-1].t<=160)&&earlierSweep(t,obs.y,up)){
@@ -3236,12 +3241,10 @@ function acquire(t,cam,plane,map,tilt){
    progress=Math.max(progress,Math.min(verified?1:.98,pairs.length/14,(pairs.at(-1).t-pairs[0].t)/1050));
   }
  }
- // Require a clean finish after any interruption. Near starts need a
- // longer dual-source observation even when the lateral sweep is fast.
+ // Require a clean finish after any interruption.
  const recent=samples.slice(-8);
  if(recent.slice(-3).some(s=>s.interrupted)||recent.filter(s=>s.interrupted).length>2)
   progress=Math.min(progress,.95);
- if(near)progress=Math.min(progress,samples.length/14,elapsed/1050);
  if(progress<1){
   // At 95–99% the missing condition can still be lateral movement.
   // A percentage alone cannot decide when to tell the user to stop.
@@ -3259,10 +3262,10 @@ function acquire(t,cam,plane,map,tilt){
  const cm=cam.y-base.y;
  if(Math.abs(obs.y-base.y)<=.55&&(!map||Math.abs(map.y-base.y)<=.55))
   base.guide={cam,y:base.y,t};
- if(up&&tilt>7){
-  panel('각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
+ if(up&&tilt>captureTilt){
+  panel('각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내','약 '+cm.toFixed(1)+' cm',alignCover(nowPose.m,normal),'','',0,false,cm);return;
  }
- panel('2 / 2 · 표면 고정','약 '+cm.toFixed(1)+' cm',cm<29.5?'조금 더 멀리 옮겨 주세요.':cm<=30.5?'그대로 잠시 멈춰 주세요.':up?'책 앞 30cm까지 천천히 다가가세요.':'종이 위 30cm까지 천천히 낮춰 주세요.','','',0,false,cm);
+ panel('2 / 2 · 표면 고정','약 '+cm.toFixed(1)+' cm',cm<minCm?'조금 더 멀리 옮겨 주세요.':cm<=maxCm?'그대로 잠시 멈춰 주세요.':up?'책 앞 30cm까지 천천히 다가가세요.':'종이 위 30cm까지 천천히 낮춰 주세요.','','',0,false,cm);
 }
 // Estimate the coordinate of the same surface in XR space, not a
 // moving average of camera distance. A median here does not delay a
@@ -3307,16 +3310,45 @@ function guideApproach(b,t,cam,tilt,plane,map){
     Math.abs((plane.y+map.y)/2-g.y)>.55))return false;
  // Keep accumulating live plane fits for recovery, never hold samples.
  endBand=[];
- const hint=tilt>7?(up?alignCover(nowPose.m,normal):'폰을 종이와 나란히 맞춰 주세요.'):
+ const retry=inBand(cm)&&t-b.last>3500;
+ const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 종이와 나란히 맞춰 주세요.'):
+  retry?'40cm까지 물러나 작은 글자를 비추고 다시 다가오세요.':
   cm>32?(up?'책을 고정하고 천천히 다가가세요.':'종이 쪽으로 천천히 낮춰 주세요.'):
   cm<28?'조금 더 멀리 옮겨 주세요.':
   '글자에 +를 두고 좌우로 1~2cm 움직여 주세요.';
- const status=tilt>7?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 7° 이내':'이동량 추정 · 확인 중';
+ const status=tilt>captureTilt?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 10° 이내':retry?'40cm에서 다시 접근':'글자 위에서 좌우로 1cm';
  panel(status,'≈ '+cm.toFixed(1)+' cm',hint,'','',0,false,cm,true);
  return true;
 }
+// A lost plane alone cannot authorize capture. Confirm the locked
+// surface with a fresh cluster of center feature hits in local space.
+// Never use this path on a conflicting plane or depth observation.
+function confirmPrintedSurface(frame,t,b,y,cam,tilt){
+ if(!pointProbe||!b.guide||t-b.last>8000||tilt>captureTilt||
+    !inBand(cam.y-y)||Math.abs(y-b.y)>.45||Math.abs(b.guide.y-y)>.4||
+    horizontal(cam,b.guide.cam)>6)return false;
+ const raw=nowPose.cam,m=nowPose.m;
+ const n=mode==='vertical'?normal:{x:0,y:1,z:0};
+ let v;
+ try{
+  const pose=frame.getHitTestResults(pointProbe)[0]?.getPose(space);
+  if(!pose||pose.emulatedPosition||!valid(pose.transform.matrix))return false;
+  const p=pos(pose.transform.matrix);
+  const dx=p.x-raw.x,dy=p.y-raw.y,dz=p.z-raw.z;
+  const z=-dx*m[8]-dy*m[9]-dz*m[10];
+  if(z<=0||Math.hypot(dx+z*m[8],dy+z*m[9],dz+z*m[10])>z*.055)return false;
+  v=dot3(p,n);
+  if(!Number.isFinite(v)||!inBand(cam.y-v)||Math.abs(v-y)>.35||Math.abs(v-b.y)>.45){
+   b.printHits=[];return false;
+  }
+ }catch{return false;}
+ const hits=b.printHits=(b.printHits||[]).filter(r=>t-r.t<=600);
+ if(hits.length&&t-hits.at(-1).t>170)hits.length=0;
+ hits.push({t,v});
+ return hits.length>=6&&t-hits[0].t>=320&&span(hits.map(r=>r.v))<=.35;
+}
 function track(frame,t,cam,plane,map,tilt){
- // Float32 poses can put a nominal 7° just above the threshold.
+ // Float32 poses can put a nominal 10° just above the threshold.
  tilt=Math.round(tilt*10000)/10000;
  const b=base,up=mode==='vertical';
  if((up?Math.abs(cam.x-b.start.x)>9||Math.abs(cam.z-b.start.z)>12:horizontal(cam,b.start)>16)||t-b.placed>60000)return reset('표면을 다시 찾을게요');
@@ -3363,6 +3395,7 @@ function track(frame,t,cam,plane,map,tilt){
  const fartherDepth=map&&!map.bad&&map.y<y-4;
  const wrongDirection=up&&plane?.n&&dot3(plane.n,normal)<.966;
  const split=plane&&map&&!plane.bad&&!map.bad&&Math.abs(plane.y-map.y)>.75;
+ if(plane||map)b.printHits=[];
  const conflict=split||wrongDirection||plane?.bad||plane&&!pOK&&!fartherPlane||
   map&&!map.bad&&!fartherDepth&&!dOK||map?.bad&&!pOK;
  if(fartherPlane||fartherDepth||wrongDirection||anchored&&b.guide&&Math.abs(y-b.guide.y)>1)
@@ -3386,66 +3419,69 @@ function track(frame,t,cam,plane,map,tilt){
  if(gap>8000&&up)
   return recheckCover(t,'큰 글자가 중앙에 오게 폰을 옆으로 1~2cm 옮겨 주세요.',cm,tilt);
  if(gap>12000)return reset('표면을 다시 찾을게요');
- const live=!!(pOK||dOK)&&!fartherPlane&&!fartherDepth;
- const fresh=gap<550&&live;
+ const printed=!plane&&!map&&confirmPrintedSurface(frame,t,b,y,cam,tilt);
+ const live=printed||!!(pOK||dOK)&&!fartherPlane&&!fartherDepth;
+ const fresh=printed||gap<550&&live;
  const disagreement=(plane&&!plane.bad&&Math.abs(plane.y-y)>.55)||
   (map&&!map.bad&&Math.abs(map.y-y)>.55);
  // A second valid observation outside the capture interval must not
  // authorize a shot just because the locked reference reads 30.
- const outside=[plane,map].some(obs=>obs&&!obs.bad&&Math.abs(cam.y-obs.y-30)>.50001);
- const check=live&&tilt<=7&&!map?.bad&&!disagreement&&!outside;
+ const outside=[plane,map].some(obs=>obs&&!obs.bad&&!inBand(cam.y-obs.y));
+ const check=live&&inBand(cm)&&tilt<=captureTilt&&!map?.bad&&!disagreement&&!outside;
  // A short outage cannot contribute samples. Keep prior evidence only
  // while the phone has barely moved and there is no contradictory hit.
- if(endBand.length&&t-endBand.at(-1).t>220)endBand=[];
+ if(endBand.length&&t-endBand.at(-1).t>320)endBand=[];
  const last=endBand.at(-1);
- const brief=!!(last&&t-last.t<=170&&Math.abs(cm-last.cm)<=.15&&tilt<=7&&
-    Math.abs(cm-30)<=.5&&gapPose(last.pose,nowPose)&&
+ const brief=!!(last&&t-last.t<=300&&Math.abs(cm-last.cm)<=.2&&tilt<=captureTilt&&
+    inBand(cm)&&gapPose(last.pose,nowPose)&&
     ((!plane&&!map)||(map?.bad&&matching&&!disagreement)));
  // Keep earlier samples through one small angle spike. Never count it
- // or authorize a shot beyond the original seven-degree limit.
- const angleSpike=!!(last&&tilt>7&&tilt<=7.6&&live&&!map?.bad&&!disagreement&&!outside&&
-   Math.abs(cm-30)<=.5&&Math.abs(cm-last.cm)<=.15&&t-last.t<=100&&
+ // or authorize a shot beyond the capture limit.
+ const angleSpike=!!(last&&tilt>captureTilt&&tilt<=captureTilt+.6&&live&&!map?.bad&&!disagreement&&!outside&&
+   inBand(cm)&&Math.abs(cm-last.cm)<=.15&&t-last.t<=100&&
    t-(b.spikeAt??-Infinity)>500&&gapPose(last.pose,nowPose));
  if(angleSpike)b.spikeAt=t;
  // One noisy depth frame may interrupt an otherwise stable hold.
  // Do not count it, enable a tap, or keep evidence through a second one.
  const skip=!!(last&&matching&&map&&!map.bad&&Math.abs(map.y-y)<=.75&&
-    Math.abs(plane.y-y)<=.2&&Math.abs(cm-30)<=.25&&tilt<=7&&
+    Math.abs(plane.y-y)<=.2&&Math.abs(cm-30)<=.25&&tilt<=captureTilt&&
     t-last.t<=100&&gapPose(last.pose,nowPose)&&!check&&!b.skipped);
  b.skipped=skip;
- if(!skip&&!angleSpike&&(Math.abs(cm-30)>.5||tilt>7||outside||(!check&&!brief)))endBand=[];
+ if(!skip&&!angleSpike&&(!inBand(cm)||tilt>captureTilt||outside||(!check&&!brief)))endBand=[];
  else if(check)endBand.push({cm,t,pose:nowPose});
  endBand=endBand.filter(v=>t-v.t<950);
- // Only the latest half second needs to be steady after an approach.
- while(endBand.length>5&&t-endBand[1].t>=500)endBand.shift();
- const stable=check&&endBand.length>=5&&t-endBand[0].t>=500&&span(endBand.map(v=>v.cm))<=.42;
- const channels=plane&&map?'평면+깊이':plane?'평면':'깊이';
+ // Require five real observations over at least 0.4 seconds.
+ while(endBand.length>5&&t-endBand[1].t>=400)endBand.shift();
+ const stable=check&&endBand.length>=5&&t-endBand[0].t>=400&&span(endBand.map(v=>v.cm))<=.42;
+ const channels=printed?'글자 위치 확인':plane&&map?'평면+깊이':plane?'평면':'깊이';
  const label=anchored?'AR 앵커':channels+' 기준';
- const hint=tilt>7?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 7° 이내로 줄여 주세요.'):
+ const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 10° 이내로 줄여 주세요.'):
   brief?'그대로 잠깐 멈춰 주세요.':
   !fresh||disagreement?'글자가 보이도록 폰을 살짝 옆으로 옮겨 주세요.':
-  cm>30.5&&cm<=33?'약 '+Math.round((cm-30)*10)+'mm 더 가까이 옮겨 주세요.':
-  cm<29.5&&cm>=27?'약 '+Math.round((30-cm)*10)+'mm 더 멀리 옮겨 주세요.':
-  up&&cm>30.5?'책 쪽으로 천천히 다가가세요.':up&&cm<29.5?'책에서 조금 더 멀어지세요.':
-  cm>30.5?'종이 쪽으로 천천히 낮춰 주세요.':cm<29.5?'폰을 조금 더 올려 주세요.':
-  outside?([plane,map].some(v=>v&&!v.bad&&cam.y-v.y>30.5)?'조금 더 가까이 옮겨 주세요.':'조금 더 멀리 옮겨 주세요.'):
+  cm>maxCm&&cm<=33?'약 '+Math.round((cm-30)*10)+'mm 더 가까이 옮겨 주세요.':
+  cm<minCm&&cm>=27?'약 '+Math.round((30-cm)*10)+'mm 더 멀리 옮겨 주세요.':
+  up&&cm>maxCm?'책 쪽으로 천천히 다가가세요.':up&&cm<minCm?'책에서 조금 더 멀어지세요.':
+  cm>maxCm?'종이 쪽으로 천천히 낮춰 주세요.':cm<minCm?'폰을 조금 더 올려 주세요.':
+  outside?([plane,map].some(v=>v&&!v.bad&&cam.y-v.y>maxCm)?'조금 더 가까이 옮겨 주세요.':'조금 더 멀리 옮겨 주세요.'):
   stable?'30cm 부근에서 안정됐어요.':check?'그대로 잠깐 멈춰 주세요.':'폰을 살짝 옆으로 움직여 확인해 주세요.';
- const angleLabel='각도 '+(Math.ceil(tilt*10)/10)+'° → 7° 이내';
+ const angleLabel='각도 '+(Math.ceil(tilt*10)/10)+'° → 10° 이내';
  const estimated=!!(disagreement||!fresh||map?.bad);
- const status=up&&tilt>7?(estimated?'추정 · ':'')+angleLabel:
-  disagreement?'표면 재확인 중':!fresh?'2 / 2 · 이동량으로 추정':tilt>7?angleLabel:
-  map?.bad?'깊이 재확인 중':check&&Math.abs(cm-30)<=.5&&!stable?'거리·각도 확인 · 잠시 멈춤':channels+' · '+Math.round(tilt)+'°';
+ const status=up&&tilt>captureTilt?(estimated?'추정 · ':'')+angleLabel:
+  disagreement?'표면 재확인 중':!fresh?'2 / 2 · 이동량으로 추정':tilt>captureTilt?angleLabel:
+  map?.bad?'깊이 재확인 중':check&&inBand(cm)&&!stable?'거리·각도 확인 · 잠시 멈춤':channels+' · '+Math.round(tilt)+'°';
  if(skip)return panel('거리 재확인','≈ '+cm.toFixed(1)+' cm','그대로 잠깐 멈춰 주세요.','','',0,false,cm,true);
- if(!estimated)b.guide={cam,y,t,settled:stable};
+ if(!estimated&&!printed)b.guide={cam,y,t,settled:stable};
  if(estimated&&!brief){
   endBand=[];
+  if(!plane&&!map&&b.printHits?.at(-1)?.t===t)
+   return panel('글자 위치 확인 중','≈ '+cm.toFixed(1)+' cm','그대로 잠시 멈춰 주세요.','','',0,false,cm,true);
   if(guideApproach(b,t,cam,tilt,plane,map))return;
   const reason=disagreement?'거리 불일치':map?.bad?'깊이 재확인 중':up?'표지 재확인 중':'종이 재확인 중';
   return panel('거리 재확인',reason,hint,'');
  }
  panel(status,(estimated?'≈ ':'약 ')+cm.toFixed(1)+' cm',hint,
   stable?'30cm에 맞춘 상태를 유지해 주세요.':check?(up?'책과 폰을 나란히 유지하세요.':'폰을 종이 위에서 수평으로 유지하세요.'):'표면을 다시 확인 중이에요.',
-  label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-30)/35,stable,cm,estimated,brief);
+  label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-30)/35,stable,cm,estimated,brief||angleSpike);
 }
 function gapPose(a,b){return gap(a,b)<=.22&&sameAngle(a,b,.9996);}
 function draw(frame,t){
@@ -3535,7 +3571,11 @@ function loop(t,frame){
   }
   if(!api().state().complete){
    draw(frame,t);
-   if(androidBinding&&t-lastCapture>=(cameraPaused?900:reading?.ok?340:180)){
+   // Sample reference frames on the live hits, even when a missed hit
+   // immediately preceded them. Keep the normal lens sampling rate.
+   const isLens=api().state().ref;
+   const interval=cameraPaused?900:isLens?340:reading?.ok?150:220;
+   if(androidBinding&&t-lastCapture>=interval){
     lastCapture=t;
     captureAndroid(frame);
    }
