@@ -2487,6 +2487,7 @@ let facing=[],offAngleSince=null,searchPercent=null,features=[];
 // Android capture limits in degrees and cm. Keep these separate from
 // the search cone, camera motion checks, and lens alignment checks.
 const captureTilt=12,minCm=29,maxCm=31;
+const surfaceMemoryMs=20000; // Android guidance only. Capture still requires live observations.
 const inBand=cm=>Number.isFinite(cm)&&cm>=minCm-1e-5&&cm<=maxCm+1e-5;
 const startMin=25, startMax=66, searchTilt=24;
 function clearSearch(){samples=[];facing=[];features=[];normal=null;offAngleSince=null;searchPercent=null;}
@@ -2751,7 +2752,7 @@ function recheckCover(t,hint,estimate=null,tilt=null){
  endBand=[];base.fitRun=0;base.candidates=[];
  const age=t-base.last;
  const nearby=Number.isFinite(estimate)&&Math.abs(estimate-30)<=5;
- if(age>=12000)return reset('표면을 다시 찾을게요');
+ if(age>=surfaceMemoryMs)return reset('표면을 다시 찾을게요');
  // If pose guidance is unavailable, keep the original lock for recovery.
  if(nearby&&tilt>captureTilt)hint=alignCover(nowPose.m,normal);
  panel('거리 재확인',nearby&&tilt>captureTilt?'각도 '+Math.ceil(tilt-1e-4)+'° → 12° 이내':'표지 재확인 중',hint,'');
@@ -2788,7 +2789,7 @@ function vertical(frame,view,m,cam,t,pitch,map=verticalDepth(frame,view,cam,m),p
   if(base)base.guide=null;
   const hint=alignCover(m,normal);
   if(offAngleSince===null)offAngleSince=t;
-  if(base&&t-offAngleSince>3500)forget();
+ if(base&&t-base.last>=surfaceMemoryMs)return reset('표면을 다시 찾을게요');
   else if(!base)clearSearch();
   panel('각도 확인','각도 '+Math.round(tilt)+'°',hint,'');return;
  }
@@ -3314,7 +3315,7 @@ function currentSurface(b,t,wide,plane,map,anchorY){
 // display-only bridge: never feed it back into the lock or capture checks.
 function guideApproach(b,t,cam,tilt,plane,map){
  const g=b.guide,up=mode!=='horizontal';
- if(!g||t-g.t>8000)return false;
+ if(!g||t-g.t>=surfaceMemoryMs||t-b.last>=surfaceMemoryMs)return false;
  const cm=cam.y-g.y;
  if(cm<14||cm>55||horizontal(cam,g.cam)>8||
     [plane,map].some(o=>o&&!o.bad&&Math.abs(o.y-g.y)>2.5)){
@@ -3328,11 +3329,11 @@ function guideApproach(b,t,cam,tilt,plane,map){
  endBand=[];
  const retry=inBand(cm)&&t-b.last>3500;
  const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 종이와 나란히 맞춰 주세요.'):
-  retry?'40cm까지 물러나 작은 글자를 비추고 다시 다가오세요.':
+  retry?'책을 고정하고 글자 위에서 폰만 좌우로 1~2cm 움직여 주세요.':
   cm>32?(up?'책을 고정하고 천천히 다가가세요.':'종이 쪽으로 천천히 낮춰 주세요.'):
   cm<28?'조금 더 멀리 옮겨 주세요.':
   '글자에 +를 두고 좌우로 1~2cm 움직여 주세요.';
- const status=tilt>captureTilt?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 12° 이내':retry?'40cm에서 다시 접근':'글자 위에서 좌우로 1cm';
+ const status=tilt>captureTilt?'추정 · 각도 '+Math.ceil(tilt-1e-4)+'° → 12° 이내':retry?'표면 재확인 중':'글자 위에서 좌우로 1cm';
  panel(status,'≈ '+cm.toFixed(1)+' cm',hint,'','',0,false,cm,true);
  return true;
 }
@@ -3367,6 +3368,7 @@ function track(frame,t,cam,plane,map,tilt){
  // Float32 poses can put a nominal 12° just above the threshold.
  tilt=Math.round(tilt*10000)/10000;
  const b=base,up=mode!=='horizontal';
+ if(t-b.last>=surfaceMemoryMs)return reset('표면을 다시 찾을게요');
  if((up?Math.abs(cam.x-b.start.x)>9||Math.abs(cam.z-b.start.z)>12:horizontal(cam,b.start)>16)||t-b.placed>60000)return reset('표면을 다시 찾을게요');
  let y=b.y,anchored=false;
  if(b.anchor){
@@ -3425,17 +3427,17 @@ function track(frame,t,cam,plane,map,tilt){
    return recheckCover(t,guide,close&&!blocked&&Math.abs(y-b.y)<=.55?cm:null,tilt);
   }
   endBand=[];
-  if(!b.miss)b.miss=t;
-  if(t-b.miss>=3000)return reset('표면을 다시 찾을게요');
   panel('표면 다시 확인 중','종이를 비춰 주세요','높이가 다른 물체가 잡혔어요.','책상 위의 얇은 종이를 가운데 두세요.');return;
  }
  b.miss=0;
  if((pOK||dOK)&&!fartherPlane&&!fartherDepth)b.last=t;
  const gap=t-b.last;
- if(gap>8000&&up)
-  return recheckCover(t,'큰 글자가 중앙에 오게 폰을 옆으로 1~2cm 옮겨 주세요.',cm,tilt);
- if(gap>12000)return reset('표면을 다시 찾을게요');
- const printed=!plane&&!map&&confirmPrintedSurface(frame,t,b,y,cam,tilt);
+ function hintForRecovery(){
+  return tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 주세요.'):'글자 위에서 폰을 좌우로 1~2cm 움직여 주세요.';
+ }
+
+
+ const printed=gap<=8000&&!plane&&!map&&confirmPrintedSurface(frame,t,b,y,cam,tilt);
  const live=printed||!!(pOK||dOK)&&!fartherPlane&&!fartherDepth;
  const fresh=printed||gap<550&&live;
  const disagreement=(plane&&!plane.bad&&Math.abs(plane.y-y)>.55)||
@@ -3492,6 +3494,8 @@ function track(frame,t,cam,plane,map,tilt){
   if(!plane&&!map&&b.printHits?.at(-1)?.t===t)
    return panel('글자 위치 확인 중','≈ '+cm.toFixed(1)+' cm','그대로 잠시 멈춰 주세요.','','',0,false,cm,true);
   if(guideApproach(b,t,cam,tilt,plane,map))return;
+  if(!plane&&!map&&cm>=14&&cm<=55&&horizontal(cam,b.start)<=8&&Math.abs(y-b.y)<=.55)
+   return panel('추정 · 표면 재확인 중','≈ '+cm.toFixed(1)+' cm',hintForRecovery(),'','',0,false,cm,true);
   const reason=disagreement?'거리 불일치':map?.bad?'깊이 재확인 중':up?'표지 재확인 중':'종이 재확인 중';
   return panel('거리 재확인',reason,hint,'');
  }
@@ -3503,15 +3507,19 @@ function gapPose(a,b){return gap(a,b)<=.22&&sameAngle(a,b,.9996);}
 function draw(frame,t){
  const pose=frame.getViewerPose(space),view=pose?.views[0],m=view?.transform?.matrix;
  lastAt=performance.now();
- if(t-lastFrame>600)forget();
+ const recovering=base&&session.visibilityState==='visible'&&!api().state().ref&&t-base.last<surfaceMemoryMs;
+ if(t-lastFrame>600){
+  if(!recovering)forget();
+  else {endBand=[];base.printHits=[];base.candidates=[];base.fitRun=0;base.poseGap=true;}
+ }
  lastFrame=t;
  if(!view||!valid(m)||pose.emulatedPosition||session.visibilityState!=='visible'){
-  if(base&&mode!=='horizontal'&&session.visibilityState==='visible'&&
-     !api().state().ref&&t-base.last<500){
+  if(recovering){
+
    // A dropped pose isn't a measurement. Resume the preceding window only
    // after a valid pose returns in the same place and orientation.
    if(!endBand.length||t-endBand.at(-1).t>120)endBand=[];
-   base.poseGap=true;base.candidates=[];base.fitRun=0;base.guide=null;
+   base.poseGap=true;base.candidates=[];base.fitRun=0;base.printHits=[];
    panel('거리 재확인','위치 재확인 중','글자를 비추고 잠시 멈춰 주세요.','');
    return;
   }
@@ -3561,7 +3569,7 @@ function draw(frame,t){
  if(foreground(frame,cam,m,{x:0,y:1,z:0},base?.y??plane?.y??map?.y)){
   if(base)base.guide=null;
   if(!base)clearSearch();
-  else if(t-base.last>3000)return reset('종이를 다시 비춰 주세요');
+  else if(t-base.last>surfaceMemoryMs)return reset('종이를 다시 비춰 주세요');
   endBand=[];
   return panel('거리 재확인','종이 확인 중','가운데 물건을 치우고 종이를 비춰 주세요.','');
  }
