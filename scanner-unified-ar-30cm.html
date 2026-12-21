@@ -2487,7 +2487,7 @@ let facing=[],offAngleSince=null,searchPercent=null,features=[];
 // Android capture limits in degrees and cm. Keep these separate from
 // the search cone, camera motion checks, and lens alignment checks.
 const tiltOption=new URLSearchParams(location.search).get('tilt');
-const captureTilt=['12','15','20','25'].includes(tiltOption)?Number(tiltOption):15;
+const captureTilt=['12','15','20','25'].includes(tiltOption)?Number(tiltOption):20;
 const minCm=29,maxCm=31;
 $('tiltLimit255').textContent=captureTilt+'°';
 const surfaceMemoryMs=20000; // Android guidance only. Capture still requires live observations.
