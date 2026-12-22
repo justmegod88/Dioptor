@@ -437,7 +437,23 @@ body.ar-native-live255 #arMode255{margin:5px 0}
 body.ar-native-live255 #arLiveControls255 .row .btn{min-height:36px;padding:6px 10px}
 body.ar-native-live255 #clResults255,body.ar-native-live255 #spectacleDetails{display:none!important}
 
-#scanGuide255{z-index:95;background:rgba(12,35,60,.56);padding:12px}
+#scanGuide255{z-index:95;background:rgba(12,35,60,.56);padding:12px} 
+#scanGuide255 .walkTop{display:flex;align-items:center;justify-content:space-between;color:#005fb5;font-weight:800;letter-spacing:.05em}
+#scanGuide255 .walkTop button{background:none;color:#385877;border:0;font-size:15px;min-width:48px;min-height:44px}
+#scanGuide255 .walkBar{height:5px;border-radius:6px;background:#d8eaf9;margin:5px 0 18px}
+#walkFill{height:100%;border-radius:6px;background:#0072ce}
+#scanGuide255 .walkArt{border-radius:18px;background:linear-gradient(150deg,#f1faff,#d8edff);margin:14px 0}
+#scanGuide255 .walkArt svg{display:block;width:100%;height:clamp(112px,25dvh,210px)}
+#scanGuide255 [hidden]{display:none!important}
+#scanGuide255 .walkBody{min-height:5em;font-size:1rem;line-height:1.55;word-break:keep-all;color:#254868;margin:12px 0 18px}
+#scanGuide255 .walkBody b{color:#005db4}
+#scanGuide255 .guide-panel255.walkPanel{background:white;padding:12px 20px 20px;touch-action:pan-y pinch-zoom}
+#scanGuide255 .walkPanel .guide-actions255{grid-template-columns:auto 1fr}
+#scanGuide255 .walkPanel .go{grid-column:2;grid-row:1}
+#scanGuide255 #walkBack{background:#edf5fc;color:#075493;padding:0 20px}
+#scanGuide255 .walkPanel h2{font-size:clamp(19px,5.5vw,24px);line-height:1.35;word-break:keep-all}
+#walkCount{font-size:14px;color:#0065bc;font-weight:700;margin-bottom:6px}
+@media(max-height:600px){#scanGuide255 .walkArt svg{height:110px}#scanGuide255 .walkBody{font-size:14px;min-height:0}}
 #scanGuide255 .guide-panel255{box-sizing:border-box;width:min(420px,100%);max-height:calc(100dvh - 26px);overflow:auto;background:linear-gradient(155deg,#f8fbff,#e7f0fb);border-radius:24px;padding:19px 15px 14px;box-shadow:0 24px 65px #102b5050;color:#123b65}
 #scanGuide255 .guide-eyebrow255{font-size:.66rem;font-weight:700;letter-spacing:.17em;color:#005eb8;margin:0 0 6px}
 #scanGuide255 h2{font-size:1.55rem;letter-spacing:-.055em;line-height:1.2;margin:0 0 4px;color:#103e70}
@@ -849,11 +865,15 @@ if(window.needsChrome255){
 </div>
 
 <!-- Camera-start guide only; never the initial Scanner screen. -->
-<div id="scanGuide255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanGuideTitle255"><div class="guide-panel255">
-<p class="guide-eyebrow255">ACUVUE</p><h2 id="scanGuideTitle255">측정 방법</h2><p class="guide-intro255">안경은 잠시 내려놓고 작은 글자가 많은 책을 준비하세요.</p>
-<div class="guide-steps255"><div class="guide-step255"><span class="guide-num255">01</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp1" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb1" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh1" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(57 12) rotate(8 19 34)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp1)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh1)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb1)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M113 61H216M120 55L113 61L120 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="120" y="29" width="89" height="24" rx="12" fill="#005eb8"/><text id="guideDistance1Art255" x="154" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="white">40–50</text><text id="guideUnit1Art255" x="189" y="45" font-size="11" fill="white">cm</text><path d="M108 13l5-7M113 19l9-3M114 25h9" stroke="#1482d7" stroke-width="2.4" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep1Title255">40~50cm에서 시작</b><p id="guideStep1Text255">좌우로 살짝 이동</p></div></div><div class="guide-step255"><span class="guide-num255">02</span><svg class="guide-art255" viewBox="0 0 340 108" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp2" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb2" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh2" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><ellipse cx="172" cy="96" rx="148" ry="7" fill="#b3cbe5" opacity=".22"/><g transform="translate(78 13) rotate(4 21 40)"><rect x="2" width="45" height="82" rx="9" fill="#6d839c"/><rect width="43" height="81" rx="8" fill="#172b40"/><rect x="3" y="5" width="37" height="70" rx="5" fill="#f0f4f9"/><path d="M7 15H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 20H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 25H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 30H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 35H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 40H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 45H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 50H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 55H36" stroke="#b4c3d4" stroke-width="1.8"/><path d="M7 60H36" stroke="#b4c3d4" stroke-width="1.8"/><circle cx="21.5" cy="41" r="13" stroke="#4c9ad8" stroke-dasharray="3 2" fill="none"/><path d="M9 35H6V47H9M34 35H37V47H34" fill="none" stroke="#21b9cb" stroke-width="1.7"/><path d="M-28 88L-4 57Q-4 46 5 44L17 39Q24 38 25 44Q25 49 18 51L11 55L31 45Q39 43 40 49Q40 53 34 56L25 62L37 57Q45 54 46 60Q46 64 39 67L32 71Q41 66 44 72Q46 77 35 83Q18 93 7 94L-7 104Z" fill="url(#gh2)" stroke="#dfb69a" stroke-width=".55"/><path d="M-29 88L-10 97L-18 112L-39 99Z" fill="#c6ddf5"/></g><g transform="translate(226 20) scale(.94)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb2)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><path d="M141 61H216M148 55L141 61L148 67M209 55L216 61L209 67" fill="none" stroke="#005eb8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><rect x="148" y="29" width="66" height="24" rx="12" fill="#005eb8"/><text x="181" y="45" font-size="14" font-weight="750" text-anchor="middle" fill="#fff">30 cm</text><path d="M53 35H69M63 30L69 35L63 40" fill="none" stroke="#087bd2" stroke-width="2.5" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep2Title255">30cm로 접근</b><p id="guideStep2Text255">책 고정 · 휴대폰만 이동</p></div></div><div class="guide-mini255"><div class="guide-step255"><span class="guide-num255">03</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="9" width="83" height="65" rx="9" fill="#183b5e"/><rect x="40" y="14" width="73" height="55" rx="5" fill="#fff"/><path d="M47 24V20H53M100 20H106V24M47 59V64H53M100 64H106V59" fill="none" stroke="#8bb6d9" stroke-width="1.5"/><text id="guideCaptureArt255" x="76" y="42" text-anchor="middle" font-size="21" font-weight="750" fill="#00836d">30.0</text><text id="guideCaptureUnit255" x="76" y="55" text-anchor="middle" font-size="10" fill="#58738e">cm</text><circle cx="112" cy="66" r="11" fill="#00836d" stroke="white" stroke-width="2"/><path d="M107 66L111 70L117 62" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg><div class="guide-copy255"><b id="guideStep3Title255">타깃 자동 촬영</b><p id="guideStep3Text255">숫자가 초록색이 되면 멈추세요</p></div></div><div class="guide-step255"><span class="guide-num255">04</span><svg class="guide-art255" viewBox="0 0 150 84" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gp4" x2="1" y2="1"><stop stop-color="#fcfdff"/><stop offset=".45" stop-color="#c6d5e6"/><stop offset="1" stop-color="#6e8eaf"/></linearGradient><linearGradient id="gb4" x2="1" y2=".2"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f1f4f8"/><stop offset="1" stop-color="#d3dfec"/></linearGradient><linearGradient id="gh4" x2=".8" y2="1"><stop stop-color="#ffe5d1"/><stop offset="1" stop-color="#dfab8b"/></linearGradient></defs><g transform="translate(14 12) scale(.55)"><rect x="2" y="1" width="39" height="69" rx="8" fill="#52718d"/><rect width="38" height="68" rx="7" fill="url(#gp4)" stroke="#6f88a1"/><rect x="3" y="3" width="21" height="24" rx="6" fill="#e2ebf4" stroke="#bccddd"/><circle cx="9" cy="10" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="18" cy="19" r="4.5" fill="#192e46" stroke="#7188a0"/><circle cx="9" cy="21" r="3.4" fill="#243e58"/><circle cx="19" cy="9" r="1.8" fill="#fff"/></g><g transform="translate(105 14) scale(.36 .62)"><ellipse cx="52" cy="71" rx="56" ry="5" fill="#95b3d1" opacity=".25"/><path d="M2 7Q25 0 51 10Q78 0 101 7L105 67Q76 62 51 70Q24 62 -2 67Z" fill="#315a8a"/><path d="M5 4Q28 -3 51 8Q76 -3 99 4L102 61Q76 56 51 65Q28 56 0 61Z" fill="url(#gb4)" stroke="#d1ddec"/><path d="M51 8V65" stroke="#a4b6cc" stroke-width="1.5"/><path d="M7 13Q25 11 45 17M57 17Q78 10 94 13" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 18Q25 16 45 22M57 22Q78 15 94 18" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 23Q25 21 45 27M57 27Q78 20 94 23" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 28Q25 26 45 32M57 32Q78 25 94 28" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 33Q25 31 45 37M57 37Q78 30 94 33" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 38Q25 36 45 42M57 42Q78 35 94 38" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 43Q25 41 45 47M57 47Q78 40 94 43" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/><path d="M7 48Q25 46 45 52M57 52Q78 45 94 48" stroke="#a9b8c9" stroke-width="2" opacity=".8" fill="none"/></g><g transform="translate(72 34)"><rect x="-21" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><rect x="2" y="-12" width="19" height="23" rx="7" fill="#d2eafa" stroke="#234e7d" stroke-width="2"/><path d="M-2 -5Q0 -10 2 -5M-21 -6L-28 -12M21 -6L28 -12" fill="none" stroke="#234e7d" stroke-width="2"/><path d="M-17 -7L-8 -3M6 -7L15 -3" stroke="#fff" stroke-width="2"/></g><path d="M36 61H105M36 58V64M72 58V64M105 58V64" stroke="#799bbf" fill="none"/><text x="54" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">15cm</text><text x="89" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#005eb8">15cm</text></svg><div class="guide-copy255"><b >안경을 중간에 배치</b><p >렌즈 하나의 중심을 +에 맞추기</p></div></div></div></div>
-<p class="guide-tip255">밝은 조명　·　작은 글자　·　빛 반사 피하기</p>
-<div class="guide-actions255"><button id="scanGuideCancel255" class="btn" type="button">닫기</button><button id="scanGuideStart255" class="btn go" type="button">측정 시작 ›</button><a id="scanGuideClip255" class="btn go hidden">측정 시작 ›</a></div>
+<div id="scanGuide255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanGuideTitle255"><div class="guide-panel255 walkPanel" id="walkPanel">
+<div class="walkTop">ACUVUE<button id="scanGuideCancel255" type="button">닫기</button></div>
+<div class="walkBar"><div id="walkFill"></div></div>
+<div aria-live="polite" aria-atomic="true"><div id="walkCount"></div><h2 id="scanGuideTitle255"></h2>
+<div class="walkArt" aria-hidden="true"><div id="walkArt0" hidden><svg viewBox="0 0 340 188"><g transform="translate(19 30) "><g><rect x="0" y="3" width="81" height="110" rx="5" fill="#003f90"/><rect x="2" y="3" width="76" height="106" rx="4" fill="white"/><rect width="80" height="107" rx="4" fill="#1671cf"/><path d="M8 0v107" stroke="#0050a8" stroke-width="3"/><path d="M18 20h45m-45 9h33" stroke="white" stroke-width="5"/><path d="M18 47h50m-50 6h46m-46 6h51m-51 6h38m-38 10h50m-50 6h45m-45 6h49" stroke="#bdeaff" stroke-width="2"/></g></g><g transform="translate(139 24) "><g><rect width="59" height="115" rx="11" fill="#092d58"/><rect x="4" y="4" width="51" height="107" rx="8" fill="#8ad8f7"/><rect x="20" y="6" width="19" height="5" rx="3" fill="#092d58"/><path d="M22 58h15m-7-7v14" stroke="white" stroke-width="3"/></g></g><g transform="translate(224 79) "><g stroke="#0b3766" stroke-width="4" fill="#cef2ff" stroke-linejoin="round"><path d="M1 7L22 -8m78 15L82 -8M43 10q7-6 14 0" fill="none"/><path d="M1 5Q18 0 43 5Q44 36 23 35Q2 36 1 5ZM57 5Q80 0 99 5Q98 35 78 35Q56 36 57 5Z"/></g></g><text x="60" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">글자 많은 책</text><text x="169" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">휴대폰</text><text x="274" y="167" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">안경</text></svg></div><div id="walkArt1" hidden><svg viewBox="0 0 340 188"><g transform="translate(29 38) skewY(-10) scale(.65 1)"><g><rect width="59" height="115" rx="11" fill="#092d58"/><rect x="4" y="4" width="51" height="107" rx="8" fill="#8ad8f7"/><rect x="20" y="6" width="19" height="5" rx="3" fill="#092d58"/><path d="M22 58h15m-7-7v14" stroke="white" stroke-width="3"/></g></g><g transform="translate(260 36) skewY(-10) scale(.65 1.04)"><g><rect x="0" y="3" width="81" height="110" rx="5" fill="#003f90"/><rect x="2" y="3" width="76" height="106" rx="4" fill="white"/><rect width="80" height="107" rx="4" fill="#1671cf"/><path d="M8 0v107" stroke="#0050a8" stroke-width="3"/><path d="M18 20h45m-45 9h33" stroke="white" stroke-width="5"/><path d="M18 47h50m-50 6h46m-46 6h51m-51 6h38m-38 10h50m-50 6h45m-45 6h49" stroke="#bdeaff" stroke-width="2"/></g></g><path d="M12 154H328M316 154V15" fill="none" stroke="#afcfea" stroke-width="3"/><path transform="translate(78 94)" d="M0 0h172M7 -5L0 0l7 5M165 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="164" y="79" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">서로 나란히</text><text x="46" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">휴대폰</text><text x="287" y="175" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">책</text></svg></div><div id="walkArt2" hidden><svg viewBox="0 0 340 188"><g transform="translate(115 8) scale(1.36)"><g><rect x="0" y="3" width="81" height="110" rx="5" fill="#003f90"/><rect x="2" y="3" width="76" height="106" rx="4" fill="white"/><rect width="80" height="107" rx="4" fill="#1671cf"/><path d="M8 0v107" stroke="#0050a8" stroke-width="3"/><path d="M18 20h45m-45 9h33" stroke="white" stroke-width="5"/><path d="M18 47h50m-50 6h46m-46 6h51m-51 6h38m-38 10h50m-50 6h45m-45 6h49" stroke="#bdeaff" stroke-width="2"/></g></g><g transform="translate(140 65) "><g><rect width="59" height="115" rx="11" fill="#092d58"/><rect x="4" y="4" width="51" height="107" rx="8" fill="#8ad8f7"/><rect x="20" y="6" width="19" height="5" rx="3" fill="#092d58"/><path d="M22 58h15m-7-7v14" stroke="white" stroke-width="3"/></g></g><path transform="translate(45 119)" d="M0 0h82M7 -5L0 0l7 5M75 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/><path transform="translate(212 119)" d="M0 0h82M7 -5L0 0l7 5M75 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div id="walkArt3" hidden><svg viewBox="0 0 340 188"><g transform="translate(29 38) skewY(-10) scale(.65 1)"><g><rect width="59" height="115" rx="11" fill="#092d58"/><rect x="4" y="4" width="51" height="107" rx="8" fill="#8ad8f7"/><rect x="20" y="6" width="19" height="5" rx="3" fill="#092d58"/><path d="M22 58h15m-7-7v14" stroke="white" stroke-width="3"/></g></g><g transform="translate(260 36) skewY(-10) scale(.65 1.04)"><g><rect x="0" y="3" width="81" height="110" rx="5" fill="#003f90"/><rect x="2" y="3" width="76" height="106" rx="4" fill="white"/><rect width="80" height="107" rx="4" fill="#1671cf"/><path d="M8 0v107" stroke="#0050a8" stroke-width="3"/><path d="M18 20h45m-45 9h33" stroke="white" stroke-width="5"/><path d="M18 47h50m-50 6h46m-46 6h51m-51 6h38m-38 10h50m-50 6h45m-45 6h49" stroke="#bdeaff" stroke-width="2"/></g></g><path d="M12 154H328M316 154V15" fill="none" stroke="#afcfea" stroke-width="3"/><path transform="translate(74 113)" d="M0 0h180M7 -5L0 0l7 5M173 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="164" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">30 cm</text><text x="164" y="51" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">안경 없이 촬영</text></svg></div><div id="walkArt4" hidden><svg viewBox="0 0 340 188"><g transform="translate(29 38) skewY(-10) scale(.65 1)"><g><rect width="59" height="115" rx="11" fill="#092d58"/><rect x="4" y="4" width="51" height="107" rx="8" fill="#8ad8f7"/><rect x="20" y="6" width="19" height="5" rx="3" fill="#092d58"/><path d="M22 58h15m-7-7v14" stroke="white" stroke-width="3"/></g></g><g transform="translate(260 36) skewY(-10) scale(.65 1.04)"><g><rect x="0" y="3" width="81" height="110" rx="5" fill="#003f90"/><rect x="2" y="3" width="76" height="106" rx="4" fill="white"/><rect width="80" height="107" rx="4" fill="#1671cf"/><path d="M8 0v107" stroke="#0050a8" stroke-width="3"/><path d="M18 20h45m-45 9h33" stroke="white" stroke-width="5"/><path d="M18 47h50m-50 6h46m-46 6h51m-51 6h38m-38 10h50m-50 6h45m-45 6h49" stroke="#bdeaff" stroke-width="2"/></g></g><path d="M12 154H328M316 154V15" fill="none" stroke="#afcfea" stroke-width="3"/><g transform="translate(143 75) skewY(-10) scale(.78 1)"><g stroke="#0b3766" stroke-width="4" fill="#cef2ff" stroke-linejoin="round"><path d="M1 7L22 -8m78 15L82 -8M43 10q7-6 14 0" fill="none"/><path d="M1 5Q18 0 43 5Q44 36 23 35Q2 36 1 5ZM57 5Q80 0 99 5Q98 35 78 35Q56 36 57 5Z"/></g></g><path transform="translate(72 134)" d="M0 0h88M7 -5L0 0l7 5M81 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/><path transform="translate(165 134)" d="M0 0h89M7 -5L0 0l7 5M82 -5l7 5 -7 5" stroke="#0071ce" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="114" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">15 cm</text><text x="209" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">15 cm</text><text x="162" y="43" text-anchor="middle" font-size="14" font-weight="700" fill="#094c96">오른쪽 → 왼쪽</text></svg></div></div>
+<p class="walkBody" id="walkBody"></p></div>
+
+
+<div class="guide-actions255"><button id="walkBack" class="btn" type="button">이전</button><button id="walkNext" class="btn go" type="button">다음 ›</button><button id="scanGuideStart255" class="btn go" type="button">측정 시작 ›</button><a id="scanGuideClip255" class="btn go hidden">측정 시작 ›</a></div>
 </div></div>
 <!-- Both-eye measurement completion -->
 <div id="scanComplete255" class="ov hidden" role="dialog" aria-modal="true" aria-labelledby="scanCompleteTitle255">
@@ -1737,8 +1757,44 @@ window.ARManual255=false;
 var scanGuideSeen255=new URLSearchParams(location.search).get("arlaunch")==="1";
 var scanGuidePending255=null,scanGuideFocus255=null;
 const scannerIOS255=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let walkIndex=0;
+function walkPage(i,focus=true){
+ const distance=window.isAndroid255?'30~35':'40~50';
+ const pages=[
+ ['준비물','책과 안경을 준비해 주세요','밝은 곳에서 <b>글자가 많고 반사가 적은 책</b>을 골라 주세요. 안경은 책을 촬영한 뒤에 사용해요.'],
+ ['세팅','책과 휴대폰을 세워 주세요','책을 벽에 기대어 고정하세요. 휴대폰 아래쪽을 책상에 받치고 <b>후면 카메라가 책 표지와 마주 보게</b> 세워 주세요.'],
+ ['책 인식','휴대폰만 좌우로 움직여요','측정을 시작하면 책에서 <b>'+distance+'cm</b> 떨어져 글자를 비추세요. 손목을 돌리지 말고 휴대폰을 좌우로 약 2cm 움직여 주세요.'],
+ ['책 촬영','30cm에서 멈춰 주세요','화면에 거리가 뜨면 <b>30cm</b>에 맞춰 주세요. 책이 자동으로 촬영될 때까지 안경을 넣지 말고 휴대폰을 고정하세요.'],
+ ['안경 측정','오른쪽 렌즈부터 맞춰 주세요','책 촬영이 끝나면 휴대폰은 그대로 두고 <b>중간 지점(약 15cm)</b>에 안경을 나란히 세우세요. 착용 기준 오른쪽 렌즈 중심을 <b>＋</b>에 맞춘 뒤 안내에 따라 왼쪽도 측정하세요.']
+ ];
+ walkIndex=Math.max(0,Math.min(4,i));
+ const [section,title,body]=pages[walkIndex];
+ $('walkCount').textContent=(walkIndex+1)+' / 5  ·  '+section;
+ $('walkFill').style.width=(walkIndex+1)*20+'%';
+ $('scanGuideTitle255').textContent=title;
+ $('walkBody').innerHTML=body;
+ pages.forEach((_,j)=>$('walkArt'+j).hidden=j!==walkIndex);
+ $('walkBack').hidden=walkIndex===0;
+ $('walkNext').hidden=walkIndex===4;
+ $('walkPanel').scrollTop=0;
+ const next=configureGuideStart255();
+ if(focus)next.focus({preventScroll:true});
+}
+$('walkBack').onclick=()=>walkPage(walkIndex-1);
+$('walkNext').onclick=()=>walkPage(walkIndex+1);
+let walkTouch;
+$('walkPanel').addEventListener('touchstart',e=>{
+ walkTouch=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null;
+},{passive:true});
+$('walkPanel').addEventListener('touchend',e=>{
+ const p=walkTouch;walkTouch=null;
+ if(!p||e.touches.length)return;
+ const q=e.changedTouches[0],dx=q.clientX-p.clientX;
+ if(Math.abs(dx)>48&&Math.abs(dx)>1.5*Math.abs(q.clientY-p.clientY))walkPage(walkIndex+(dx<0?1:-1));
+},{passive:true});
 function configureGuideStart255(){
  const link=$("scanGuideClip255"),button=$("scanGuideStart255");
+ if(walkIndex!==4){link.classList.add('hidden');button.classList.add('hidden');return $('walkNext');}
  const useClip=scannerIOS255&&!window.ARManual255&&!scanGuideSeen255&&(!navigator.xr||window.scannerXRSupported255===false);
  if(useClip)link.href=scannerClipURL255("https://appclip.apple.com/id?p=tools.needle.launch-app.Clip");
  link.classList.toggle("hidden",!useClip);
@@ -1747,34 +1803,10 @@ function configureGuideStart255(){
 }
 function showScanGuide255(){
  if(scanGuidePending255)return scanGuidePending255.promise;
- var manual=!!window.ARManual255;
- $("scanGuide255").classList.toggle("guide-manual255",manual);
- $("guideStep1Title255").textContent="40~50cm에서 시작";
- $("guideStep1Text255").textContent="좌우로 살짝 이동";
- $("guideStep2Title255").textContent="30cm로 접근";
- $("guideStep2Text255").textContent="책 고정 · 휴대폰만 이동";
- $("guideStep3Title255").textContent="타깃 자동 촬영";
- $("guideStep3Text255").textContent="숫자가 초록색이 되면 멈추세요";
- $("guideDistance1Art255").textContent="40–50";
- $("guideUnit1Art255").textContent="cm";
- $("guideCaptureArt255").textContent="30.0";
- $("guideCaptureUnit255").textContent="cm";
- if(window.isAndroid255&&!manual){
-  $("guideStep1Title255").textContent="30~35cm에서 시작";
-  $("guideStep1Text255").textContent="글자를 비추며 좌우로 2cm 이동";
-  $("guideDistance1Art255").textContent="30–35";
-  $("guideDistance1Art255").setAttribute("x","154");
-  $("guideUnit1Art255").setAttribute("x","189");
-  $("guideStep2Title255").textContent="표면 고정 후 30cm로";
-  $("guideStep2Text255").textContent="종이나 책과 나란히 유지";
-  $("guideStep3Title255").textContent="30cm에서 자동 촬영";
-  $("guideStep3Text255").textContent="촬영 완료까지 안경 없이 고정";
-  document.querySelector(".guide-intro255").textContent="안경은 잠시 내려놓으세요. 반사가 적고 글자가 많은 책을 책상에 놓거나 세워 고정해 주세요.";
- }
  scanGuideFocus255=document.activeElement;
  $("scanGuide255").classList.remove("hidden");
  $("scanGuideClip255").textContent="측정 시작 ›";
- try{configureGuideStart255().focus({preventScroll:true});}catch(e){}
+ walkPage(0);
  var resolve;var promise=new Promise(function(r){resolve=r;});scanGuidePending255={promise:promise,resolve:resolve};return promise;
 }
 function closeScanGuide255(proceed){
@@ -1802,7 +1834,12 @@ if(window.isAndroid255&&!window.needsChrome255&&!TARGET_ONLY&&!scanGuideSeen255)
 }
 $("scanGuide255").addEventListener("keydown",function(e){
  if(e.key==="Escape"){e.preventDefault();closeScanGuide255(false);}
- else if(e.key==="Tab"){e.preventDefault();const start=$("scanGuideClip255").classList.contains("hidden")?$("scanGuideStart255"):$("scanGuideClip255");(document.activeElement===start?$("scanGuideCancel255"):start).focus();}
+ else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();walkPage(walkIndex+(e.key==='ArrowRight'?1:-1));}
+ else if(e.key==='Tab'){
+  const items=[$('scanGuideCancel255'),$('walkBack'),configureGuideStart255()].filter(el=>!el.hidden);
+  const j=items.indexOf(document.activeElement);
+  e.preventDefault();items[(j+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+ }
 });
 function startCam(){
  if(scanFinished255)return Promise.resolve(false);
