@@ -607,7 +607,12 @@ if(window.needsChrome255){
  const url=new URL(location.href);url.hash='';
  const field=document.getElementById('chromeURL255');
  field.value=url.href;
- document.getElementById('openChrome255').href='intent://'+url.host+url.pathname+url.search+'#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(url.href)+';end';
+ const open=document.getElementById('openChrome255');
+ const fallback=new URL(url);fallback.searchParams.set('chromeFallback','1');
+ open.href='intent://'+url.host+url.pathname+url.search+'#Intent;scheme=https;package=com.android.chrome;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(fallback.href)+';end';
+ const showHelp=()=>{document.getElementById('chromeHow255').textContent='Chrome이 열리지 않으면 위의 링크 복사를 눌러 Chrome 주소창에 붙여 넣어 주세요.';};
+ if(url.searchParams.has('chromeFallback'))showHelp();
+ open.addEventListener('click',()=>{setTimeout(()=>{if(!document.hidden)showHelp();},1800);});
  document.getElementById('copyChrome255').onclick=async()=>{
   const hint=document.getElementById('chromeHow255');
   try{await navigator.clipboard.writeText(field.value);hint.textContent='링크를 복사했어요. Chrome 주소창에 붙여 넣어 주세요.';}
@@ -1764,7 +1769,7 @@ function showScanGuide255(){
   $("guideStep2Text255").textContent="종이나 책과 나란히 유지";
   $("guideStep3Title255").textContent="30cm에서 자동 촬영";
   $("guideStep3Text255").textContent="촬영 완료까지 안경 없이 고정";
-  document.querySelector(".guide-intro255").textContent="안경은 내려놓으세요. 작은 글자가 많은 종이를 책상에 펴거나 책을 세워 고정해 주세요.";
+  document.querySelector(".guide-intro255").textContent="안경은 잠시 내려놓으세요. 반사가 적고 글자가 많은 책을 책상에 놓거나 세워 고정해 주세요.";
  }
  scanGuideFocus255=document.activeElement;
  $("scanGuide255").classList.remove("hidden");
@@ -1789,6 +1794,12 @@ window.addEventListener("scanner-xr-probed",function(){
 });
 $("scanGuideStart255").addEventListener("click",function(){closeScanGuide255(true);});
 $("scanGuideCancel255").addEventListener("click",function(){closeScanGuide255(false);});
+// Present instructions immediately. Only the user's Start tap requests WebXR.
+if(window.isAndroid255&&!window.needsChrome255&&!TARGET_ONLY&&!scanGuideSeen255){
+ document.addEventListener('DOMContentLoaded',()=>{
+  if(!window.ARManual255&&!S.stream&&!scanGuidePending255&&window.ARStart255)showScanGuide255();
+ },{once:true});
+}
 $("scanGuide255").addEventListener("keydown",function(e){
  if(e.key==="Escape"){e.preventDefault();closeScanGuide255(false);}
  else if(e.key==="Tab"){e.preventDefault();const start=$("scanGuideClip255").classList.contains("hidden")?$("scanGuideStart255"):$("scanGuideClip255");(document.activeElement===start?$("scanGuideCancel255"):start).focus();}
@@ -2865,7 +2876,14 @@ function panel(kind,main,hint,how,detail='',progress=0,ok=false,cm=null,estimate
  write('arValue255',inRange?main:collecting?searchPercent+'%':'— cm');
  label.classList.toggle('collecting255',collecting);
  if(collecting)label.style.setProperty('--found255',searchPercent+'%');
- $('arSwayHint255').classList.toggle('is-visible255',!needClear&&!base&&main.includes('좌우'));
+ const sway=$('arSwayHint255');
+ const move=main.includes('좌우')||(!base&&hint.includes('좌우')&&!kind.includes('표면 확인')&&!hint.includes('40~50'));
+ const pause=!base&&kind==='1 / 2 · 표면 확인'&&!move;
+ const caption=move?'폰만 좌우로 2cm ↔':'그대로 잠시 멈추세요';
+ const labelEl=sway.querySelector('.sway-label255');
+ if(labelEl.textContent!==caption)labelEl.textContent=caption;
+ sway.querySelector('svg').style.display=pause?'none':'';
+ sway.classList.toggle('is-visible255',!needClear&&!base&&(move||pause));
  if(!androidBinding||cameraPaused){
   write('refTitle','AR 거리만 확인 가능');
   write('refState','AR 카메라 영상을 읽을 수 없어 렌즈 측정이 불가능해요.');
@@ -3182,10 +3200,10 @@ function acquire(t,cam,plane,map,tilt){
   // Do not erase a sweep on a brief missing ray or mixed depth patch.
   // Rejected frames never supply evidence or complete acquisition.
   const last=samples.at(-1);
-  if(last&&t-last.t<=220&&(!plane&&!map||plane?.bad||map?.bad||
+  if(last&&t-last.t<=(!plane&&!map?450:220)&&(!plane&&!map||plane?.bad||map?.bad||
       plane&&map&&Math.abs(plane.y-map.y)>.75)){
    last.interrupted=true;
-   panel('1 / 2 · 표면 확인','천천히 좌우로 ↔','같은 글자를 비추며 천천히 움직여 주세요.','',status,(searchPercent||0)/100);
+   panel('1 / 2 · 표면 확인','표면 재확인','같은 글자를 비추며 잠시 멈춰 주세요.','',status,(searchPercent||0)/100);
    return;
   }
   if(plane||map)clearSearch();
