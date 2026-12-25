@@ -1344,7 +1344,7 @@ function edgeSharpness(g,W,H,inside){
   }
   return n?sum/n:0;
 }
-function selectDotFeatures(g,W,H,inside){
+function selectDotFeatures(g,W,H,inside,dense){
   var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*(inside ? .16 : .24);
   var list=[],step=inside?3:8,margin=18;
   for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
@@ -1360,9 +1360,9 @@ function selectDotFeatures(g,W,H,inside){
   var out=[],limit=inside?52:84,buckets={};
   for(var k=0;k<list.length&&out.length<limit;k++){
     var p=list[k],bx=Math.min(4,Math.floor(p.x/W*5)),by=Math.min(5,Math.floor(p.y/H*6));
-    var key=bx+":"+by,cap=inside?8:6;
+    var key=bx+":"+by,cap=dense?52:inside?8:6;
     if((buckets[key]||0)>=cap)continue;
-    var near=out.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<9;});
+    var near=out.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<(dense?7:9);});
     if(!near){out.push(p);buckets[key]=(buckets[key]||0)+1;}
   }
   return out;
@@ -1516,6 +1516,77 @@ function fitAffineRobust(ps,background){
 
 // With a large lens, the outer analysis ring may still be inside the lens.
 // First try distinctive patches at the far edges, near their predicted positions.
+// iOS only. Estimate a search seed on a sparse grid. Never use the seed as lens power.
+function recoverIOS(ref,cur,W,H,points,C){
+  const cx=Math.round(W*.5),cy=Math.round(H*.4625);
+  const q=predictPoint({x:cx,y:cy},C);
+  const grid=[];
+  for(let y=-44;y<=44;y+=4)for(let x=-44;x<=44;x+=4)
+    if(x*x+y*y<=44*44)grid.push([x,y,ref[(cy+y)*W+cx+x]]);
+  const vals=Int32Array.from(grid,p=>p[2]);
+  let best=.35,seed=null;
+  function search(scale,X,Y,range,step){
+    const offsets=Int32Array.from(grid,([x,y])=>Math.round(scale*(C.A[0]*x+C.A[1]*y))+W*Math.round(scale*(C.A[2]*x+C.A[3]*y)));
+    const pad=Math.ceil(45*scale*Math.max(Math.hypot(C.A[0],C.A[1]),Math.hypot(C.A[2],C.A[3])));
+    for(let y=Y-range;y<=Y+range;y+=step)for(let x=X-range;x<=X+range;x+=step){
+      if(x<pad||x>=W-pad||y<pad||y>=H-pad)continue;
+      let a=0,b=0,aa=0,bb=0,ab=0,n=grid.length;
+      for(let i=0;i<n;i++){
+        const u=vals[i],v=cur[y*W+x+offsets[i]];
+        a+=u;b+=v;aa+=u*u;bb+=v*v;ab+=u*v;
+      }
+      if(aa-a*a/n<80||bb-b*b/n<80)continue;
+      const score=(ab-a*b/n)/Math.sqrt((aa-a*a/n)*(bb-b*b/n));
+      if(score>best){best=score;seed={x,y,scale};}
+    }
+  }
+  for(let s=5;s<=16;s++)search(s/10,Math.round(q.x),Math.round(q.y),42,3);
+  if(!seed)return null;
+  const first=seed;
+  for(let j=-4;j<=4;j++)search(first.scale+j*.02,first.x,first.y,4,1);
+  if(best<.58)return null;
+  let A=C.A.map(v=>v*seed.scale);
+  let guess={A,t:[seed.x-A[0]*cx-A[1]*cy,seed.y-A[2]*cx-A[3]*cy]};
+  // Re-match patches independently at full resolution, allowing anisotropic changes.
+  for(let pass=0;pass<2;pass++){
+    const pairs=[],r=pass?2:5;
+    A=guess.A;
+    for(const [id,p] of points.entries()){
+      const z=predictPoint(p,guess),X=Math.round(z.x),Y=Math.round(z.y);
+      const tpl=new Float64Array(225*4);let ti=0;
+      for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
+        const u=A[0]*x+A[1]*y,v=A[2]*x+A[3]*y;
+        const i=Math.floor(u),j=Math.floor(v);
+        tpl[ti++]=ref[(p.y+y)*W+p.x+x];tpl[ti++]=i+j*W;tpl[ti++]=u-i;tpl[ti++]=v-j;
+      }
+      if(X<24||Y<24||X>=W-24||Y>=H-24||A.some(v=>Math.abs(v)>2.6))continue;
+      if(7*Math.max(Math.abs(A[0])+Math.abs(A[1]),Math.abs(A[2])+Math.abs(A[3]))+r+2>24)continue;
+      function corr(x,y){
+        let a=0,b=0,aa=0,bb=0,ab=0,n=tpl.length/4;
+        for(let i=0;i<n;i++){
+          const t=i*4,k=y*W+x+tpl[t+1],fx=tpl[t+2],fy=tpl[t+3],u=tpl[t];
+          const v=(cur[k]*(1-fx)+cur[k+1]*fx)*(1-fy)+(cur[k+W]*(1-fx)+cur[k+W+1]*fx)*fy;
+          a+=u;b+=v;aa+=u*u;bb+=v*v;ab+=u*v;
+        }
+        if(aa-a*a/n<80||bb-b*b/n<80)return -2;
+        return (ab-a*b/n)/Math.sqrt((aa-a*a/n)*(bb-b*b/n));
+      }
+      let peak=.78,bx,by;
+      for(let y=Y-r;y<=Y+r;y++)for(let x=X-r;x<=X+r;x++){
+        const s=corr(x,y);if(s>peak){peak=s;bx=x;by=y;}
+      }
+      if(bx===undefined)continue;
+      function sub(a,b){return a<=peak&&b<=peak&&2*peak-a-b>1e-5 ? .5*(b-a)/(2*peak-a-b):0;}
+      pairs.push({id,x:p.x,y:p.y,u:bx+sub(corr(bx-1,by),corr(bx+1,by)),v:by+sub(corr(bx,by-1),corr(bx,by+1))});
+    }
+    guess=fitAffineRobust(pairs,C);
+    if(!guess||guess.n<12||guess.n<pairs.length*.7||guess.rms>1.1)return null;
+    const good=pairs.filter(p=>affineErr(guess,p)<1.5);
+    if(good.length<12||['x','y'].some(k=>Math.max(...good.map(p=>p[k]))-Math.min(...good.map(p=>p[k]))<W*.12))return null;
+  }
+  return guess;
+}
+
 function trackNearby(ref,cur,W,H,points,pred,inside){
   var pairs=[];
   for(var i=0;i<points.length;i++){
@@ -1556,6 +1627,10 @@ analyzeFrame=function(imgData,W,H){
   }
   S.motion=C;
   var inside=trackNearby(ref,cur,W,H,S.reference.inPts,C,true);
+  if(scannerIOS255 && (!inside || inside.n<12 || inside.rms>.6)){
+    const dense=S.reference.iosPoints||(S.reference.iosPoints=selectDotFeatures(ref,W,H,true,true));
+    if(dense.length>=12)inside=recoverIOS(ref,cur,W,H,dense,C)||inside;
+  }
   if(!inside)inside=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.inPts,true,C),C);
   if(!inside||inside.n<8){
     var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
