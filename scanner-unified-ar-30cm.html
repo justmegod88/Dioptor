@@ -984,7 +984,23 @@ function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");
 var lensExpiryTimer=null,lastLensSampleAt=null;
 var LENS_SAMPLE_GAP_MS=5000;
 var arOutlierStreak255=0;
+const LENS_SETTLE_MS255=500;
+let lensWarmup255=null;
+// Compare relative image displacement and the power vector derived from
+// the two principal magnifications. Warm-up observations never enter the sample list.
+function lensReady255(r,vec,t){
+  if(S.autoSamples.length)return true;
+  const p=lensWarmup255;
+  if(!p||p.eye!==S.eye||t-p.last>1200||
+     Math.hypot(r.lensX-p.x,r.lensY-p.y)>4||vecStep(p.vec,vec)>AUTO_SAVE_MAX_STEP){
+    lensWarmup255={eye:S.eye,start:t,last:t,x:r.lensX,y:r.lensY,vec};
+    return false;
+  }
+  p.last=t;
+  return t-p.start>=LENS_SETTLE_MS255;
+}
 function resetAutoSequence(){
+  lensWarmup255=null;
   clearTimeout(lensExpiryTimer);
   lensExpiryTimer=null;lastLensSampleAt=null;arOutlierStreak255=0;
   
@@ -1718,7 +1734,10 @@ analyzeFrame=function(imgData,W,H){
   if(AUTO&&CAL.D){lastD=CAL.D/scale;if(lastD<120||lastD>2000)return {ok:false,why:"badDist"};}
   var ccx=W*.5,ccy=H*.5,mx=C.A[0]*ccx+C.A[1]*ccy+C.t[0]-ccx,
       my=C.A[2]*ccx+C.A[3]*ccy+C.t[1]-ccy;
+  const point255={x:W*.5,y:H*.4625};
+  const lens255=predictPoint(point255,inside),book255=predictPoint(point255,C);
   return {ok:true,A:L,score:Math.min(C.n,inside.n),skew:skew,
+          lensX:lens255.x-book255.x,lensY:lens255.y-book255.y,
           outPitchPx:scale,outScale:scale,outCount:C.n,inCount:inside.n,
           motionPx:Math.hypot(mx,my)};
 };
@@ -2074,6 +2093,7 @@ function expireLensSamples(){
   if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 같은 렌즈를 다시 맞춰 주세요","warn");
 }
 function holdLensSamples(reason){
+  if(!S.autoSamples.length)lensWarmup255=null;
   
   $("saveBtn").disabled=true;
   var count=S.autoSamples.length;
@@ -2108,6 +2128,7 @@ function arProcessSnapshot(d,W,H,manualTarget=false,cm){
   }
 
   if(lastLensSampleAt!==null && performance.now()-lastLensSampleAt>=LENS_SAMPLE_GAP_MS)expireLensSamples();
+  const lensFrameAt255=performance.now(),switching255=Date.now()<S.autoSaveCooldownUntil;
   var r=analyzeFrame(d,W,H);
   if(r.ok){
     S.bad=0; S.last=r;
@@ -2144,13 +2165,18 @@ function arProcessSnapshot(d,W,H,manualTarget=false,cm){
     }
 
     S.noLens=0;
-    if(Date.now()<S.autoSaveCooldownUntil){
+    if(switching255){
       resetAutoSequence(); S.samples=[]; renderLive(false);
       setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
       return;
     }
     if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
       holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
+    }
+    if(!lensReady255(r,measured.vec,lensFrameAt255)){
+      $("saveBtn").disabled=true;
+      setBanner("안경을 그대로 유지해 주세요 · 안정화 중","warn");
+      return;
     }
     // Reject a single inconsistent sample without renewing the valid-sample timeout.
     if(!addCumulativeARSample255(measured.vec,r.skew)){
@@ -2722,6 +2748,16 @@ const startMin=25, startMax=66, searchTilt=28;
 function clearSearch(){samples=[];facing=[];features=[];normal=null;offAngleSince=null;searchPercent=null;}
 // A missing plane for a few frames is common during a lateral sweep.
 // Retain only recent observations. Missing data never counts as a hit.
+// Quarantine one anomalous hit in a coherent sweep. A second fault or
+// a different surface must start a new run. No synthetic hits or frozen scores.
+function pauseSweep255(t,reason){
+ const last=samples.at(-1);
+ if(base||samples.length<3||!last||t-last.t>350||last.fault255||
+    span(samples.map(s=>s.y))>.45)return false;
+ last.fault255=reason;last.interrupted=true;
+ panel('1 / 2 · 표면 확인','표면 재확인','같은 글자를 비추며 잠시 멈춰 주세요.','','',(searchPercent||0)/100);
+ return true;
+}
 function pruneSearch(t){
  if(base)return;
  if(samples.length&&t-samples.at(-1).t>450)clearSearch();
@@ -2998,6 +3034,8 @@ function vertical(frame,view,m,cam,t,pitch,map=verticalDepth(frame,view,cam,m),p
  if(!base&&observed&&tiltOf(m,observed)>searchTilt){
   panel('표지 찾기','표지 방향 확인 중','책과 폰을 나란히 놓고 큰 글자를 비춰 주세요.','');return;
  }
+ if(!base&&observed&&normal&&dot3(normal,observed)<.978&&
+    pauseSweep255(t,'normal'))return;
  if(!base&&observed)updateFacing(observed,t);
  if(!normal){
   if(!pending&&!depth&&!probes.some(p=>!p.index)){
@@ -3460,6 +3498,15 @@ function acquire(t,cam,plane,map,tilt){
  if(h>startMax)return first('중앙을 다시 맞춰 주세요',up?'책 뒤의 벽을 피하고 글자가 많은 곳을 비춰 주세요.':'약 35cm 위에서 종이 중앙을 비춰 주세요.');
  if(plane&&map&&Math.abs(plane.y-map.y)>.75)
   return first('두 거리 불일치',up?'책 뒤 배경을 피해 글자 위에서 좌우로 움직여 주세요.':'종이 중앙에서 좌우로 천천히 움직여 주세요.');
+ // Recheck the same surface and camera pose before reusing earlier travel.
+ const prev=samples.at(-1);
+ if(prev?.fault255){
+  const back=t-prev.t<=450&&Math.abs(obs.y-prev.y)<=.35&&
+    Math.abs(cam.y-prev.cam.y)<=.6&&horizontal(cam,prev.cam)<=3&&
+    (!up||!!obs.n&&dot3(obs.n,normal)>=.996);
+  if(!back){clearSearch();return panel('1 / 2 · 표면 찾기','표면 재확인','책 중앙을 다시 비춰 주세요.','');}
+ }else if(prev&&Math.abs(obs.y-median(samples.map(s=>s.y)))>(samples.some(s=>s.wide)?.7:.9)&&
+   !paired&&pauseSweep255(t,'depth'))return;
  const source=plane?'평면':'깊이';
  // A switch between plane and depth need not erase evidence when
  // both measurements describe the same surface in world space.
@@ -3472,7 +3519,9 @@ function acquire(t,cam,plane,map,tilt){
  const lateral=surfaceMotion(samples.map(s=>s.cam));
  const hasPlane=samples.filter(s=>s.source==='평면').length>=3;
  const required=hasPlane?550:900, sweep=samples.filter(s=>s.wide).length>=4?1.6:2;
- const elapsed=t-samples[0].t;
+ // Do not gain tracking time while waiting for a replacement hit.
+ const observedMs=rows=>rows.slice(1).reduce((ms,row,i)=>ms+(rows[i].fault255?0:row.t-rows[i].t),0);
+ const elapsed=observedMs(samples);
  let progress=Math.min(samples.length/6,elapsed/required,lateral/sweep);
  let travelDone=lateral>=sweep;
  // With a stand the phone may barely move sideways. Require a longer
@@ -3482,7 +3531,7 @@ function acquire(t,cam,plane,map,tilt){
   if(fits.length>=8&&span(fits.map(s=>s.y))<=.42){
    const move=surfaceMotion(fits.map(s=>s.cam));
    if(move>=.55)travelDone=true;
-   progress=Math.max(progress,Math.min(1,(t-fits[0].t)/800,move/.55));
+   progress=Math.max(progress,Math.min(1,observedMs(fits)/800,move/.55));
   }
  }
  // With depth alone require a coherent patch throughout a smaller sweep.
@@ -3497,7 +3546,7 @@ function acquire(t,cam,plane,map,tilt){
   if(stable.length>=6&&span(stable.map(s=>s.y))<=.35&&
      stable.every((s,i)=>!i||s.t-stable[i-1].t<=160)&&earlierSweep(t,obs.y,up)){
    travelDone=true;
-   progress=Math.max(progress,Math.min(1,stable.length/9,(t-stable[0].t)/(broad?600:900)));
+   progress=Math.max(progress,Math.min(1,stable.length/9,observedMs(stable)/(broad?600:900)));
   }
  }
  // A stationary stand can lock without a sweep only if the depth patch
@@ -3508,7 +3557,7 @@ function acquire(t,cam,plane,map,tilt){
  if(samples.length>=5){
   const run=samples.filter(s=>t-s.t<=1350);
   const pairs=run.filter(s=>s.paired&&(!up||dot3(s.fit,normal)>.99939));
-  if(pairs.length>=5&&pairs.length>=run.length*.8&&t-pairs.at(-1).t<=150&&
+  if(!run.some(s=>s.fault255)&&pairs.length>=5&&pairs.length>=run.length*.8&&t-pairs.at(-1).t<=150&&
      pairs.every((s,i)=>!i||s.t-pairs[i-1].t<=200)&&
      span(run.map(s=>s.y))<=.35&&span(run.map(s=>s.cam.x))<.55&&
      span(run.map(s=>s.cam.y))<.55&&span(run.map(s=>s.cam.z))<.55){
@@ -3782,6 +3831,7 @@ function draw(frame,t){
  }
  lastFrame=t;
  if(!view||!valid(m)||pose.emulatedPosition||session.visibilityState!=='visible'){
+  if(!base&&session.visibilityState==='visible'&&!api().state().ref&&pauseSweep255(t,'pose'))return;
   if(recovering){
 
    // A dropped pose isn't a measurement. Resume the preceding window only
