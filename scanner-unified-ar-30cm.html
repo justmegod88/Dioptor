@@ -1344,7 +1344,13 @@ function edgeSharpness(g,W,H,inside){
   }
   return n?sum/n:0;
 }
-function selectDotFeatures(g,W,H,inside,dense){
+function referenceCenterIOS(g,W,H){
+  const pts=selectDotFeatures(g,W,H,true);
+  if(!scannerIOS255||pts.length>=14)return pts;
+  const dense=selectDotFeatures(g,W,H,true,true);
+  return dense.length>=14?dense:pts;
+}
+function selectDotFeatures(g,W,H,inside,dense,band){
   var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*(inside ? .16 : .24);
   var list=[],step=inside?3:8,margin=18;
   for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
@@ -1352,6 +1358,7 @@ function selectDotFeatures(g,W,H,inside,dense){
     /* 책 모드: 안쪽은 렌즈 중심부, 바깥쪽은 원 밖의 화면 전체에서 찾는다.
        책이 화면 한쪽에 치우쳐도 글자가 있는 부분을 사용할 수 있다. */
     var allowed=inside?(rr<.78):(rr>1.08);
+    if(band)allowed=rr>=.78*band[0]/16 && rr<.78*band[1]/16;
     if(!allowed) continue;
     var sc=cornerScore(g,W,H,x,y);
     if(sc>420) list.push({x:x,y:y,score:sc});
@@ -1517,7 +1524,7 @@ function fitAffineRobust(ps,background){
 // With a large lens, the outer analysis ring may still be inside the lens.
 // First try distinctive patches at the far edges, near their predicted positions.
 // iOS only. Estimate a search seed on a sparse grid. Never use the seed as lens power.
-function recoverIOS(ref,cur,W,H,points,C){
+function recoverIOS(ref,cur,W,H,points,C,cache={}){
   const cx=Math.round(W*.5),cy=Math.round(H*.4625);
   const q=predictPoint({x:cx,y:cy},C);
   const grid=[];
@@ -1548,9 +1555,8 @@ function recoverIOS(ref,cur,W,H,points,C){
   let A=C.A.map(v=>v*seed.scale);
   let guess={A,t:[seed.x-A[0]*cx-A[1]*cy,seed.y-A[2]*cx-A[3]*cy]};
   // Re-match patches independently at full resolution, allowing anisotropic changes.
-  for(let pass=0;pass<2;pass++){
-    const pairs=[],r=pass?2:5;
-    A=guess.A;
+  function patches(points,guess,r){
+    const pairs=[],A=guess.A;
     for(const [id,p] of points.entries()){
       const z=predictPoint(p,guess),X=Math.round(z.x),Y=Math.round(z.y);
       const tpl=new Float64Array(225*4);let ti=0;
@@ -1579,10 +1585,50 @@ function recoverIOS(ref,cur,W,H,points,C){
       function sub(a,b){return a<=peak&&b<=peak&&2*peak-a-b>1e-5 ? .5*(b-a)/(2*peak-a-b):0;}
       pairs.push({id,x:p.x,y:p.y,u:bx+sub(corr(bx-1,by),corr(bx+1,by)),v:by+sub(corr(bx,by-1),corr(bx,by+1))});
     }
-    guess=fitAffineRobust(pairs,C);
-    if(!guess||guess.n<12||guess.n<pairs.length*.7||guess.rms>1.1)return null;
-    const good=pairs.filter(p=>affineErr(guess,p)<1.5);
-    if(good.length<12||['x','y'].some(k=>Math.max(...good.map(p=>p[k]))-Math.min(...good.map(p=>p[k]))<W*.12))return null;
+    return pairs;
+  }
+  const spanOK=(ps,limit)=>['x','y'].every(k=>Math.max(...ps.map(p=>p[k]))-Math.min(...ps.map(p=>p[k]))>=W*limit);
+  function valid(f,ps){
+    if(!f||f.n<12||f.n<ps.length*.7||f.rms>1.1)return false;
+    const good=ps.filter(p=>affineErr(f,p)<1.5);
+    return good.length>=12&&spanOK(good,.12);
+  }
+  let expanded=false;
+  for(let pass=0;pass<2;pass++){
+    const pairs=patches(points,guess,pass?2:5);
+    const core=fitAffineRobust(pairs,C);
+    if(!expanded&&valid(core,pairs)){guess=core;continue;}
+    // A peripheral match alone must never establish a lens.
+    if(!core||core.n<8||core.n<pairs.length*.7||core.rms>1.1)return null;
+    const central=pairs.filter(p=>affineErr(core,p)<1.5);
+    if(central.length<8||!spanOK(central,.08))return null;
+    expanded=true;
+    const ring=[];
+    let accepted=null;
+    for(const band of [[16,18],[18,20],[20,24]]){
+      const key='band'+band[1];
+      const extra=cache[key]||(cache[key]=selectDotFeatures(ref,W,H,true,true,band));
+      const spaced=extra.filter(p=>!points.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<7)
+        &&!ring.some(q=>Math.hypot(p.x-q.x,p.y-q.y)<7));
+      for(const p of patches(spaced,core,2)){
+        const e=affineErr(core,p);
+        if(e>1.35||affineErr(C,p)<e+1.2)continue;
+        p.id=points.length+ring.length;
+        ring.push(p);
+      }
+      if(ring.length<7||!spanOK(ring,.12))continue;
+      const outer=fitAffineRobust(ring,C);
+      if(!outer||outer.rms>.9||outer.n<ring.length*.8)continue;
+      // Compare all four slopes, including directional changes due to cylinder.
+      if(core.A.some((v,i)=>Math.abs(v-outer.A[i])>.018))continue;
+      const combined=central.concat(ring.filter(p=>affineErr(outer,p)<1.2));
+      const fit=fitAffineRobust(combined,C);
+      if(!valid(fit,combined)||fit.rms>.9||core.A.some((v,i)=>Math.abs(v-fit.A[i])>.012))continue;
+      if(central.filter(p=>affineErr(fit,p)<1.5).length<8)continue;
+      accepted=fit;break;
+    }
+    if(!accepted)return null;
+    guess=accepted;
   }
   return guess;
 }
@@ -1629,7 +1675,7 @@ analyzeFrame=function(imgData,W,H){
   var inside=trackNearby(ref,cur,W,H,S.reference.inPts,C,true);
   if(scannerIOS255 && (!inside || inside.n<12 || inside.rms>.6)){
     const dense=S.reference.iosPoints||(S.reference.iosPoints=selectDotFeatures(ref,W,H,true,true));
-    if(dense.length>=12)inside=recoverIOS(ref,cur,W,H,dense,C)||inside;
+    if(dense.length>=8)inside=recoverIOS(ref,cur,W,H,dense,C,S.reference)||inside;
   }
   if(!inside)inside=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.inPts,true,C),C);
   if(!inside||inside.n<8){
@@ -1727,11 +1773,11 @@ function finishReference(){
     var sum=0;for(var j=0;j<list.length;j++)sum+=list[j].gray[i];
     avg[i]=Math.round(sum/list.length);
   }
-  var inPts=selectDotFeatures(avg,W,H,true),outPts=selectDotFeatures(avg,W,H,false);
+  var inPts=referenceCenterIOS(avg,W,H),outPts=selectDotFeatures(avg,W,H,false);
   if(inPts.length<14||outPts.length<18){
     // Small hand movements can blur the average. Each accepted frame already passed both checks.
     avg=list[list.length-1].gray;
-    inPts=selectDotFeatures(avg,W,H,true);outPts=selectDotFeatures(avg,W,H,false);
+    inPts=referenceCenterIOS(avg,W,H);outPts=selectDotFeatures(avg,W,H,false);
   }
   var distances=list.map(function(f){return f.cm;}).filter(Number.isFinite);
   var targetMm=window.isAndroid255&&distances.length===list.length?10*median(distances):300;
@@ -2011,7 +2057,7 @@ function arProcessSnapshot(d,W,H,manualTarget=false,cm){
   if(S.refMode){
     resetAutoSequence();
     var gray=rgbaToGray(d,W,H);
-    var inTest=selectDotFeatures(gray,W,H,true),outTest=selectDotFeatures(gray,W,H,false);
+    var inTest=referenceCenterIOS(gray,W,H),outTest=selectDotFeatures(gray,W,H,false);
     if(inTest.length<14||outTest.length<18){
       S.refSamples=[];setReferenceUI();
       $("refState").textContent=inTest.length<14?"가운데 +에 작은 글자가 오도록 책을 옮겨 주세요.":"화면 가장자리에도 글자가 보이게 해 주세요.";
