@@ -985,22 +985,16 @@ var lensExpiryTimer=null,lastLensSampleAt=null;
 var LENS_SAMPLE_GAP_MS=5000;
 var arOutlierStreak255=0;
 const LENS_SETTLE_MS255=500;
-let lensWarmup255=null;
-// Compare relative image displacement and the power vector derived from
-// the two principal magnifications. Warm-up observations never enter the sample list.
-function lensReady255(r,vec,t){
-  if(S.autoSamples.length)return true;
-  const p=lensWarmup255;
-  if(!p||p.eye!==S.eye||t-p.last>1200||
-     Math.hypot(r.lensX-p.x,r.lensY-p.y)>4||vecStep(p.vec,vec)>AUTO_SAVE_MAX_STEP){
-    lensWarmup255={eye:S.eye,start:t,last:t,x:r.lensX,y:r.lensY,vec};
-    return false;
+// One fixed delay per lens, independent of sample rejection and motion.
+function lensReady255(t){
+  const ref=S.reference;
+  if(ref.delayEye255!==S.eye){
+    ref.delayEye255=S.eye;
+    ref.acceptAfter255=t+LENS_SETTLE_MS255;
   }
-  p.last=t;
-  return t-p.start>=LENS_SETTLE_MS255;
+  return t>=ref.acceptAfter255;
 }
 function resetAutoSequence(){
-  lensWarmup255=null;
   clearTimeout(lensExpiryTimer);
   lensExpiryTimer=null;lastLensSampleAt=null;arOutlierStreak255=0;
   
@@ -1734,10 +1728,7 @@ analyzeFrame=function(imgData,W,H){
   if(AUTO&&CAL.D){lastD=CAL.D/scale;if(lastD<120||lastD>2000)return {ok:false,why:"badDist"};}
   var ccx=W*.5,ccy=H*.5,mx=C.A[0]*ccx+C.A[1]*ccy+C.t[0]-ccx,
       my=C.A[2]*ccx+C.A[3]*ccy+C.t[1]-ccy;
-  const point255={x:W*.5,y:H*.4625};
-  const lens255=predictPoint(point255,inside),book255=predictPoint(point255,C);
   return {ok:true,A:L,score:Math.min(C.n,inside.n),skew:skew,
-          lensX:lens255.x-book255.x,lensY:lens255.y-book255.y,
           outPitchPx:scale,outScale:scale,outCount:C.n,inCount:inside.n,
           motionPx:Math.hypot(mx,my)};
 };
@@ -2093,7 +2084,6 @@ function expireLensSamples(){
   if(S.reference&&!scanFinished255)setBanner("렌즈 측정 0/5 · 같은 렌즈를 다시 맞춰 주세요","warn");
 }
 function holdLensSamples(reason){
-  if(!S.autoSamples.length)lensWarmup255=null;
   
   $("saveBtn").disabled=true;
   var count=S.autoSamples.length;
@@ -2170,13 +2160,13 @@ function arProcessSnapshot(d,W,H,manualTarget=false,cm){
       setBanner("휴대폰은 고정 · 안경만 옆으로 옮겨 주세요","ok");
       return;
     }
-    if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
-      holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
-    }
-    if(!lensReady255(r,measured.vec,lensFrameAt255)){
+    if(!lensReady255(lensFrameAt255)){
       $("saveBtn").disabled=true;
       setBanner("안경을 그대로 유지해 주세요 · 안정화 중","warn");
       return;
+    }
+    if(!Number.isFinite(r.skew)||r.skew>AUTO_SAVE_MAX_SKEW){
+      holdLensSamples("안경과 휴대폰을 평행하게 맞춰 주세요");return;
     }
     // Reject a single inconsistent sample without renewing the valid-sample timeout.
     if(!addCumulativeARSample255(measured.vec,r.skew)){
@@ -2451,6 +2441,7 @@ function renderEyeTabs(){
   $("doneL").textContent=S.results.L?"✓ 저장됨":"";
 }
 function setEye(e){
+  if(S.reference&&S.eye!==e)delete S.reference.delayEye255;
   resetAutoSequence();
   S.eye=e; S.samples=[];
   $("eyeR").classList.toggle("on",e==="R");
