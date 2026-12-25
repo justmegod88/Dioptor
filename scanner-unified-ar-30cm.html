@@ -702,11 +702,13 @@ if(window.needsChrome255){
               </g>
             </g>
             <g id="midpointHint" fill="none" stroke-linecap="round">
+              <g id="midpointStrip255">
               <rect x="73" y="112" width="154" height="34" rx="8" fill="#102537" opacity=".94"/>
               <path d="M104 134H196 M150 129V138" stroke="#77dfdf" stroke-width="1.5"/>
               <g fill="white" font-size="9" text-anchor="middle">
                 <text x="95" y="126">휴대폰</text><text x="150" y="126" fill="#77efec">안경</text><text x="205" y="126">책</text>
                 <text x="122" y="143" font-size="7">15cm</text><text x="178" y="143" font-size="7">15cm</text>
+              </g>
               </g>
               <path d="M140 185h20 M150 175v20" stroke="#102537" stroke-width="4.4"/>
               <path d="M140 185h20 M150 175v20" stroke="#76fff1" stroke-width="2"/>
@@ -3980,11 +3982,14 @@ function blankLayer(){const key=innerWidth+"x"+innerHeight;if(blank&&blankKey===
 function sizeLensGuide(projectionX, sourceWidth, cropWidth){
  const rim=$("lensGuideSize"), caption=$("lensGuideCaption");
  const width=300 * projectionX / 2 * (52 / 150) * (sourceWidth / cropWidth);
- // A rim wider than the preview cannot be matched. Use alignment-only mode.
+ // Without calibrated dimensions iOS still shows an alignment-only outline.
  const usable=Number.isFinite(width) && width>0 && width<300 && cropWidth<=sourceWidth;
  $("midpointHint").setAttribute("display",usable ? "none" : "inline");
- rim.setAttribute("display",usable ? "inline" : "none");
- const scale=usable ? width / 192 : 1;
+ const alignmentOnly=isIOS&&!usable;
+ $("midpointStrip255").setAttribute("transform",alignmentOnly?"translate(0 148)":"translate(0 0)");
+ $("lensWidthGuide").setAttribute("display",alignmentOnly?"none":"inline");
+ rim.setAttribute("display",usable||alignmentOnly?"inline":"none");
+ const scale=usable ? width / 192 : alignmentOnly ? .88 : 1;
  rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
  caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
  $("lensGuideMode").textContent=usable?"52mm 기준 · 약 15cm":"렌즈 중심을 +에 맞춰 주세요";
