@@ -4231,8 +4231,9 @@ function loop(t,frame){
     diag(info+" · 자동 기준 재탐색");renderARScene();return;
    }
    if(real&&mismatch!==null&&mismatch<=3)lastRealHit=t;
-   trackHistory.push(dist*100);trackHistory=trackHistory.slice(-3);
-   const cm=median(trackHistory),stable=trackHistory.length>=3&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
+   const rangeSamples=isIOS?5:3;
+   trackHistory.push(dist*100);trackHistory=trackHistory.slice(-rangeSamples);
+   const cm=median(trackHistory),stable=trackHistory.length>=rangeSamples&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
    range(cm,stable);
    display(cm,distanceAction(cm),distanceInBand(cm)&&stable);
    diag(info+" · 이동 "+(move*100).toFixed(1)+"cm · "+(real?"재검출":"교차점 없음 "+(elapsed/1000).toFixed(1)+"초")+(mismatch===null?"":" · 차이 "+mismatch.toFixed(1)+"cm"));
