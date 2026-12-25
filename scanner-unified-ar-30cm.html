@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#005eb8">
 <meta name="color-scheme" content="light">
-<title>아큐브 안경 스캐너 | 30cm AR</title>
+<title>아큐브 안경 스캐너</title>
 <style>
   :root{
     --bg:#f4f8fd; --bg2:#eef5fb; --panel:#ffffff; --panel2:#f4f9ff;
@@ -670,7 +670,7 @@ if(window.needsChrome255){
       </button>
       <button id="voiceBtn" class="share-mini" type="button" aria-label="음성 안내 켜기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span id="voiceLabel">음성 안내</span></button>
     </div>
-    <div class="scanner-hero"><h2 class="scanner-name">안경 스캐너 · 30cm</h2></div>
+    <div class="scanner-hero"><h2 class="scanner-name">안경 스캐너</h2></div>
   </header>
 
   <!-- 2. 좌우 선택 -->
@@ -751,7 +751,7 @@ if(window.needsChrome255){
       <button id="refBtn" class="btn" type="button" disabled>타깃 촬영</button>
     </div>
 
-    <div id="arMode255"><span id="arModeLabel255">30cm · AR 유지</span><button type="button" id="arReacquire255">다시 잡기</button><a id="legacyVersion255" class="hidden" href="./scanner-android-ar-height.html?v=f21d3de">20cm 버전 열기</a><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
+    <div id="arMode255"><span id="arModeLabel255">AR 유지</span><button type="button" id="arReacquire255">다시 잡기</button><a id="legacyVersion255" class="hidden" href="./scanner-android-ar-height.html?v=f21d3de">20cm 버전 열기</a><button type="button" id="arLaunchFallback255">AR 다시 연결</button></div><div class="live" data-scan-readout>
       <div class="cell"><span>SPH</span><strong id="lSph">—</strong></div>
       <div class="cell"><span>CYL</span><strong id="lCyl">—</strong></div>
       <div class="cell axis"><span>AXIS</span><strong id="lAxis">—</strong></div>
@@ -3926,7 +3926,7 @@ function processARFrame(d,w,h){
  }
  if(!after.refMode){refGapSince=0;refStartPose=null;refStartDir=null;refFrameRange=null;}
 }
-$("arModeLabel255").textContent="30cm · AR 유지";
+$("arModeLabel255").textContent="AR 유지";
 window.ARReady255=ready;window.ARCanSave255=()=>ready()&&performance.now()-lastProcessed<1600;
 function range(cm,stable){
  latest=cm;stableRange=!!stable;rangeAt=performance.now();
@@ -3972,7 +3972,7 @@ window.ARStart255=async function(){
   frameCount=poseCount=hitCount=lastUpdate=lastFrameAt=0;history=[];anchor=null;acq=[];trackHistory=[];lastPose=null;lastRealHit=0;previewOk=false;shape="";paused=true;err="";latest=null;stableRange=false;
   nativeSource255=null;
    api().begin();document.body.classList.add("ar-camera255");document.body.classList.toggle("ar-live-capable255",isIOS&&!nativeAndroid);setPreviewVisible(false);starting=false;display(null,"책 전체를 비춰 주세요");
-  $("arModeLabel255").textContent="30cm · AR 유지";
+  $("arModeLabel255").textContent="AR 유지";
   window.ARLaunchGranted255=false;
   if(nativeAndroid){const raf=(t,f)=>{if(session!==ss)return;androidRAF=ss.requestAnimationFrame(raf);try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;captureAndroid(f);}const layer=ss.renderState.baseLayer;if(layer){androidGL.bindFramebuffer(androidGL.FRAMEBUFFER,layer.framebuffer);androidGL.clearColor(0,0,0,0);androidGL.clear(androidGL.COLOR_BUFFER_BIT|androidGL.DEPTH_BUFFER_BIT);}}catch(e){range(null,false);api().notice("AR 카메라 오류 · "+String(e.message||e).slice(0,90),"bad");}};androidRAF=ss.requestAnimationFrame(raf);}else renderer.setAnimationLoop((t,f)=>{try{loop(t,f);if(t-lastFrameAt>=480){lastFrameAt=t;capture(f?.getViewerPose(localSpace)?.views[0]?.projectionMatrix?.[0]);}}catch(e){range(null,false);api().notice("AR 오류: "+String(e.message||e).slice(0,80),"bad");}});return true;
  }catch(e){if(ss){try{await ss.end()}catch(x){}}cleanup();api().notice("AR 실행 실패: "+String(e.message||e).slice(0,80),"bad");return false;}
