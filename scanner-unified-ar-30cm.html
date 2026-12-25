@@ -1344,14 +1344,14 @@ function edgeSharpness(g,W,H,inside){
   }
   return n?sum/n:0;
 }
-function selectDotFeatures(g,W,H,inside,dense){
+function selectDotFeatures(g,W,H,inside,dense,radius){
   var cx=W*.5,cy=H*.5*(370/400),R=Math.min(W,H)*(inside ? .16 : .24);
   var list=[],step=inside?3:8,margin=18;
   for(var y=margin;y<H-margin;y+=step)for(var x=margin;x<W-margin;x+=step){
     var rr=Math.hypot(x-cx,y-cy)/R;
     /* 책 모드: 안쪽은 렌즈 중심부, 바깥쪽은 원 밖의 화면 전체에서 찾는다.
        책이 화면 한쪽에 치우쳐도 글자가 있는 부분을 사용할 수 있다. */
-    var allowed=inside?(rr<.78):(rr>1.08);
+    var allowed=inside?(rr<(radius?radius/R:.78)):(rr>1.08);
     if(!allowed) continue;
     var sc=cornerScore(g,W,H,x,y);
     if(sc>420) list.push({x:x,y:y,score:sc});
@@ -1631,6 +1631,15 @@ analyzeFrame=function(imgData,W,H){
     const dense=S.reference.iosPoints||(S.reference.iosPoints=selectDotFeatures(ref,W,H,true,true));
     if(dense.length>=12)inside=recoverIOS(ref,cur,W,H,dense,C)||inside;
   }
+  if(window.isAndroid255&&(!inside||inside.n<12||inside.rms>.6)){
+    // Restrict the fallback to the central part of the projected lens.
+    // The projection guides feature selection only, never optical power.
+    const refData=S.reference;
+    const radius=refData.searchRadius;
+    const points=refData.androidPoints||(refData.androidPoints=selectDotFeatures(ref,W,H,true,true,radius));
+    const refined=points.length>=12?recoverIOS(ref,cur,W,H,points,C):null;
+    if(refined)inside=refined;
+  }
   if(!inside)inside=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.inPts,true,C),C);
   if(!inside||inside.n<8){
     var inSharp=edgeSharpness(cur,W,H,true)/(S.reference.sharpIn||1);
@@ -1736,6 +1745,7 @@ function finishReference(){
   var distances=list.map(function(f){return f.cm;}).filter(Number.isFinite);
   var targetMm=window.isAndroid255&&distances.length===list.length?10*median(distances):300;
   S.reference={gray:avg,W:W,H:H,targetMm:targetMm,inPts:inPts,outPts:outPts,
+               searchRadius:window.isAndroid255?window.androidRadius255:undefined,
                sharpIn:edgeSharpness(avg,W,H,true),
                sharpOut:edgeSharpness(avg,W,H,false),
                invA:[1,0,0,1],outPitchPx:1};
@@ -2771,7 +2781,7 @@ function verticalDepth(frame,view,cam,m){
   if(points.length<16||mid.length<6)return null;
   const back=unit(m[8],m[9],m[10]),d=median(mid.map(q=>dot3(q,back)));
   const group=points.filter(q=>Math.abs(dot3(q,back)-d)<=1.85);
-  if(group.length<.8*points.length||group.filter(q=>q.middle).length<6)return {bad:true};
+  if(group.length<.8*points.length||group.filter(q=>q.middle).length<6)return {bad:true,mid};
   const n=fitCover(group,m);
   if(!n)return null;
   return {n,points:group,count:group.length};
@@ -2781,7 +2791,7 @@ function coverObs(p,n){
  if(!p||p.bad)return p;
  const heights=p.points.map(q=>dot3(q,n));
  const y=p.center?dot3(p.center,n):median(heights);
- if(heights.filter(h=>Math.abs(h-y)<1.25).length<heights.length*.8)return {bad:true};
+ if(heights.filter(h=>Math.abs(h-y)<1.25).length<heights.length*.8)return {bad:true,mid:p.points.filter(q=>q.middle)};
  const point=p.center||p.points.find(q=>dot3(q,n)===y);
  return {y,point,count:p.count,hit:p.hit,fitted:p.fitted,n:p.n,ring:p.ring};
 }
@@ -2944,8 +2954,9 @@ function vertical(frame,view,m,cam,t,pitch,map=verticalDepth(frame,view,cam,m),p
   panel('거리 재확인','표지를 다시 비춰 주세요','책보다 뒤쪽의 표면일 수 있어요.','표지 중앙에 글자가 보이도록 맞춰 주세요.');return;
  }
  const relative=axes(cam,normal);
- if(!base)acquire(t,relative,p,d,tilt);
- else track(frame,t,relative,p,d,tilt);
+ const verified=verifiedDepth255(p,d,relative);
+ if(!base)acquire(t,relative,p,verified,tilt);
+ else track(frame,t,relative,p,verified,tilt);
 }
 
 const api=()=>window.AROptics255,msg=(_,ko)=>ko;
@@ -3168,6 +3179,9 @@ function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
  if(shape && shape!==key)reset('카메라 크기가 바뀌었어요');
  shape=key;cameraHint="";previewOk=true;
  nativeSource255={sw:sourceWidth,sh:sourceHeight,crop:cropWidth};
+ const lensPixels=w*projectionX*.5*(52/150)*(sourceWidth/cropWidth);
+ window.androidRadius255=Number.isFinite(lensPixels)&&lensPixels>0&&lensPixels<w?
+   Math.round(Math.min(54,Math.max(42,lensPixels*.32))):undefined;
  sizeLensGuide(projectionX,sourceWidth,cropWidth);
  setPreviewVisible(true);
  processARFrame(data,w,h);
@@ -3288,14 +3302,14 @@ function readPlane(frame,cam,m,map,t){
  }
  if(others.some(q=>Math.abs(q.y-center.y)>1.1))return {bad:true};
  if(!center.level&&(others.length<3||span([center,...others].map(q=>q.y))>.55))return null;
- return {y:center.y,hit:center.hit,count:1+others.length};
+ return {y:center.y,hit:center.hit,count:1+others.length,flat:span([center,...others].map(q=>q.y))<=.35};
 }
 function readDepth(frame,view,cam,m){
  if(!depth)return null;
  try{
   const info=frame.getDepthInformation(view);
   if(!info)return null;
-  const p=view.projectionMatrix,heights=[];
+  const p=view.projectionMatrix,heights=[],mid=[];
   for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
    const u=.5+i*.018*p[0],v=.5+j*.018*p[5];
    const z=100*info.getDepthInMeters(u,v);
@@ -3303,11 +3317,13 @@ function readDepth(frame,view,cam,m){
    // Depth is axial. Convert each sample to its world-space height,
    // compensating for the camera angle and projection center.
    const x=(2*u-1+p[8])/p[0],y=(1-2*v+p[9])/p[5];
-   heights.push(cam.y+z*(m[1]*x+m[5]*y-m[9]));
+   const h=cam.y+z*(m[1]*x+m[5]*y-m[9]);
+   heights.push(h);
+   if(Math.abs(i)<=1&&Math.abs(j)<=1)mid.push(h);
   }
   if(heights.length<16)return null;
   const y=median(heights);
-  if(heights.filter(v=>Math.abs(v-y)<1.25).length<heights.length*.8)return {bad:true};
+  if(heights.filter(v=>Math.abs(v-y)<1.25).length<heights.length*.8)return {bad:true,mid};
   return {y,count:heights.length};
  }catch{return null;}
 }
@@ -3320,6 +3336,17 @@ function placeAnchor(hit,owner){
   }).catch(()=>{});
  }catch{}
 }
+// Mixed depth near the cover edge: use the plane-only path only when
+// the center independently corroborates all five plane hits.
+function verifiedDepth255(plane,map,cam){
+ if(!map?.bad||!map.mid||map.mid.length<8||!plane||plane.bad||plane.count!==5)return map;
+ const up=mode!=='horizontal';
+ if(up?(!plane.fitted||!normal||!plane.n||dot3(plane.n,normal)<.996):!plane.flat)return map;
+ const ys=up?map.mid.map(q=>dot3(q,normal)):map.mid;
+ if(!ys.every(y=>Number.isFinite(y)&&Math.abs(y-plane.y)<=.4)||span(ys)>.55)return map;
+ if(base&&(!inBand(cam.y-plane.y)||!ys.every(y=>inBand(cam.y-y))||Math.abs(plane.y-base.y)>.35))return map;
+ return null;
+}
 function acquire(t,cam,plane,map,tilt){
  const up=mode!=='horizontal';
  if(begin===null)begin=t;
@@ -3328,7 +3355,8 @@ function acquire(t,cam,plane,map,tilt){
   // Do not erase a sweep on a brief missing ray or mixed depth patch.
   // Rejected frames never supply evidence or complete acquisition.
   const last=samples.at(-1);
-  if(last&&t-last.t<=(!plane&&!map?450:220)&&(!plane&&!map||plane?.bad||map?.bad||
+  const sameSurface=plane&&!plane.bad&&last&&Math.abs(plane.y-last.y)<=.35&&plane.count>=4;
+  if(last&&t-last.t<=(!plane&&!map||sameSurface&&map?.bad?450:220)&&(!plane&&!map||plane?.bad||map?.bad||
       plane&&map&&Math.abs(plane.y-map.y)>.75)){
    last.interrupted=true;
    panel('1 / 2 · 표면 확인','표면 재확인','같은 글자를 비추며 잠시 멈춰 주세요.','',status,(searchPercent||0)/100);
@@ -3617,9 +3645,15 @@ function track(frame,t,cam,plane,map,tilt){
  if(!skip&&!angleSpike&&(!inBand(cm)||tilt>captureTilt||outside||(!check&&!brief)))endBand=[];
  else if(check)endBand.push({cm,t,pose:nowPose});
  endBand=endBand.filter(v=>t-v.t<950);
- // Require five real observations over at least 0.4 seconds.
- while(endBand.length>5&&t-endBand[1].t>=400)endBand.shift();
- const stable=check&&endBand.length>=5&&t-endBand[0].t>=400&&span(endBand.map(v=>v.cm))<=.42;
+ // Retain two additional readings for lower frame rates with jitter.
+ while(endBand.length>7&&t-endBand[1].t>=400)endBand.shift();
+ const spread=span(endBand.map(v=>v.cm));
+ // Keep the five-sample fast path. With jitter, confirm two extra
+ // observations or a longer hold on slow devices. Raw range gates still apply.
+ const noisy=spread>.22;
+ const stable=check&&endBand.length>=5&&t-endBand[0].t>=400&&spread<=.42&&
+   (!noisy||endBand.length>=7||t-endBand[0].t>=700);
+ const captureCm=stable&&noisy?median(endBand.slice(-7).map(v=>v.cm)):cm;
  const channels=printed?'글자 위치 확인':plane&&map?'평면+깊이':plane?'평면':'깊이';
  const label=anchored?'AR 앵커':channels+' 기준';
  const hint=tilt>captureTilt?(up?alignCover(nowPose.m,normal):'폰을 수평으로 맞춰 각도를 '+captureTilt+'° 이내로 줄여 주세요.'):
@@ -3648,9 +3682,9 @@ function track(frame,t,cam,plane,map,tilt){
   const reason=disagreement?'거리 불일치':map?.bad?'깊이 재확인 중':up?'표지 재확인 중':'종이 재확인 중';
   return panel('거리 재확인',reason,hint,'');
  }
- panel(status,(estimated?'≈ ':'약 ')+cm.toFixed(1)+' cm',hint,
+ panel(status,(estimated?'≈ ':'약 ')+captureCm.toFixed(1)+' cm',hint,
   stable?'30cm에 맞춘 상태를 유지해 주세요.':check?(up?'책과 폰을 나란히 유지하세요.':'폰을 종이 위에서 수평으로 유지하세요.'):'표면을 다시 확인 중이에요.',
-  label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-30)/35,stable,cm,estimated,brief||angleSpike);
+  label+' · 기울기 '+Math.round(tilt)+'° · '+(pOK?'평면 확인':dOK?'깊이 확인':'위치 추적'),1-Math.abs(cm-30)/35,stable,captureCm,estimated,brief||angleSpike);
 }
 function gapPose(a,b){return gap(a,b)<=.22&&sameAngle(a,b,.9996);}
 function draw(frame,t){
@@ -3722,8 +3756,9 @@ function draw(frame,t){
   endBand=[];
   return panel('거리 재확인','종이 확인 중','가운데 물건을 치우고 종이를 비춰 주세요.','');
  }
- if(!base)acquire(t,cam,plane,map,tilt);
- else track(frame,t,cam,plane,map,tilt);
+ const verified=verifiedDepth255(plane,map,cam);
+ if(!base)acquire(t,cam,plane,verified,tilt);
+ else track(frame,t,cam,plane,verified,tilt);
 }
 function release(ss){
  if(session!==ss)return;
