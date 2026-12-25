@@ -3436,7 +3436,10 @@ function sizeLensGuide(projectionX, sourceWidth, cropWidth){
  const scale=usable ? width / 192 : 1;
  rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
  caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
- $("lensGuideMode").textContent=usable?msg("52 mm guide · At approx. 15 cm","52mm 기준 · 약 15cm"):msg("Align lens center with +","한쪽 알 중심을 +에 맞춰 주세요");
+ $("lensGuideMode").textContent=usable?"":msg("Align lens center with +","한쪽 알 중심을 +에 맞춰 주세요");
+ $("lensFrameLabel").setAttribute("y",usable?"101":"90");
+ caption.querySelector("rect").setAttribute("y",usable?"86":"76");
+ caption.querySelector("rect").setAttribute("height",usable?"23":"33");
 }
 function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
  const key=sourceWidth+"x"+sourceHeight;
@@ -4419,7 +4422,10 @@ function sizeLensGuide(projectionX, sourceWidth, cropWidth){
  const scale=usable ? width / 192 : alignmentOnly ? .88 : 1;
  rim.setAttribute("transform","translate(150 185) scale("+scale+") translate(-150 -185)");
  caption.setAttribute("transform","translate(0 "+(67*(1-scale))+")");
- $("lensGuideMode").textContent=usable?"52mm 기준 · 약 15cm":"렌즈 중심을 +에 맞춰 주세요";
+ $("lensGuideMode").textContent=usable?"":"렌즈 중심을 +에 맞춰 주세요";
+ $("lensFrameLabel").setAttribute("y",usable?"101":"90");
+ caption.querySelector("rect").setAttribute("y",usable?"86":"76");
+ caption.querySelector("rect").setAttribute("height",usable?"23":"33");
 }
 function acceptPreview(data,w,h,sourceWidth,sourceHeight,cropWidth,projectionX){
  const key=sourceWidth+"x"+sourceHeight;
