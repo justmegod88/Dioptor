@@ -1516,8 +1516,13 @@ function fitAffineRobust(ps,background){
 
 // With a large lens, the outer analysis ring may still be inside the lens.
 // First try distinctive patches at the far edges, near their predicted positions.
-// iOS only. Estimate a search seed on a sparse grid. Never use the seed as lens power.
-function recoverIOS(ref,cur,W,H,points,C){
+// Both mobile platforms. Estimate a search seed on a sparse grid. Never use the seed as lens power.
+function recoverLens255(ref,cur,W,H,points,C,local){
+  // A strong nearby match can seed fine registration without a full grid scan.
+  if(local&&local.n>=12&&local.rms<=.6){
+    const fit=refineLens255(ref,cur,W,H,points,C,local);
+    if(fit)return fit;
+  }
   const cx=Math.round(W*.5),cy=Math.round(H*.4625);
   const q=predictPoint({x:cx,y:cy},C);
   const grid=[];
@@ -1541,12 +1546,21 @@ function recoverIOS(ref,cur,W,H,points,C){
     }
   }
   for(let s=5;s<=16;s++)search(s/10,Math.round(q.x),Math.round(q.y),42,3);
+  // If the coarse grid missed a contracted image between two scales,
+  // retry on a finer lattice near the predicted center.
+  if(!seed||best<.5){
+    for(let j=0;j<8;j++)search(.55+j*.1,Math.round(q.x),Math.round(q.y),20,2);
+  }
   if(!seed)return null;
   const first=seed;
   for(let j=-4;j<=4;j++)search(first.scale+j*.02,first.x,first.y,4,1);
   if(best<.58)return null;
   let A=C.A.map(v=>v*seed.scale);
   let guess={A,t:[seed.x-A[0]*cx-A[1]*cy,seed.y-A[2]*cx-A[3]*cy]};
+  return refineLens255(ref,cur,W,H,points,C,guess);
+}
+function refineLens255(ref,cur,W,H,points,C,guess){
+  let A;
   // Re-match patches independently at full resolution, allowing anisotropic changes.
   for(let pass=0;pass<2;pass++){
     const pairs=[],r=pass?2:5;
@@ -1598,7 +1612,14 @@ function trackNearby(ref,cur,W,H,points,pred,inside){
       var x=px+dx,y=py+dy,score=zncc(ref,cur,W,H,p.x,p.y,x,y,5);
       if(score>best){best=score;bx=x;by=y;}
     }
-    if(bx!==null)pairs.push({id:i,x:p.x,y:p.y,u:bx,v:by,corr:best});
+    if(bx!==null){
+      // Interpolate only an interior peak, never beyond the search window.
+      const corr=(x,y)=>zncc(ref,cur,W,H,p.x,p.y,x,y,5);
+      const shift=(a,b)=>a>=-1&&b>=-1&&a<=best&&b<=best&&2*best-a-b>1e-5 ? .5*(b-a)/(2*best-a-b):0;
+      const dxFine=Math.abs(bx-px)<6?shift(corr(bx-1,by),corr(bx+1,by)):0;
+      const dyFine=Math.abs(by-py)<6?shift(corr(bx,by-1),corr(bx,by+1)):0;
+      pairs.push({id:i,x:p.x,y:p.y,u:bx+dxFine,v:by+dyFine,corr:best});
+    }
   }
   var fit=fitAffineRobust(pairs,inside?pred:null);
   if(!fit||fit.n<9||fit.n<pairs.length*.65||fit.rms>1.5)return null;
@@ -1627,18 +1648,11 @@ analyzeFrame=function(imgData,W,H){
   }
   S.motion=C;
   var inside=trackNearby(ref,cur,W,H,S.reference.inPts,C,true);
-  if(scannerIOS255 && (!inside || inside.n<12 || inside.rms>.6)){
-    const dense=S.reference.iosPoints||(S.reference.iosPoints=selectDotFeatures(ref,W,H,true,true));
-    if(dense.length>=12)inside=recoverIOS(ref,cur,W,H,dense,C)||inside;
-  }
-  if(window.isAndroid255&&(!inside||inside.n<12||inside.rms>.6)){
-    // Restrict the fallback to the central part of the projected lens.
-    // The projection guides feature selection only, never optical power.
+  if((scannerIOS255||window.isAndroid255)&&(!inside||inside.n<12||inside.rms>.6||
+     inside.A.some((v,i)=>Math.abs(v-C.A[i])>.018))){
     const refData=S.reference;
-    const radius=refData.searchRadius;
-    const points=refData.androidPoints||(refData.androidPoints=selectDotFeatures(ref,W,H,true,true,radius));
-    const refined=points.length>=12?recoverIOS(ref,cur,W,H,points,C):null;
-    if(refined)inside=refined;
+    const points=refData.densePoints||(refData.densePoints=selectDotFeatures(ref,W,H,true,true,refData.searchRadius));
+    if(points.length>=12)inside=recoverLens255(ref,cur,W,H,points,C,inside)||inside;
   }
   if(!inside)inside=fitAffineRobust(trackDots(ref,cur,W,H,S.reference.inPts,true,C),C);
   if(!inside||inside.n<8){
@@ -3644,7 +3658,10 @@ function track(frame,t,cam,plane,map,tilt){
  b.skipped=skip;
  if(!skip&&!angleSpike&&(!inBand(cm)||tilt>captureTilt||outside||(!check&&!brief)))endBand=[];
  else if(check)endBand.push({cm,t,pose:nowPose});
- endBand=endBand.filter(v=>t-v.t<950);
+ // On slow XR sessions, five consecutive real hits can span up to
+ // four 320 ms intervals. A longer gap still resets the window above.
+ const recentBand=endBand.filter(v=>t-v.t<950);
+ endBand=recentBand.length>=5?recentBand:endBand.filter(v=>t-v.t<=1280).slice(-5);
  // Retain two additional readings for lower frame rates with jitter.
  while(endBand.length>7&&t-endBand[1].t>=400)endBand.shift();
  const spread=span(endBand.map(v=>v.cm));
@@ -3989,7 +4006,7 @@ function missingPose255(){
  // for an empty renderer callback between two valid XR updates.
  if(now-missingSince255>=400||now-rangeAt>=500)range(null,false);
 }
-function freshRange(){return missingSince255===null&&!!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
+function freshRange(){return (!isIOS||trackHistory.length===5)&&missingSince255===null&&!!session&&previewOk&&!err&&distanceInBand(latest)&&performance.now()-rangeAt<800;}
 function ready(){return freshRange()&&(api().state().refMode||stableRange);}
 function referencePoseOK(){
  if(!refStartPose||!refStartDir||!currentPose||!currentDir)return true;
@@ -4266,9 +4283,15 @@ function loop(t,frame){
     diag(info+" · 자동 기준 재탐색");renderARScene();return;
    }
    if(real&&mismatch!==null&&mismatch<=3)lastRealHit=t;
+   // Never merge pre-dropout history into a newly acquired range.
+   if(isIOS&&(!Number.isFinite(latest)||performance.now()-rangeAt>=500||
+     missingSince255!==null&&performance.now()-missingSince255>=400))trackHistory=[];
    const rangeSamples=isIOS?5:3;
    trackHistory.push(dist*100);trackHistory=trackHistory.slice(-rangeSamples);
-   const cm=median(trackHistory),stable=trackHistory.length>=rangeSamples&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
+   // A median may still read 30 cm after the camera has left the band.
+   const raw=dist*100;
+   const cm=isIOS&&!distanceInBand(raw)?raw:median(trackHistory);
+   const stable=trackHistory.length>=rangeSamples&&Math.max(...trackHistory)-Math.min(...trackHistory)<=.7;
    range(cm,stable);
    display(cm,distanceAction(cm),distanceInBand(cm)&&stable);
    diag(info+" · 이동 "+(move*100).toFixed(1)+"cm · "+(real?"재검출":"교차점 없음 "+(elapsed/1000).toFixed(1)+"초")+(mismatch===null?"":" · 차이 "+mismatch.toFixed(1)+"cm"));
